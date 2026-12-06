@@ -140,6 +140,9 @@
 		const toValue = entry.payload.to ?? 0;
 
 		if (entry.kind === 'positiveLife' || entry.kind === 'negativeLife') {
+			if (fromValue === Infinity || toValue === Infinity) {
+				return `${entry.playerName} · ${$_('life')} : ${fromValue === Infinity ? '∞' : fromValue} → ${toValue === Infinity ? '∞' : toValue}`;
+			}
 			const delta =
 				typeof fromValue === 'number' && typeof toValue === 'number' ? toValue - fromValue : 0;
 			return `${entry.playerName} · ${$_('life')} : ${delta > 0 ? '+' : ''}${delta} (${fromValue} → ${toValue})`;

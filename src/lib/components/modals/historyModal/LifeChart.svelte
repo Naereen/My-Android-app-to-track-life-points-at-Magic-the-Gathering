@@ -143,14 +143,12 @@
 		}
 	};
 
-	const minLife = snapshots.length
-		? Math.min(0, ...snapshots.flatMap((snapshot) => snapshot.players.map((player) => player.life)))
-		: 0;
+	const finiteLives = snapshots.flatMap((snapshot) =>
+		snapshot.players.map((player) => player.life).filter(Number.isFinite)
+	);
+	const minLife = snapshots.length ? Math.min(0, ...finiteLives) : 0;
 	const maxLife = snapshots.length
-		? Math.max(
-				defaultStartingLife,
-				...snapshots.flatMap((snapshot) => snapshot.players.map((player) => player.life))
-			)
+		? Math.max(defaultStartingLife, ...finiteLives)
 		: defaultStartingLife;
 	const yMin = Math.floor(minLife / 10) * 10;
 	const yMax = Math.max(10, Math.ceil(maxLife / 10) * 10);
@@ -159,9 +157,10 @@
 	const lastTimestamp = snapshots[snapshots.length - 1]?.timestamp ?? firstTimestamp;
 	const durationMs = Math.max(1, lastTimestamp - firstTimestamp);
 	const xTickIntervalMs = getAdaptiveXTickInterval(durationMs);
+	const yTickStep = Math.max(10, Math.ceil((yMax - yMin) / 100) * 10);
 	const yTicks = Array.from(
-		{ length: Math.floor((yMax - yMin) / 10) + 1 },
-		(_, index) => yMin + index * 10
+		{ length: Math.floor((yMax - yMin) / yTickStep) + 1 },
+		(_, index) => yMin + index * yTickStep
 	);
 	const xTicksMs = Array.from(
 		{ length: Math.floor(durationMs / xTickIntervalMs) },
@@ -278,7 +277,7 @@
 			const points = snapshots
 				.map((snapshot) => {
 					const state = snapshot.players.find((entry) => entry.id === player.id);
-					if (!state) return null;
+					if (!state || !Number.isFinite(state.life)) return null;
 					return {
 						x: xForTimestamp(snapshot.timestamp),
 						y: yForLife(state.life),

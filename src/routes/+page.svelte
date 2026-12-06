@@ -83,12 +83,15 @@
 	 * @returns {string} JSON signature used by the debounce/deduplication layer.
 	 */
 	const getGameStateSignature = (state: StreamGameState) => {
-		return JSON.stringify({
-			playerCount: state.playerCount,
-			currentTurn: state.currentTurn,
-			names: state.names,
-			lifeTotals: state.lifeTotals
-		});
+		return JSON.stringify(
+			{
+				playerCount: state.playerCount,
+				currentTurn: state.currentTurn,
+				names: state.names,
+				lifeTotals: state.lifeTotals
+			},
+			(_key, value) => (value === Infinity ? 'Infinity' : value)
+		);
 	};
 
 	/**
@@ -182,7 +185,7 @@
 			const response = await fetch(endpoint, {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify(payload),
+				body: JSON.stringify(payload, (_key, value) => (value === Infinity ? 'Infinity' : value)),
 				signal: streamSyncAbortController.signal
 			});
 

@@ -1,4 +1,5 @@
 import type { SyncAction } from '$lib/types/sync';
+import { lifeTotalJsonReplacer, lifeTotalJsonReviver } from './lifeTotal';
 
 type MessageHandler = (action: SyncAction) => void;
 type StatusHandler = (status: 'connected' | 'disconnected' | 'error', error?: string) => void;
@@ -59,7 +60,7 @@ export class WebRTCManager {
 
 		channel.onmessage = (event: MessageEvent<string>) => {
 			try {
-				const action = JSON.parse(event.data) as SyncAction;
+				const action = JSON.parse(event.data, lifeTotalJsonReviver) as SyncAction;
 				this.onMessage(action);
 			} catch {
 				// ignore malformed messages
@@ -134,7 +135,7 @@ export class WebRTCManager {
 	sendAction(action: SyncAction): void {
 		if (!this.dataChannel || this.dataChannel.readyState !== 'open') return;
 		try {
-			this.dataChannel.send(JSON.stringify(action));
+			this.dataChannel.send(JSON.stringify(action, lifeTotalJsonReplacer));
 		} catch (e) {
 			// A full game state can exceed the SCTP max message size on some browsers.
 			console.error('[sync] failed to send action', action.type, e);

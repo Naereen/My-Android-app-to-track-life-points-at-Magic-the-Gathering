@@ -52,4 +52,15 @@ describe('long-press life total animation wiring', () => {
 		expect(horizontal).toContain('class:life-total-longpress-vibrate={lifeTotalVibrate}');
 		expect(horizontal).toContain('const applyLongPressLifeStep');
 	});
+
+	it('rotates infinity for left and right-facing player panels', () => {
+		const value = readRepoFile('src/lib/components/player/LifeTotalValue.svelte');
+		const horizontal = readRepoFile('src/lib/components/player/PlayerHorizontal.svelte');
+		expect(value).toContain("orientation === 'right'");
+		expect(value).toContain("'90deg'");
+		expect(value).toContain("orientation === 'left'");
+		expect(value).toContain("'-90deg'");
+		expect(horizontal).toContain('{orientation}');
+		expect(horizontal).toContain('$players[index].lifeTotal !== Infinity');
+	});
 });

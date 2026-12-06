@@ -291,7 +291,7 @@ I've also tried using the [PWA Builder website](https://www.pwabuilder.com/repor
 
 ## Rotate the "player configuration" menu for orientation not "up" (three other cases)
 
-- [ ] TODO: When clicking on the "player configuration" menu, rotate it -90deg/90deg/180deg depending on the player position, so that the menu is always readable (not upside down or left/right). I expect this feature to be hard to implement... I don't want to try right now.
+- [x] When clicking on the "player configuration" menu, rotate it -90deg/90deg/180deg depending on the player position, so that the menu is always readable (not upside down or left/right). I expect this feature to be hard to implement... I don't want to try right now.
 
 ---
 
@@ -324,9 +324,9 @@ I've also tried using the [PWA Builder website](https://www.pwabuilder.com/repor
   - [x] For the "Commander damage" panel, try as much as possible to keep the same layout and design as the Lifetap app, as it is already very good and optimized for mobile devices, so it can be a good inspiration for this feature. The "Commander damage" panel should be located in the "Status effects" tab of the PlayerDataModal.svelte, as it is a status effect that can be tracked for each player, and it is not related to the background of the player panel. This part of the status effects should look like a "minimap" of the entire screen, showing tiny areas with the same image backgrounds/color-gradients as the player panels, with small icons for each opponent, and a number for the commander damage received from this opponent. It should be very visual and easy to understand at a glance, especially on mobile devices. See the attached screenshot, in the middle on the bottom of the screen, for an example of how it looks in the Lifetap app.
 
   - [x] When clicking +1/-1 on the EDH Commander damage, the life total of the player should also get updated accordingly.
-  - [ ] When clicking on the Minimap, I want to directly open the playerModal on the "EDH Damage" section. This is a very useful feature, as it allows to quickly edit the commander damage received from each opponent, without having to open the player modal and navigate to the "Status effects" tab, which can be long and boring, especially on mobile devices.
+  - [x] When clicking on the Minimap, I want to directly open the playerModal on the "EDH Damage" section. This is a very useful feature, as it allows to quickly edit the commander damage received from each opponent, without having to open the player modal and navigate to the "Status effects" tab, which can be long and boring, especially on mobile devices.
 
-  - [ ] TODO: improve the layout and flex/grid classes of the Minimap component, to make it look better and more visually appealing, especially on mobile devices. The current layout is a simple grid of numberOfPlayers columns and 1 rows, but it can be improved to be more compact and more visually appealing, especially for the left- and right-facing players (player 3 in 3-player mode, player 3 and 4 in 4-player mode, etc), as the current layout is not very good for them. It should be more compact and more visually appealing, with a better use of the space, especially on mobile devices.
+  - [x] improve the layout and flex/grid classes of the Minimap component, to make it look better and more visually appealing, especially on mobile devices. The current layout is a simple grid of numberOfPlayers columns and 1 rows, but it can be improved to be more compact and more visually appealing, especially for the left- and right-facing players (player 3 in 3-player mode, player 3 and 4 in 4-player mode, etc), as the current layout is not very good for them. It should be more compact and more visually appealing, with a better use of the space, especially on mobile devices.
 
   - [x] In the "Commander damage" panel in the PlayerDataModal.svelte, allow to double-click on a commander damage entry to directly set the commander damage from this opponent to a specific value, instead of having to click multiple times on the +1/-1 buttons. This is a new feature, and it can be useful for Commander games!
 
@@ -338,15 +338,12 @@ I've also tried using the [PWA Builder website](https://www.pwabuilder.com/repor
 
   - [ ] Add a setting in the global setting, to switch to Two-Headed Giant mode, which will change the layout to a "1 vs 1" layout, with max Poison counters changing from 10 to 15. This is a very popular multiplayer format, and it is NOT supported by the Lifetap app, and not yet implemented here.
 
-- [x] (improve the UX) TODO: allow to « drag-and-drop » each of the entire player panel, to change their position around the table, and thus change the layout of the app. This is a very cool feature, but it can be hard to implement, especially on mobile devices, so it is a "nice to have" feature for later.
-  - [x] This has been implemented, so far only for the 3-player mode.
-  - [ ] TODO: this fails on some cases: if the origin index of the player is = 1, the swap is very hard to do. If the destination index of the player is = 1, the swap is also very hard to do, but it is bugged! If the swap is between players 2 and 3 (indices - 1) it works fine.
-  - [ ] TODO: add for the 2-player, the two 4-player, the 5-player and the two 6-player modes
+- [x] (improve the UX) allow to « drag-and-drop » each of the entire player panel, to change their position around the table, and thus change the layout of the app. This is a very cool feature, but it can be hard to implement, especially on mobile devices, so it is a "nice to have" feature for later.
 
 ## Variants already existing in Lifetap but not yet implemented here
 
-- [ ] PlaneChase support (background changes every turn or on a click)
-- [ ] Archenemy support (extra damage tracking)
+- [x] PlaneChase support (background changes every turn or on a click)
+- [x] Archenemy support (extra damage tracking)
 
 ---
 
@@ -396,7 +393,7 @@ Clicking on this (almost full-screen) display of that emblem should close the mo
 
 ### Implement a very good feature to track successive Head/Tail coin flips, like in the "LifeLinked" MTG app
 
-- [ ] Implement a feature to track successive Head/Tail coin flips, like in the "LifeLinked" MTG app, with a nice visual representation of the sequence of flips, and some statistics about the number of heads/tails, the longest sequence of heads/tails, etc. This can be a fun and visually appealing feature, as it allows to track the luck of the players during the game, and to have a nice visual representation of it. It can also be useful for players who want to play with cards that involve coin flips, such as "Krark's Thumb", "Chance Encounter", etc.
+- [x] Implement a feature to track successive Head/Tail coin flips, like in the "LifeLinked" MTG app, with a nice visual representation of the sequence of flips, and some statistics about the number of heads/tails, the longest sequence of heads/tails, etc. This can be a fun and visually appealing feature, as it allows to track the luck of the players during the game, and to have a nice visual representation of it. It can also be useful for players who want to play with cards that involve coin flips, such as "Krark's Thumb", "Chance Encounter", etc.
 
 ### Improve feedback while using the app: haptics/vibrations, and sounds?
 
@@ -461,6 +458,16 @@ Clicking on this (almost full-screen) display of that emblem should close the mo
 ---
 
 ## Dream/weird features, they'll never happen!
+
+### Allow the life total to be as large as possible, even more than 999 (currently the maximum is 999), and display it in a nice way (e.g. 10k, 100k, 1M, 10M, etc.)
+
+Also support setting it manually to INFINITY (with a nice UTF8 symbol for infinity, like ∞), when the user enter manually a "oo" value. This can be useful for players who want to play with very large life totals, or for players who want to play with a custom format that allows for very large life totals.
+
+I want the fontsize of the life total in the main players' panels to be as large as possible (don't change its default size for values between -999 and +999), so that it is easy to read, even on small screens (e.g. mobile devices). BUT the fontsize should decrease when the life total is larger than 999, to fit in the same space, and it should be displayed in a nice way (e.g. 10k, 100k, 1M, 10M, etc.), with a small suffix to indicate the unit (k for thousands, M for millions, etc.).
+
+- [x] If the life total is set to INFINITY, it should be displayed as ∞, but this symbol should be turned +90° for right/left facing players. Right now, it is shown horizontally for all players, which is not very nice for right/left facing players: it looks very very much like a simple "8" (eight) value! It should be rotated +90° for right-facing players, and -90° for left-facing players, to be more visually appealing and easier to read.
+
+- [ ] Displaying "1.02k" instead of the exact value of (e.g.) 1024 is kinda absurd. It should be displayed as "1.0k" instead, or "1k" if the value is exactly 1000. Same for 10240, it should be displayed as "10.2k" instead of "10.24k", and for 102400, it should be displayed as "102.4k" instead of "102.40k". For 1024000, it should be displayed as "1.02M" instead of "1.024M", and for 10240000, it should be displayed as "10.2M" instead of "10.24M". For 102400000, it should be displayed as "102M" instead of "102.4M". For 1024000000, it should be displayed as "1.02B" instead of "1.024B". For 10240000000, it should be displayed as "10.2B" instead of "10.24B". For 102400000000, it should be displayed as "102B" instead of "102.4B". For 1024000000000, it should be displayed as "1.02T" instead of "1.024T". For 10240000000000, it should be displayed as "10.2T" instead of "10.24T". For 102400000000000, it should be displayed as "102T" instead of "102.4T".
 
 ### Stream view: client/server architecture for streaming the game state to a live stream (OBS then streaming to Twitch, YouTube, etc.)
 

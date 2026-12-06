@@ -43,9 +43,11 @@
 	import { colorToBg } from '$lib/components/colorToBg';
 	import Minimap from './Minimap.svelte';
 	import LifeChangeHistory from './LifeChangeHistory.svelte';
+	import LifeTotalValue from './LifeTotalValue.svelte';
 	import { vibrate } from '$lib/utils/haptics';
 	import { isMobileDevice } from '$lib/utils/detectMobile';
 	import { formatWithUnderlineSixNine } from '$lib/utils';
+	import { lifeTotalInput, parseLifeTotal } from '$lib/utils/lifeTotal';
 
 	export let doNotShowMinimap: boolean = false; // for testing purposes, to hide the minimap in the player component
 	export let orientation: App.Player.Orientation = 'up';
@@ -331,11 +333,13 @@
 	 */
 	const openPromptSetLife = () => {
 		const current = $players[index].lifeTotal;
-		const input = prompt($_('set_life_total') ?? 'Set life total', String(current));
+		const input = prompt($_('set_life_total') ?? 'Set life total', lifeTotalInput(current));
 		if (input === null) return;
-		const val = Number(input);
-		if (!Number.isNaN(val)) {
+		const val = parseLifeTotal(input);
+		if (val !== null) {
 			setPlayerLifeAbsolute(id, val);
+		} else {
+			alert($_('enter_life_total_placeholder'));
 		}
 	};
 
@@ -346,7 +350,7 @@
 	 */
 	const startEdit = async () => {
 		editing = true;
-		editValue = String($players[index].lifeTotal);
+		editValue = lifeTotalInput($players[index].lifeTotal);
 		await tick();
 		const el = document.getElementById(`life-input-${id}`) as HTMLInputElement | null;
 		el?.focus();
@@ -359,10 +363,14 @@
 	 * @throws {Error} Propagates runtime errors from dependent browser, network, or store APIs.
 	 */
 	const saveEdit = () => {
-		const val = Number(editValue);
-		if (!Number.isNaN(val)) {
-			setPlayerLifeAbsolute(id, val);
+		const val = parseLifeTotal(editValue);
+		const input = document.getElementById(`life-input-${id}`) as HTMLInputElement | null;
+		input?.setCustomValidity(val === null ? $_('enter_life_total_placeholder') : '');
+		if (val === null) {
+			input?.reportValidity();
+			return;
 		}
+		setPlayerLifeAbsolute(id, val);
 		editing = false;
 	};
 
@@ -624,6 +632,7 @@
 								<button
 									on:dblclick={startEdit}
 									on:contextmenu|preventDefault={openPromptSetLife}
+									title={lifeTotalInput($players[index].lifeTotal)}
 									class="pointer-events-auto bg-transparent border-none p-0 m-0"
 								>
 									<span
@@ -638,24 +647,26 @@
 											$appSettings.playerCount === 5}
 										class:-translate-y-4={$appSettings.playerCount === 4}
 										style="text-shadow: 0 0 40px black;"
-										>{@html $appSettings.underlineSixAndNine
-											? formatWithUnderlineSixNine($players[index].lifeTotal)
-											: String($players[index].lifeTotal)}</span
+										><LifeTotalValue
+											value={$players[index].lifeTotal}
+											underline={$appSettings.underlineSixAndNine}
+										/></span
 									>
 								</button>
 							{:else}
 								<div class="pointer-events-auto flex flex-col items-center">
 									<input
 										id={`life-input-${id}`}
-										type="number"
+										type="text"
 										bind:value={editValue}
 										on:keydown={(e) => {
 											if (e.key === 'Enter') saveEdit();
 											if (e.key === 'Escape') cancelEdit();
 										}}
 										class="max-w-16 max-h-14 text-center rounded-md px-2 py-1 text-3xl text-black"
-										placeholder={$_('enter_life_total_placeholder')}
+										placeholder={`${$_('enter_life_total_placeholder')} (oo = ∞)`}
 									/>
+									<span class="text-xs text-white">oo = ∞</span>
 									<div class="flex gap-2 mt-1">
 										<button on:click={saveEdit} class="px-2 py-1 bg-green-600 text-white rounded"
 											>{$_('set_life_total_save')}</button

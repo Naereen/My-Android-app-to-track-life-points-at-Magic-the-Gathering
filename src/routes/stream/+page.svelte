@@ -150,9 +150,9 @@
 
 		const lifeTotals = Array.from({ length: MAX_STREAM_PLAYERS }, (_, index) => {
 			const fromArray = livesFromArray[index];
-			if (Number.isFinite(fromArray)) return fromArray;
+			if (Number.isFinite(fromArray) || fromArray === Infinity) return fromArray;
 			const fromFlat = Number(candidate[`lifePlayer${index + 1}`] ?? 0);
-			return Number.isFinite(fromFlat) ? fromFlat : 0;
+			return Number.isFinite(fromFlat) || fromFlat === Infinity ? fromFlat : 0;
 		});
 
 		// console.warn('Normalized payload', { candidate, normalized: { playerCount, names, lifeTotals } });
@@ -363,7 +363,7 @@
 					class="mt-2 font-black tabular-nums leading-none"
 					style="font-size: clamp(5rem, min(15cqw, 20cqh), 14rem); text-align: center; white-space: nowrap;"
 				>
-					{player.life}
+					{player.life === Infinity ? '∞' : player.life}
 				</div>
 			</div>
 		{/each}

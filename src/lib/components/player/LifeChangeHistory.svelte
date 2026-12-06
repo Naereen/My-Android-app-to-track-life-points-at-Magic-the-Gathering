@@ -118,6 +118,11 @@
 	 * @throws {Error} Propagates runtime errors from dependent browser, network, or store APIs.
 	 */
 	export const setScore = (newScore: number) => {
+		if (!Number.isFinite(newScore) || !Number.isFinite(currentScore)) {
+			historyEntries = [];
+			currentScore = newScore;
+			return;
+		}
 		const delta = newScore - currentScore;
 		if (delta === 0) {
 			currentScore = newScore;

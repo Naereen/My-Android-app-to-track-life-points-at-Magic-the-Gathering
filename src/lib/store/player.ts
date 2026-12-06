@@ -32,6 +32,7 @@ import { pickWeightedIndex } from '$lib/utils/weightedRandom';
 import { resetTurnTimeStats, turnTimeStats } from './turnTimeStats';
 import { recordCompletedGame } from './savedGames';
 import { secureRandomInt, secureShuffle } from '$lib/utils/cryptoRandom';
+import { lifeTotalJsonReviver, MAX_LIFE_TOTAL } from '$lib/utils/lifeTotal';
 // import { chooseRandom, doSearch } from '$lib/components/modals/playerDataModal/PlayerDataModal';
 
 const playerBaseName = get(_)('player') || 'Player';
@@ -291,7 +292,7 @@ const getInitialPlayers = (): App.Player.Data[] => {
 			}
 
 			// If saved players exist, try to parse and return them synchronously
-			const parsed = JSON.parse(raw as string);
+			const parsed = JSON.parse(raw as string, lifeTotalJsonReviver);
 			if (Array.isArray(parsed)) {
 				return parsed as App.Player.Data[];
 			}
@@ -538,7 +539,10 @@ export const setPlayerPartnerMode = (playerId: number, enabled: boolean) => {
 
 			return {
 				...player,
-				lifeTotal: player.lifeTotal + secondaryDamage,
+				lifeTotal:
+					player.lifeTotal === Infinity
+						? Infinity
+						: Math.min(MAX_LIFE_TOTAL, player.lifeTotal + secondaryDamage),
 				statusEffects: {
 					...baseStatusEffects,
 					commanderDamage,
@@ -1264,9 +1268,15 @@ export const setCommanderDamage = (
 	if (delta === 0) return;
 	const shouldUpdateLifeTotal = options?.updateLifeTotal !== false;
 	const projectedLifeTotal = target.lifeTotal - delta;
-	const minAllowed = canUseNegativeLife(target, projectedLifeTotal) ? -9999 : 0;
-	const nextLifeTotal = Math.max(minAllowed, Math.min(9999, projectedLifeTotal));
-	const actualLifeDelta = shouldUpdateLifeTotal ? nextLifeTotal - target.lifeTotal : 0;
+	const minAllowed = canUseNegativeLife(target, projectedLifeTotal) ? -MAX_LIFE_TOTAL : 0;
+	const nextLifeTotal =
+		projectedLifeTotal === Infinity
+			? Infinity
+			: Math.max(minAllowed, Math.min(MAX_LIFE_TOTAL, projectedLifeTotal));
+	const actualLifeDelta =
+		shouldUpdateLifeTotal && nextLifeTotal !== target.lifeTotal
+			? nextLifeTotal - target.lifeTotal
+			: 0;
 
 	updatePlayersAndPlayEliminationSounds((existingPlayers) => {
 		return existingPlayers.map((player) => {
@@ -1337,9 +1347,12 @@ export const applyCommanderCombatDamage = (
 	if (appliedDamage === 0) return;
 
 	const projectedLifeTotal = target.lifeTotal - appliedDamage;
-	const minAllowed = canUseNegativeLife(target, projectedLifeTotal) ? -9999 : 0;
-	const nextLifeTotal = Math.max(minAllowed, Math.min(9999, projectedLifeTotal));
-	const actualLifeDelta = nextLifeTotal - target.lifeTotal;
+	const minAllowed = canUseNegativeLife(target, projectedLifeTotal) ? -MAX_LIFE_TOTAL : 0;
+	const nextLifeTotal =
+		projectedLifeTotal === Infinity
+			? Infinity
+			: Math.max(minAllowed, Math.min(MAX_LIFE_TOTAL, projectedLifeTotal));
+	const actualLifeDelta = nextLifeTotal === target.lifeTotal ? 0 : nextLifeTotal - target.lifeTotal;
 
 	setCommanderDamage(playerId, fromPlayerId, nextCommanderDamage, sourceIndex, {
 		...options,
@@ -1746,21 +1759,25 @@ export const setPlayerLifeTotal = (playerId: number, amount: number) => {
 			if (player.id === playerId) {
 				return {
 					...player,
-					lifeTotal: player.lifeTotal + amount
+					lifeTotal:
+						player.lifeTotal === Infinity
+							? Infinity
+							: Math.max(-MAX_LIFE_TOTAL, Math.min(MAX_LIFE_TOTAL, player.lifeTotal + amount))
 				};
 			}
 			return player;
 		});
 	});
 
-	if (amount !== 0) {
+	const newLifeTotal = get(players).find((player) => player.id === playerId)?.lifeTotal;
+	if (newLifeTotal !== undefined && newLifeTotal !== oldLifeTotal) {
 		addGameHistoryEntry({
 			playerId: snapshot.id,
 			playerName: snapshot.playerName,
 			kind: amount > 0 ? 'positiveLife' : 'negativeLife',
 			payload: {
 				from: oldLifeTotal,
-				to: oldLifeTotal + amount
+				to: newLifeTotal
 			}
 		});
 		recordSnapshot(get(players));
@@ -1780,9 +1797,14 @@ export const setPlayerLifeAbsolute = (playerId: number, value: number) => {
 	const player = currentPlayers.find((p) => p.id === playerId);
 	if (!player) return;
 
-	const minAllowed = canUseNegativeLife(player, Math.trunc(value)) ? -999 : 0;
+	if (value !== Infinity && !Number.isSafeInteger(value)) {
+		console.error('Invalid life total:', value);
+		return;
+	}
+	const minAllowed = canUseNegativeLife(player, value) ? -MAX_LIFE_TOTAL : 0;
 
-	const newLifeTotal = Math.max(minAllowed, Math.min(999, Math.trunc(value)));
+	const newLifeTotal = value === Infinity ? Infinity : Math.max(minAllowed, value);
+	if (newLifeTotal === player.lifeTotal) return;
 	const diff = newLifeTotal - player.lifeTotal;
 	const snapshot = {
 		id: player.id,
@@ -1814,10 +1836,8 @@ export const setPlayerLifeAbsolute = (playerId: number, value: number) => {
 			}
 		});
 
-		if (diff > 0) {
-			setTempLifeDiff(playerId, 'add', Math.abs(diff));
-		} else {
-			setTempLifeDiff(playerId, 'subtract', Math.abs(diff));
+		if (Number.isFinite(diff)) {
+			setTempLifeDiff(playerId, diff > 0 ? 'add' : 'subtract', Math.abs(diff));
 		}
 
 		recordSnapshot(get(players));
@@ -1870,7 +1890,6 @@ export const manageLifeTotal = (
 	if (!targetBefore) return;
 
 	// removeFirstPlace();
-	let withinBounds = false; // Flag to determine if setTempLifeDiff should be called
 	if (amount <= 1) {
 		vibrate(10);
 	} else {
@@ -1884,16 +1903,16 @@ export const manageLifeTotal = (
 
 				if (type === 'add') {
 					newLifeTotal += amount;
-					withinBounds = newLifeTotal <= 9999; // Check if within bounds
 				} else if (type === 'subtract') {
 					newLifeTotal -= amount;
-					withinBounds = newLifeTotal >= -9999; // Check if within bounds
 				}
 
 				// Ensure the life total is within acceptable bounds
 				// allow negative life totals when enabled globally or per-player
-				const minAllowed = canUseNegativeLife(player, newLifeTotal) ? -9999 : 0;
-				newLifeTotal = Math.max(minAllowed, Math.min(9999, newLifeTotal));
+				const minAllowed = canUseNegativeLife(player, newLifeTotal) ? -MAX_LIFE_TOTAL : 0;
+				if (newLifeTotal !== Infinity) {
+					newLifeTotal = Math.max(minAllowed, Math.min(MAX_LIFE_TOTAL, newLifeTotal));
+				}
 
 				return {
 					...player,
@@ -1904,14 +1923,9 @@ export const manageLifeTotal = (
 		});
 	});
 
-	// Only run this if life total is within bounds
-	// recompute withinBounds according to allowed min when needed
-	if (withinBounds) {
-		setTempLifeDiff(playerId, type, amount);
-	}
-
 	const targetAfter = get(players).find((player) => player.id === playerId);
 	if (targetAfter && targetAfter.lifeTotal !== targetBefore.lifeTotal) {
+		setTempLifeDiff(playerId, type, Math.abs(targetAfter.lifeTotal - targetBefore.lifeTotal));
 		if (amount > 5) {
 			playLifeLongStepSound(type === 'subtract' ? 'damage' : 'heal');
 		} else if (amount === 1) {

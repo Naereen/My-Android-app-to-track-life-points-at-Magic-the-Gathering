@@ -57,12 +57,14 @@ import {
 	assignRandomTreacheryForGame,
 	dismissFirstPlayerTouchSelection,
 	firstPlayerTouchSelection,
+	manageLifeTotal,
 	players,
 	registerFirstPlayerSelectionTouch,
 	releaseFirstPlayerSelectionTouch,
 	resetLifeTotals,
 	startFirstPlayerTouchSelectionRound,
-	setCommanderDamage
+	setCommanderDamage,
+	setPlayerLifeAbsolute
 } from './player';
 import { savedGames } from './savedGames';
 import { resetTurnTimeStats, turnTimeStats } from './turnTimeStats';
@@ -184,6 +186,36 @@ describe('game reset state', () => {
 
 		expect(get(appState).dayNightCycleEnabled).toBe(false);
 		expect(get(appState).dayNightPhase).toBe('day');
+	});
+
+	it('keeps large life totals through taps and commander damage', () => {
+		setPlayerLifeAbsolute(1, 100000);
+		manageLifeTotal('add', 1);
+		applyCommanderCombatDamage(1, 2, 2);
+		expect(get(players)[0].lifeTotal).toBe(99999);
+		setCommanderDamage(1, 2, 3);
+		expect(get(players)[0].lifeTotal).toBe(99998);
+	});
+
+	it('keeps infinity unchanged by taps and commander damage until manually reset', () => {
+		setPlayerLifeAbsolute(1, Infinity);
+		manageLifeTotal('subtract', 1);
+		applyCommanderCombatDamage(1, 2, 2);
+		setCommanderDamage(1, 2, 3);
+		expect(get(players)[0].lifeTotal).toBe(Infinity);
+		expect(get(players)[0].tempLifeDiff).toBe(0);
+		setPlayerLifeAbsolute(1, 42);
+		expect(get(players)[0].lifeTotal).toBe(42);
+	});
+
+	it('uses safe integer limits and preserves the existing negative-life policy', () => {
+		setPlayerLifeAbsolute(1, Number.MAX_SAFE_INTEGER);
+		manageLifeTotal('add', 1);
+		expect(get(players)[0].lifeTotal).toBe(Number.MAX_SAFE_INTEGER);
+		setPlayerLifeAbsolute(1, -10000);
+		expect(get(players)[0].lifeTotal).toBe(-10000);
+		manageLifeTotal('subtract', 1);
+		expect(get(players)[0].lifeTotal).toBe(-10001);
 	});
 
 	it('applies manual commander edits to both counters and life total', () => {
