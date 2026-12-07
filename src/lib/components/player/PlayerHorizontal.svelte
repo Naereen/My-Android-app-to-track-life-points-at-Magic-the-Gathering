@@ -553,7 +553,7 @@
 							draggable="false"
 							class="py-2 px-1 rounded-lg mt-1 text-lg pointer-events-auto whitespace-nowrap vert shadow-lg"
 							class:rotate-180={orientation === 'left'}
-							style="background-color: {isDead ? 'black' : 'rgb(36, 36, 36, 0.9)'}"
+							style="background-color: {isDead ? 'rgb(0, 0, 0, 0.8)' : 'rgb(36, 36, 36, 0.8)'}"
 						>
 							<div class="flex items-center">
 								<!--

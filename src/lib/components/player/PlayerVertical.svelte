@@ -512,7 +512,7 @@
 							on:contextmenu|preventDefault
 							draggable="false"
 							class="py-1 px-2 rounded-lg mt-1 text-xl pointer-events-auto shadow-lg"
-							style="background-color: {isDead ? 'black' : 'rgb(36, 36, 36, 0.9)'}"
+							style="background-color: {isDead ? 'rgb(0, 0, 0, 0.8)' : 'rgb(36, 36, 36, 0.8)'}"
 							><div class="flex">
 								<!--
 								{#if !doNotShowMinimap}
