@@ -386,14 +386,14 @@
 	}
 
 	/* The plus/minus classes live on the buttons themselves, not on their icon children. */
-	.bg-rotated button.plus:active,
-	.bg-rotated-horizontal button.plus:active,
+	/* .bg-rotated button.plus:active, */
+	/* .bg-rotated-horizontal button.plus:active, */
 	.bg-rotated button.plus.holding,
 	.bg-rotated-horizontal button.plus.holding {
 		background-color: rgba(0, 255, 0, 0.25) !important;
 	}
-	.bg-rotated button.minus:active,
-	.bg-rotated-horizontal button.minus:active,
+	/* .bg-rotated button.minus:active, */
+	/* .bg-rotated-horizontal button.minus:active, */
 	.bg-rotated button.minus.holding,
 	.bg-rotated-horizontal button.minus.holding {
 		background-color: rgba(255, 0, 0, 0.25) !important;

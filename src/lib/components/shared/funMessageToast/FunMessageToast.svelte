@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
-	import { funMessage } from '$lib/store/funMessages';
+	import { activeFunMessages } from '$lib/store/funMessages';
 	import { secureRandomInt } from '$lib/utils/cryptoRandom';
 	import type { FunMessageEvent } from '$lib/store/funMessages';
+	import type { FunMessage } from '$lib/store/funMessages';
 
 	export let playerId: number | undefined = undefined;
 	export let orientation: App.Player.Orientation = 'up';
@@ -11,6 +12,7 @@
 	let hideTimer: ReturnType<typeof setTimeout> | null = null;
 	let unsubscribe: (() => void) | null = null;
 	let displayedIcon = '💥';
+	let displayedMessage: FunMessage | null = null;
 
 	const iconChoices: Record<FunMessageEvent, string[]> = {
 		bigLifeGain: ['✨', '💚', '😷', '👩‍⚕️', '⛑️', '🚑', '💝', '💊'],
@@ -37,11 +39,16 @@
 		return selected;
 	};
 
-	unsubscribe = funMessage.subscribe((message) => {
-		if (!message || (playerId !== undefined && message.playerId !== playerId)) {
+	unsubscribe = activeFunMessages.subscribe((messages) => {
+		const message =
+			playerId === undefined
+				? messages[messages.length - 1]
+				: [...messages].reverse().find((item) => item.playerId === playerId);
+		if (!message) {
 			visible = false;
 			return;
 		}
+		displayedMessage = message;
 		displayedIcon = chooseIcon(message.event);
 		visible = false;
 		if (hideTimer) clearTimeout(hideTimer);
@@ -59,7 +66,7 @@
 	});
 </script>
 
-{#if $funMessage && visible}
+{#if displayedMessage && visible}
 	<div
 		class="fun-message-toast"
 		role="status"
@@ -74,7 +81,7 @@
 		<span class="fun-message-icon">
 			{displayedIcon}
 		</span>
-		<span>{$funMessage.text}</span>
+		<span>{displayedMessage.text}</span>
 	</div>
 {/if}
 

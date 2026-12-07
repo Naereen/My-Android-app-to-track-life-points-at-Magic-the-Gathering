@@ -70,7 +70,7 @@ import {
 	setPlayerLifeAbsolute
 } from './player';
 import { savedGames } from './savedGames';
-import { funMessage } from './funMessages';
+import { activeFunMessages, funMessage, triggerFunMessage } from './funMessages';
 import { resetTurnTimeStats, turnTimeStats } from './turnTimeStats';
 import { restoreGameHistoryToEntry, undoLastGameHistoryEntry } from './gameHistoryRestore';
 
@@ -201,6 +201,17 @@ describe('game reset state', () => {
 		} finally {
 			vi.useRealTimers();
 		}
+	});
+
+	it('keeps simultaneous losing and winning messages separate', () => {
+		activeFunMessages.set([]);
+		triggerFunMessage('ko', 2);
+		triggerFunMessage('victory', 1);
+
+		const messages = get(activeFunMessages);
+		expect(messages).toHaveLength(2);
+		expect(messages.find((message) => message.playerId === 2)?.event).toBe('ko');
+		expect(messages.find((message) => message.playerId === 1)?.event).toBe('victory');
 	});
 
 	it('compresses rapid commander damage taps into one fun-message event', () => {

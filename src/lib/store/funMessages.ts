@@ -20,6 +20,7 @@ export type FunMessage = {
 };
 
 export const funMessage = writable<FunMessage | null>(null);
+export const activeFunMessages = writable<FunMessage[]>([]);
 
 const recentKeys = new Map<FunMessageEvent, string[]>();
 let messageSequence = 0;
@@ -56,6 +57,15 @@ export const triggerFunMessage = (event: FunMessageEvent, playerId?: number) => 
 		event,
 		playerId
 	});
+	const activeMessage = get(funMessage);
+	if (activeMessage) {
+		activeFunMessages.update((messages) => [...messages, activeMessage]);
+		setTimeout(() => {
+			activeFunMessages.update((messages) =>
+				messages.filter((message) => message.id !== activeMessage.id)
+			);
+		}, 3400);
+	}
 
 	if (event === 'ko') playGameplaySound('ko');
 	if (event === 'victory') playGameplaySound('victory');
