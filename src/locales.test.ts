@@ -8,10 +8,13 @@ const readLocale = (fileName: string) =>
 	JSON.parse(readFileSync(join(localesDir, fileName), 'utf-8')) as Record<string, string>;
 
 describe('locale files', () => {
-	it('keep all non-English locales in sync with English keys', () => {
+	it('keep all locales in sync with the French and English key sets', () => {
+		const frenchKeys = Object.keys(readLocale('fr.json')).sort();
 		const englishKeys = Object.keys(readLocale('en.json')).sort();
+		expect(frenchKeys).toEqual(englishKeys);
+
 		const localeFiles = readdirSync(localesDir)
-			.filter((fileName) => fileName.endsWith('.json') && fileName !== 'en.json')
+			.filter((fileName) => fileName.endsWith('.json'))
 			.sort();
 
 		for (const localeFile of localeFiles) {
