@@ -462,7 +462,7 @@ Clicking on this (almost full-screen) display of that emblem should close the mo
 ### TODO: feat: display fun messages for some events, like "Ahah take that!" for 10+ damage in one event, "Die, you fool!" for Commander damage, etc.
 
 1. [x] Event catalog: major life gain, major life damage, commander damage changes, player K.O., and victory when only one player remains.
-2. [x] English and translated message lists, with three short randomized variants per event.
+2. [x] English and translated message lists, with ten short randomized variants per event.
 3. [x] Main-game settings toggle named "Fun game messages", enabled by default.
 4. [x] Animated bottom toast for 3.4 seconds, with contextual icons and existing gameplay sounds for K.O. and victory.
 5. [x] Documented triggers:
@@ -473,6 +473,7 @@ Clicking on this (almost full-screen) display of that emblem should close the mo
    - Victory: the match transitions from more than one alive player to exactly one alive player.
    - Messages are sampled without immediate repetition within each event category.
 6. [x] Translated for every locale included in the app.
+7. [ ] I want the fun message to be displayed in the player's background and corresponding player's orientation (0°, 180° rotation, or +90° or -90° for other). For example, in the two-players mode, I want the message to be displayed in the background of the player who received the damage (for instance the opponent), and not always in the background of the player facing the orientation of the phone (main player). This can be a fun and visually appealing feature, as it allows players to see the messages in their own backgrounds.
 
 ### DONE: feat: add a pulse or burning CSS overlay effect on a player's panel in the main UI, as soon as he/she is in a "dangerous near-death position".
 

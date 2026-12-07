@@ -24,7 +24,7 @@ const recentKeys = new Map<FunMessageEvent, string[]>();
 let messageSequence = 0;
 
 const getRandomKey = (event: FunMessageEvent): string => {
-	const keys = [1, 2, 3].map((variant) => `fun_message_${event}_${variant}`);
+	const keys = Array.from({ length: 10 }, (_, index) => `fun_message_${event}_${index + 1}`);
 	const recent = recentKeys.get(event) ?? [];
 	const candidates = keys.filter((key) => !recent.includes(key));
 	const pool = candidates.length > 0 ? candidates : keys;
