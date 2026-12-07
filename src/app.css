@@ -351,7 +351,19 @@
 			rgba(120, 0, 0, 0.46) 100%
 		);
 		mix-blend-mode: normal;
-		animation: player-danger-pulse 1.9s ease-in-out infinite;
+		transform: scale(0.96);
+		transform-origin: center;
+		backface-visibility: hidden;
+		will-change: opacity;
+		animation: player-danger-pulse 3s ease-in-out infinite;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.bg-rotated-overlay.danger,
+		.bg-rotated-horizontal-overlay.danger {
+			animation: none;
+			opacity: 0.72;
+		}
 	}
 
 	/* Prevent default mobile tap highlight (white flash) inside rotated backgrounds */
@@ -417,15 +429,27 @@
 		0%,
 		100% {
 			opacity: 0.58;
+			transform: scale(0.90);
 		}
-		50% {
+		14%,
+		42% {
 			opacity: 0.9;
+			transform: scale(1.05);
+		}
+		28%,
+		56% {
+			opacity: 0.68;
+			transform: scale(0.95);
+		}
+		72% {
+			opacity: 0.78;
+			transform: scale(1);
 		}
 	}
 
 	/* Assurer que le contenu reste au-dessus du background */
-	.bg-rotated > *,
-	.bg-rotated-horizontal > * {
+	.bg-rotated > *:not(.bg-rotated-overlay),
+	.bg-rotated-horizontal > *:not(.bg-rotated-horizontal-overlay) {
 		position: relative;
 		z-index: 50;
 	}

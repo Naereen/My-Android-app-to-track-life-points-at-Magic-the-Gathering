@@ -10,6 +10,25 @@ const readRepoFile = (relativePath: string) =>
 	readFileSync(resolve(repoRoot, relativePath), 'utf-8');
 
 describe('long-press life total animation wiring', () => {
+	it('wires the danger pulse overlay into both player layouts', () => {
+		const css = readRepoFile('src/app.css');
+		const vertical = readRepoFile('src/lib/components/player/PlayerVertical.svelte');
+		const horizontal = readRepoFile('src/lib/components/player/PlayerHorizontal.svelte');
+
+		expect(css).toContain('.bg-rotated-overlay.danger');
+		expect(css).toContain('.bg-rotated-horizontal-overlay.danger');
+		expect(css).toContain('@keyframes player-danger-pulse');
+		expect(css).toContain('prefers-reduced-motion: reduce');
+		expect(css).toContain('transform: scale(0.96)');
+		expect(css).toContain('transform: scale(1.025)');
+		expect(css).toContain('.bg-rotated > *:not(.bg-rotated-overlay)');
+		expect(css).toContain('.bg-rotated-horizontal > *:not(.bg-rotated-horizontal-overlay)');
+		expect(vertical).toContain('class:danger={isInDanger && !isDead}');
+		expect(horizontal).toContain('class:danger={isInDanger && !isDead}');
+		expect(vertical).toContain('aria-hidden="true"');
+		expect(horizontal).toContain('aria-hidden="true"');
+	});
+
 	it('defines the vibration animation class and keyframes in global CSS', () => {
 		const css = readRepoFile('src/app.css');
 		expect(css).toContain('.life-total-longpress-vibrate');

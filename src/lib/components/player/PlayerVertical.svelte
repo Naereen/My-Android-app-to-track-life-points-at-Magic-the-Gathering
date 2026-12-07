@@ -452,6 +452,7 @@
 		class:highlight={$players[index].highlighted}
 		class:danger={isInDanger && !isDead}
 		class:dead={isDead}
+		aria-hidden="true"
 	></div>
 
 	{#if shouldShowFirstPlayerTouchCircle}
