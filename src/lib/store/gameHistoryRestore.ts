@@ -135,14 +135,18 @@ const reverseEntry = (entry: GameHistoryEntry) => {
 				return {
 					...current,
 					dayNightPhase:
-						typeof entry.payload.from === 'string' ? entry.payload.from : current.dayNightPhase
+						entry.payload.from === 'day' || entry.payload.from === 'night'
+							? entry.payload.from
+							: current.dayNightPhase
 				};
 			}
 			if (entry.payload.key === 'roturier') {
 				return {
 					...current,
 					roturierPhase:
-						typeof entry.payload.from === 'string' ? entry.payload.from : current.roturierPhase,
+						entry.payload.from === 'recolte' || entry.payload.from === 'culture'
+							? entry.payload.from
+							: current.roturierPhase,
 					roturierPhaseChanged: true
 				};
 			}

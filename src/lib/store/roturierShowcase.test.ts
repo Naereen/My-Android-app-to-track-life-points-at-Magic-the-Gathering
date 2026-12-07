@@ -9,6 +9,7 @@ import {
 import {
 	appState,
 	getRoturierPhaseForTurn,
+	getRoturierRecolteTitleKey,
 	setRoturierCycleEnabled,
 	syncRoturierPhaseForTurn,
 	toggleRoturierPhase
@@ -144,5 +145,14 @@ describe('Roturier showcase', () => {
 		syncRoturierPhaseForTurn(3);
 		expect(get(appState).roturierPhase).toBe('culture');
 		expect(get(roturierShowcase).visible).toBe(true);
+	});
+
+	it('maps Recolte titles to the first five even turn boundaries', () => {
+		expect(getRoturierRecolteTitleKey(2)).toBe('recolte_title_1');
+		expect(getRoturierRecolteTitleKey(4)).toBe('recolte_title_2');
+		expect(getRoturierRecolteTitleKey(6)).toBe('recolte_title_3');
+		expect(getRoturierRecolteTitleKey(8)).toBe('recolte_title_4');
+		expect(getRoturierRecolteTitleKey(10)).toBe('recolte_title_5');
+		expect(getRoturierRecolteTitleKey(12)).toBe('recolte');
 	});
 });

@@ -191,6 +191,14 @@ export const toggleRoturierPhase = () => {
 export const getRoturierPhaseForTurn = (turnCount: number): RoturierPhase =>
 	turnCount <= 1 || turnCount % 2 === 1 ? 'culture' : 'recolte';
 
+export const getRoturierRecolteTitleKey = (turnCount: number): string => {
+	const harvestNumber = turnCount / 2;
+	if (Number.isInteger(harvestNumber) && harvestNumber >= 1 && harvestNumber <= 5) {
+		return `recolte_title_${harvestNumber}`;
+	}
+	return 'recolte';
+};
+
 let lastSyncedRoturierTurn = 0;
 
 /**

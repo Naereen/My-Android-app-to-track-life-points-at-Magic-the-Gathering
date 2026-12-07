@@ -15,15 +15,14 @@
 	 * @returns {unknown} Result produced by startPress.
 	 * @throws {Error} Propagates runtime errors from dependent browser, network, or store APIs.
 	 */
-	const startPress = (event: PointerEvent) => {
+	const startPress = (event: PointerEvent | TouchEvent) => {
 		// only left button
-		if ((event as PointerEvent).button && (event as PointerEvent).button !== 0) return;
+		if ('button' in event && event.button !== 0) return;
 		cancelPress();
-		// @ts-ignore - window.setTimeout returns number
 		pressTimer = window.setTimeout(() => {
 			dispatch('longpress');
 			pressTimer = null;
-		}, longPressDuration) as unknown as number;
+		}, longPressDuration);
 	};
 
 	/**
@@ -43,7 +42,7 @@
 	<button
 		on:click
 		on:contextmenu|preventDefault
-		on:pointerdown|passive={startPress}
+		on:pointerdown={startPress}
 		on:pointerup={cancelPress}
 		on:pointercancel={cancelPress}
 		on:pointerleave={cancelPress}

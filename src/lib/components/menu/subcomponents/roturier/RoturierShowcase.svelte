@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { _ } from 'svelte-i18n';
 	import { roturierShowcase } from '$lib/store/roturierShowcase';
+	import { appState, getRoturierRecolteTitleKey } from '$lib/store/appState';
 	import { fetchCardArtBySetCollector } from '$lib/utils/scryfall';
 
 	const cacheKeyPrefix = 'roturier-card-art-image:';
@@ -57,7 +58,14 @@
 	}
 	$: phase = $roturierShowcase.phase;
 	$: isRecolte = phase === 'recolte';
-	$: phaseLabel = String($_(isRecolte ? 'recolte' : 'culture'));
+	$: recolteTitleKey = getRoturierRecolteTitleKey($appState.turnCount);
+	$: phaseLabel = isRecolte
+		? String(
+				$_(recolteTitleKey, {
+					values: { turn: $appState.turnCount }
+				})
+			)
+		: String($_('culture'));
 </script>
 
 {#if $roturierShowcase.visible}

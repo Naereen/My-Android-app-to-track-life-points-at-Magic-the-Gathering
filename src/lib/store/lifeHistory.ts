@@ -83,7 +83,7 @@ const isHexColor = (value: string) => /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(val
  * @param {string | undefined} value Raw player color setting.
  * @returns {string | null} Normalized color or `null`.
  */
-const normalizePlayerColor = (value: string | undefined) => {
+const normalizePlayerColor = (value: string | null | undefined) => {
 	if (!value || value.includes(',')) return null;
 	const normalized = value.trim().toLowerCase();
 	if (isHexColor(normalized)) return normalized;
@@ -162,7 +162,10 @@ const toPlayerStates = (players: App.Player.Data[], activePlayerCount: number): 
 	return activePlayers.map((player, index) => {
 		const preferredColor = normalizePlayerColor(player.color);
 		const fallbackColor = LIFE_HISTORY_CHART_COLORS[index % LIFE_HISTORY_CHART_COLORS.length];
-		const color = shouldUsePlayerColor(preferredColor, usedColors) ? preferredColor : fallbackColor;
+		const color =
+			preferredColor && shouldUsePlayerColor(preferredColor, usedColors)
+				? preferredColor
+				: fallbackColor;
 		usedColors.add(color);
 
 		return {
