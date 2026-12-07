@@ -459,6 +459,18 @@ Clicking on this (almost full-screen) display of that emblem should close the mo
 
 ## Dream/weird features, they'll never happen!
 
+### TODO: feat: add a pulse or burning CSS overlay effect on a player's panel in the main UI, as soon as he/she is in a "dangerous near-death position".
+
+When a player is below 8/20 or 10/40 life total (included), or above 7/10 poison counter, he or she is in danger.
+
+For a player in danger, I want the main UI view to apply a CSS overlay effect on the player's panel.
+
+This effect does be just a pulse, defined by a radiant / circular gradient going from full transparent in the center to a heavy red (still reasonably transparent) on the sides.
+
+See the life totals equal to 6 or 9 in the screenshot below (from the mtgounter.vanilla.com application):
+![Screenshot_20260813_225822_com_vanilla_mtgcounter_MainActivity.jpg](https://github.com/user-attachments/assets/87e0a095-65ca-41cb-bb79-378f313eeab5)
+
+
 ### DONE: bug: fixed the background (image/gradient) visibility for a player in K.O.
 
 In any layout, the "K.O." player dark overlay should be clearly visible, with a strong "z-index" (below the dark gray overlay).

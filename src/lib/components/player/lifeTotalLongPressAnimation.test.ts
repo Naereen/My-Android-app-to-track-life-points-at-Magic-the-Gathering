@@ -20,7 +20,8 @@ describe('long-press life total animation wiring', () => {
 		expect(css).toContain('@keyframes player-danger-pulse');
 		expect(css).toContain('prefers-reduced-motion: reduce');
 		expect(css).toContain('transform: scale(0.96)');
-		expect(css).toContain('transform: scale(1.025)');
+		expect(css).toContain('transform: scale(1.11)');
+		expect(css).toContain('1.35s cubic-bezier');
 		expect(css).toContain('.bg-rotated > *:not(.bg-rotated-overlay)');
 		expect(css).toContain('.bg-rotated-horizontal > *:not(.bg-rotated-horizontal-overlay)');
 		expect(vertical).toContain('class:danger={isInDanger && !isDead}');
