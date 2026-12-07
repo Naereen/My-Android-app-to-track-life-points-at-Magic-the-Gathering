@@ -24,6 +24,7 @@
 	import { appState } from '$lib/store/appState';
 	import { turnTimer } from '$lib/store/turnTimer';
 	import { openPlayerModal } from '$lib/store/modal';
+	import { formatTurnTimerElapsed } from '$lib/utils/turnTimerFormat';
 	import {
 		firstPlayerTouchSelection,
 		getCommandTaxBySourceForPlayer,
@@ -374,9 +375,8 @@
 	$: isTimerOvertime = ($turnTimer.remaining || 0) < 0;
 	$: overtimeElapsed = isTimerOvertime ? Math.abs($turnTimer.remaining || 0) : 0;
 	$: timerDisplayElapsed = isTimerOvertime ? overtimeElapsed : timerElapsed;
-	$: timerMinutes = Math.floor(timerDisplayElapsed / 60);
-	$: timerSeconds = timerDisplayElapsed % 60;
 	$: timerPrefix = isTimerOvertime ? '+' : '';
+	$: timerText = formatTurnTimerElapsed(timerDisplayElapsed);
 
 	// circumference for the timer circle (radius = 18 from the SVG)
 	$: timerCircumference = 2 * Math.PI * 18;
@@ -497,9 +497,7 @@
 									/>
 								</svg>
 								<div class="absolute text-xs">
-									{timerPrefix}{String(timerMinutes).padStart(2, '0')}:{String(
-										timerSeconds
-									).padStart(2, '0')}
+									{timerPrefix}{timerText}
 								</div>
 							</div>
 						</div>

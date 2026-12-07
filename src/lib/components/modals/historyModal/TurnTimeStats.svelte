@@ -69,7 +69,7 @@
 		}
 	};
 
-	$: titleLabel = String($_('history_turn_time_title') || 'Turn Time Statistics');
+	// $: titleLabel = String($_('history_turn_time_title') || 'Turn Time Statistics');
 	$: emptyLabel = String($_('history_turn_time_empty') || 'No turns tracked yet.');
 	$: totalLabel = String($_('history_turn_time_total') || 'Total tracked time');
 	$: currentTurnLabel = String($_('history_turn_time_current_turn') || 'Playing');
@@ -79,7 +79,7 @@
 	<div class="flex items-center justify-between">
 		<!-- <h3 class="text-lg font-semibold text-white">{titleLabel}</h3> -->
 		{#if !emptyState}
-			<span class="rounded-full bg-gray-700 px-3 py-1 text-gray-300">
+			<span class="rounded-full bg-gray-700 px-4 py-1 text-gray-300 text-medium">
 				{totalLabel} :
 				<span class="font-mono font-semibold text-white">{formatDuration(totalSeconds)}</span>
 			</span>
