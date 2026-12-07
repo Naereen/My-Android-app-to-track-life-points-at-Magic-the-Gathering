@@ -51,8 +51,16 @@ export const getMinimapVerticalObjectPosition = (
 	rowCount: number
 ): 'top' | 'center' | 'bottom' => {
 	if (rowStart === 1) return 'top';
-	if (rowStart >= rowCount) return 'top';
+	if (rowStart >= rowCount) return 'bottom';
 	return 'center';
+};
+
+export const getCommanderMinimapHeightRem = (
+	orientation: App.Player.Orientation,
+	scale: number
+): number => {
+	if (orientation === 'up' || orientation === 'down') return 30;
+	return Math.max(14, 5.5 * scale + 2);
 };
 
 export const getSplitSideFromPointer = (

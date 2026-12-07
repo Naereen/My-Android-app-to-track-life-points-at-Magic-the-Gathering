@@ -8,7 +8,7 @@
 	export let images: PlayerBackgroundImage = null;
 	export let rotation = 0;
 	export let fallbackColor = 'transparent';
-	export let objectPositionY: 'top' | 'center' | 'bottom' = 'top';
+	export let objectPositionY: 'top' | 'center' | 'bottom' = 'center';
 
 	let containerWidth = 0;
 	let containerHeight = 0;

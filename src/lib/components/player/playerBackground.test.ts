@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	backgroundRotationForOrientation,
 	getBackgroundCanvasSize,
+	getCommanderMinimapHeightRem,
 	getMinimapParentRotation,
 	getMinimapVerticalObjectPosition,
 	getRelativeBackgroundRotation,
@@ -38,6 +39,12 @@ describe('player backgrounds', () => {
 		expect(getMinimapVerticalObjectPosition(1, 3)).toBe('top');
 		expect(getMinimapVerticalObjectPosition(2, 3)).toBe('center');
 		expect(getMinimapVerticalObjectPosition(3, 3)).toBe('bottom');
+	});
+
+	it('keeps quarter-turn commander minimaps compact', () => {
+		expect(getCommanderMinimapHeightRem('right', 3)).toBe(18.5);
+		expect(getCommanderMinimapHeightRem('left', 3.75)).toBe(22.625);
+		expect(getCommanderMinimapHeightRem('up', 3)).toBe(30);
 	});
 
 	it('maps pointer halves back to the logical partner order', () => {

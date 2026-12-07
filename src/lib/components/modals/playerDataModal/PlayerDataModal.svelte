@@ -34,6 +34,7 @@
 	import TheRingerBearer from '$lib/assets/icons/TheRingerBearer.svelte';
 	import StartYourEngineSpeed from '$lib/assets/icons/StartYourEngineSpeed.svelte';
 	import Minimap, { getSeatOrientations } from '$lib/components/player/Minimap.svelte';
+	import { getCommanderMinimapHeightRem } from '$lib/components/player/playerBackground';
 	import { colorToBg } from '$lib/components/colorToBg';
 	import { playCommanderDamageBurst } from '$lib/utils/gameplaySound';
 	import { _ } from 'svelte-i18n';
@@ -226,8 +227,10 @@
 
 	$: modalSeatOrientations = getSeatOrientations($appSettings.playerCount, commanderMinimapLayout);
 	$: modalPlayerOrientation = modalSeatOrientations[($playerModalData?.playerId ?? 1) - 1] ?? 'up';
-	$: commanderMinimapHeightRem =
-		modalPlayerOrientation === 'up' || modalPlayerOrientation === 'down' ? 30 : 25;
+	$: commanderMinimapHeightRem = getCommanderMinimapHeightRem(
+		modalPlayerOrientation,
+		commanderMinimapScale
+	);
 	$: modalPlayer =
 		$players.find((player) => player.id === $playerModalData.playerId) ??
 		$players[$playerModalData.playerId - 1];
