@@ -10,6 +10,21 @@ const readRepoFile = (relativePath: string) =>
 	readFileSync(resolve(repoRoot, relativePath), 'utf-8');
 
 describe('long-press life total animation wiring', () => {
+	it('targets plus and minus button classes for their active and holding states', () => {
+		const css = readRepoFile('src/app.css');
+		const vertical = readRepoFile('src/lib/components/player/PlayerVertical.svelte');
+		const horizontal = readRepoFile('src/lib/components/player/PlayerHorizontal.svelte');
+
+		expect(css).toContain('button.plus:active');
+		expect(css).toContain('button.plus.holding');
+		expect(css).toContain('button.minus:active');
+		expect(css).toContain('button.minus.holding');
+		expect(vertical).toContain("class:holding={isHolding && holdingType === 'add'}");
+		expect(vertical).toContain("class:holding={isHolding && holdingType === 'subtract'}");
+		expect(horizontal).toContain("class:holding={isHolding && holdingType === 'add'}");
+		expect(horizontal).toContain("class:holding={isHolding && holdingType === 'subtract'}");
+	});
+
 	it('wires the danger pulse overlay into both player layouts', () => {
 		const css = readRepoFile('src/app.css');
 		const vertical = readRepoFile('src/lib/components/player/PlayerVertical.svelte');
@@ -21,13 +36,16 @@ describe('long-press life total animation wiring', () => {
 		expect(css).toContain('prefers-reduced-motion: reduce');
 		expect(css).toContain('transform: scale(0.96)');
 		expect(css).toContain('transform: scale(1.11)');
-		expect(css).toContain('1.35s cubic-bezier');
+		expect(css).toContain('4s cubic-bezier');
+		expect(css).toContain('contain: paint');
 		expect(css).toContain('.bg-rotated > *:not(.bg-rotated-overlay)');
 		expect(css).toContain('.bg-rotated-horizontal > *:not(.bg-rotated-horizontal-overlay)');
 		expect(vertical).toContain('class:danger={isInDanger && !isDead}');
 		expect(horizontal).toContain('class:danger={isInDanger && !isDead}');
 		expect(vertical).toContain('aria-hidden="true"');
 		expect(horizontal).toContain('aria-hidden="true"');
+		expect(vertical).not.toContain('class:opacity-75={$players[index].highlighted}');
+		expect(horizontal).not.toContain('class:opacity-75={$players[index].highlighted}');
 	});
 
 	it('defines the vibration animation class and keyframes in global CSS', () => {

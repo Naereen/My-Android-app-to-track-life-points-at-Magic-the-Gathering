@@ -576,7 +576,6 @@
 	style={styleVars}
 	style:background={!$players[index].backgroundImage ? bg : undefined}
 	class:h-full={!$appState.isMenuOpen}
-	class:opacity-75={$players[index].highlighted}
 	on:pointerdown={handleFirstPlayerSelectionPointerDown}
 	on:pointerup={handleFirstPlayerSelectionPointerUp}
 	on:pointercancel={handleFirstPlayerSelectionPointerUp}
@@ -607,7 +606,6 @@
 	<div
 		class="relative z-20 flex w-full rounded-2xl flex-grow h-6"
 		class:h-full={!$appState.isMenuOpen}
-		class:opacity-75={$players[index].highlighted}
 		class:pointer-events-none={isFirstPlayerTouchSelectionActive}
 	>
 		{#if !$appState.isMenuOpen}
@@ -666,7 +664,8 @@
 						draggable="false"
 						class="minus w-full h-1/2 flex justify-center {orientation === 'left'
 							? 'items-end rounded-b-3xl'
-							: 'items-start rounded-t-3xl'} active:bg-player-light select-none"
+							: 'items-start rounded-t-3xl'} select-none"
+						class:holding={isHolding && holdingType === 'subtract'}
 						on:mouseleave={handleCancelHold}
 						on:touchcancel={handleCancelHold}
 					>
@@ -683,7 +682,8 @@
 						draggable="false"
 						class="plus w-full h-1/2 flex justify-center {orientation === 'left'
 							? 'items-start rounded-t-3xl'
-							: 'items-end rounded-b-3xl'} active:bg-player-light select-none"
+							: 'items-end rounded-b-3xl'} select-none"
+						class:holding={isHolding && holdingType === 'add'}
 						on:mouseleave={handleCancelHold}
 						on:touchcancel={handleCancelHold}
 					>

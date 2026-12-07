@@ -441,7 +441,6 @@
 	style:background={!$players[index].backgroundImage ? bg : undefined}
 	class:h-full={!$appState.isMenuOpen}
 	class:rotate-180={orientation === 'down'}
-	class:opacity-75={$players[index].highlighted}
 	on:pointerdown={handleFirstPlayerSelectionPointerDown}
 	on:pointerup={handleFirstPlayerSelectionPointerUp}
 	on:pointercancel={handleFirstPlayerSelectionPointerUp}
@@ -473,7 +472,6 @@
 	<div
 		class="relative z-20 flex w-full rounded-2xl flex-grow h-6"
 		class:h-full={!$appState.isMenuOpen}
-		class:opacity-75={$players[index].highlighted}
 		class:pointer-events-none={isFirstPlayerTouchSelectionActive}
 	>
 		{#if !$appState.isMenuOpen}
@@ -520,26 +518,28 @@
 					</div>
 				{/if}
 				<button
+					class="minus w-1/2 flex justify-start items-center rounded-l-2xl select-none"
+					class:holding={isHolding && holdingType === 'subtract'}
 					on:mousedown={() => handleMouseDown('subtract')}
 					on:mouseup={() => handleMouseUp('subtract')}
 					on:touchstart={() => handleTouchStart('subtract')}
 					on:touchend={() => handleTouchEnd('subtract')}
 					on:contextmenu|preventDefault
 					draggable="false"
-					class="minus w-1/2 flex justify-start items-center active:bg-player-light rounded-l-2xl select-none"
 					on:mouseleave={handleCancelHold}
 					on:touchcancel={handleCancelHold}
 				>
 					<Minus />
 				</button>
 				<button
+					class="plus w-1/2 flex justify-end items-center rounded-r-3xl select-none"
+					class:holding={isHolding && holdingType === 'add'}
 					on:mousedown={() => handleMouseDown('add')}
 					on:mouseup={() => handleMouseUp('add')}
 					on:touchstart={() => handleTouchStart('add')}
 					on:touchend={() => handleTouchEnd('add')}
 					on:contextmenu|preventDefault
 					draggable="false"
-					class="plus w-1/2 flex justify-end items-center active:bg-player-light rounded-r-3xl select-none"
 					on:mouseleave={handleCancelHold}
 					on:touchcancel={handleCancelHold}
 				>

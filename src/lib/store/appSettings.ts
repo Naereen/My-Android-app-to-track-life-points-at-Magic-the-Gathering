@@ -240,7 +240,7 @@ export const getPoisonLethalLimit = (startingLifeTotal: number): number => {
  */
 export const getDangerLifeThreshold = (startingLifeTotal: number): number => {
 	return startingLifeTotal <= 20
-		? Math.ceil(startingLifeTotal * 0.333)
+		? Math.ceil(startingLifeTotal * 0.4)
 		: Math.ceil(startingLifeTotal / 4);
 };
 

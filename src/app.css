@@ -188,6 +188,7 @@
 	.bg-rotated-horizontal {
 		position: relative;
 		overflow: hidden;
+		contain: paint;
 		border-radius: inherit;
 		display: flex;
 		width: 100%;
@@ -327,6 +328,13 @@
 		*/
 		position: absolute;
 		inset: 0;
+		width: 100%;
+		height: 100%;
+		left: 0;
+		top: 0;
+		right: auto;
+		bottom: auto;
+		contain: paint;
 		border-radius: inherit;
 		/* below the content (which uses z-index:10) but above the background pseudo-element (z-index:0) */
 		z-index: 10;
@@ -337,7 +345,7 @@
 			background-color 120ms ease;
 		/* couleur par défaut d'accentuation (peut être surchargée via variable) */
 		/* FIXME: maybe bug #60 hides here? */
-		background: linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.6));
+		background: linear-gradient(rgba(255, 255, 255, 0.1), rgba(100, 100, 100, 0.1));
 	}
 
 	.bg-rotated-overlay.danger,
@@ -356,7 +364,7 @@
 		backface-visibility: hidden;
 		box-shadow: inset 0 0 20px rgba(255, 48, 48, 0.12);
 		will-change: opacity, transform, filter, box-shadow;
-		animation: player-danger-pulse 4.0s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+		animation: player-danger-pulse 4s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
 	}
 
 	@media (prefers-reduced-motion: reduce) {
@@ -377,24 +385,18 @@
 		-touch-action: manipulation;
 	}
 
-	/* Make active state on buttons inside player not full white */
-	.bg-rotated button:active .plus,
-	.bg-rotated-horizontal button:active .plus {
-		background-color: rgba(0, 255, 0, 0.65) !important;
+	/* The plus/minus classes live on the buttons themselves, not on their icon children. */
+	.bg-rotated button.plus:active,
+	.bg-rotated-horizontal button.plus:active,
+	.bg-rotated button.plus.holding,
+	.bg-rotated-horizontal button.plus.holding {
+		background-color: rgba(0, 255, 0, 0.25) !important;
 	}
-	.bg-rotated button:active .minus,
-	.bg-rotated-horizontal button:active .minus {
-		background-color: rgba(255, 0, 0, 0.65) !important;
-	}
-
-	/* Keep the active background while JS marks the button as held */
-	.bg-rotated button.holding .plus,
-	.bg-rotated-horizontal button.holding .plus {
-		background-color: rgba(0, 255, 0, 0.65) !important;
-	}
-	.bg-rotated button.holding .minus,
-	.bg-rotated-horizontal button.holding .minus {
-		background-color: rgba(255, 0, 0, 0.65) !important;
+	.bg-rotated button.minus:active,
+	.bg-rotated-horizontal button.minus:active,
+	.bg-rotated button.minus.holding,
+	.bg-rotated-horizontal button.minus.holding {
+		background-color: rgba(255, 0, 0, 0.25) !important;
 	}
 
 	/* overlay moins opaque (0.70) lorsqu'on met en avant */
@@ -430,37 +432,37 @@
 		0%,
 		100% {
 			opacity: 0.52;
-			transform: scale(1);
+			transform: scale(0.94);
 			filter: saturate(0.9) brightness(0.88);
 			box-shadow: inset 0 0 20px rgba(255, 48, 48, 0.12);
 		}
 		9% {
 			opacity: 0.82;
-			transform: scale(1);
+			transform: scale(1.065);
 			filter: saturate(1.25) brightness(1.08);
 			box-shadow: inset 0 0 42px rgba(255, 48, 48, 0.42);
 		}
 		18% {
 			opacity: 0.62;
-			transform: scale(1);
+			transform: scale(0.985);
 			filter: saturate(1) brightness(0.92);
 			box-shadow: inset 0 0 26px rgba(255, 48, 48, 0.2);
 		}
 		29% {
 			opacity: 0.96;
-			transform: scale(1);
+			transform: scale(1.11);
 			filter: saturate(1.55) brightness(1.18);
 			box-shadow: inset 0 0 58px rgba(255, 24, 24, 0.58);
 		}
 		43% {
 			opacity: 0.58;
-			transform: scale(1);
+			transform: scale(0.97);
 			filter: saturate(0.95) brightness(0.9);
 			box-shadow: inset 0 0 22px rgba(255, 48, 48, 0.16);
 		}
 		58% {
 			opacity: 0.88;
-			transform: scale(1);
+			transform: scale(1.075);
 			filter: saturate(1.35) brightness(1.12);
 			box-shadow: inset 0 0 46px rgba(255, 32, 32, 0.48);
 		}
