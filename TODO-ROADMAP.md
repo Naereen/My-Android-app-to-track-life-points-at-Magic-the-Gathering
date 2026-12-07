@@ -473,7 +473,7 @@ Clicking on this (almost full-screen) display of that emblem should close the mo
    - Victory: the match transitions from more than one alive player to exactly one alive player.
    - Messages are sampled without immediate repetition within each event category.
 6. [x] Translated for every locale included in the app.
-7. [ ] I want the fun message to be displayed in the player's background and corresponding player's orientation (0°, 180° rotation, or +90° or -90° for other). For example, in the two-players mode, I want the message to be displayed in the background of the player who received the damage (for instance the opponent), and not always in the background of the player facing the orientation of the phone (main player). This can be a fun and visually appealing feature, as it allows players to see the messages in their own backgrounds.
+7. [x] The fun message is displayed inside the affected player's background with the player's corresponding orientation (0°, 180°, +90°, or -90°). For example, in the two-players mode, I want the message to be displayed in the background of the player who received the damage (for instance the opponent), and not always in the background of the player facing the orientation of the phone (main player). This can be a fun and visually appealing feature, as it allows players to see the messages in their own backgrounds.
 
 ### DONE: feat: add a pulse or burning CSS overlay effect on a player's panel in the main UI, as soon as he/she is in a "dangerous near-death position".
 

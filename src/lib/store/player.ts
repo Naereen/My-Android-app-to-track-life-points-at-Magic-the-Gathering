@@ -626,14 +626,21 @@ const playEliminationSoundsIfNeeded = (
 
 	if (koOccurred) {
 		playGameplaySound('ko');
-		triggerFunMessage('ko');
+		const eliminatedPlayer = trackedAfterPlayers.find((player) => {
+			const beforePlayer = beforeById.get(player.id);
+			return !!beforePlayer && !isEliminated(beforePlayer) && isEliminated(player);
+		});
+		triggerFunMessage('ko', eliminatedPlayer?.id);
 	}
 
 	const beforeAlive = alivePlayersCount(beforePlayers);
 	const afterAlive = alivePlayersCount(afterPlayers);
 	if (beforeAlive > 1 && afterAlive === 1) {
 		playGameplaySound('victory');
-		triggerFunMessage('victory');
+		const winner = afterPlayers
+			.slice(0, get(appSettings).playerCount)
+			.find((player) => !isEliminated(player));
+		triggerFunMessage('victory', winner?.id);
 	}
 };
 
@@ -1343,7 +1350,7 @@ export const setCommanderDamage = (
 		playGameplaySound(delta > 0 ? 'bigCommanderDown' : 'bigCommanderUp');
 	}
 	if (Math.abs(delta) >= 5) {
-		triggerFunMessage('commanderDamage');
+		triggerFunMessage('commanderDamage', playerId);
 	}
 
 	if (actualLifeDelta !== 0) {
@@ -1864,8 +1871,8 @@ export const setPlayerLifeTotal = (playerId: number, amount: number) => {
 
 	const newLifeTotal = get(players).find((player) => player.id === playerId)?.lifeTotal;
 	if (newLifeTotal !== undefined && newLifeTotal !== oldLifeTotal) {
-		if (amount >= 10) triggerFunMessage('bigLifeGain');
-		if (amount <= -10) triggerFunMessage('bigLifeDamage');
+		if (amount >= 10) triggerFunMessage('bigLifeGain', playerId);
+		if (amount <= -10) triggerFunMessage('bigLifeDamage', playerId);
 		addGameHistoryEntry({
 			playerId: snapshot.id,
 			playerName: snapshot.playerName,
@@ -1921,8 +1928,8 @@ export const setPlayerLifeAbsolute = (playerId: number, value: number) => {
 
 	// Show a temporary diff indicator similar to incremental changes
 	if (diff !== 0) {
-		if (diff >= 10) triggerFunMessage('bigLifeGain');
-		if (diff <= -10) triggerFunMessage('bigLifeDamage');
+		if (diff >= 10) triggerFunMessage('bigLifeGain', playerId);
+		if (diff <= -10) triggerFunMessage('bigLifeDamage', playerId);
 		addGameHistoryEntry({
 			playerId: snapshot.id,
 			playerName: snapshot.playerName,
@@ -2022,8 +2029,8 @@ export const manageLifeTotal = (
 
 	const targetAfter = get(players).find((player) => player.id === playerId);
 	if (targetAfter && targetAfter.lifeTotal !== targetBefore.lifeTotal) {
-		if (type === 'add' && amount >= 10) triggerFunMessage('bigLifeGain');
-		if (type === 'subtract' && amount >= 10) triggerFunMessage('bigLifeDamage');
+		if (type === 'add' && amount >= 10) triggerFunMessage('bigLifeGain', playerId);
+		if (type === 'subtract' && amount >= 10) triggerFunMessage('bigLifeDamage', playerId);
 		setTempLifeDiff(playerId, type, Math.abs(targetAfter.lifeTotal - targetBefore.lifeTotal));
 		if (amount > 5) {
 			playLifeLongStepSound(type === 'subtract' ? 'damage' : 'heal');

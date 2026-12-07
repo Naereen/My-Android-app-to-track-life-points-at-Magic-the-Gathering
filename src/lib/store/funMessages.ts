@@ -16,6 +16,7 @@ export type FunMessage = {
 	key: string;
 	text: string;
 	event: FunMessageEvent;
+	playerId?: number;
 };
 
 export const funMessage = writable<FunMessage | null>(null);
@@ -43,7 +44,7 @@ const getRandomKey = (event: FunMessageEvent): string => {
  * Displays a contextual, randomized message for a documented game event.
  * Messages never repeat immediately; the preference and individual event sound are independent.
  */
-export const triggerFunMessage = (event: FunMessageEvent) => {
+export const triggerFunMessage = (event: FunMessageEvent, playerId?: number) => {
 	if (!get(appSettings).funMessagesEnabled) return;
 
 	const key = getRandomKey(event);
@@ -52,7 +53,8 @@ export const triggerFunMessage = (event: FunMessageEvent) => {
 		id: ++messageSequence,
 		key,
 		text: text === key ? key : text,
-		event
+		event,
+		playerId
 	});
 
 	if (event === 'ko') playGameplaySound('ko');

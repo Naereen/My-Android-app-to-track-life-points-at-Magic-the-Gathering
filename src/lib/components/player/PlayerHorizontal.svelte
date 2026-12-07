@@ -48,6 +48,7 @@
 	import { isMobileDevice } from '$lib/utils/detectMobile';
 	import { formatWithUnderlineSixNine } from '$lib/utils';
 	import { lifeTotalInput, parseLifeTotal } from '$lib/utils/lifeTotal';
+	import FunMessageToast from '$lib/components/shared/funMessageToast/FunMessageToast.svelte';
 
 	export let doNotShowMinimap: boolean = false; // for testing purposes, to hide the minimap in the player component
 	export let orientation: App.Player.Orientation = 'up';
@@ -580,6 +581,7 @@
 	on:pointerup={handleFirstPlayerSelectionPointerUp}
 	on:pointercancel={handleFirstPlayerSelectionPointerUp}
 >
+	<FunMessageToast playerId={id} {orientation} />
 	<!-- Overlay au-dessus du background (non-interactif) -->
 	<div
 		class="bg-rotated-horizontal-overlay"
