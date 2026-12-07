@@ -492,5 +492,21 @@
 	"sync_mode_copy_code": "Stattdessen Code kopieren",
 	"sync_mode_copied": "Kopiert!",
 	"sync_mode_camera_error": "Kamerafehler",
-	"sync_mode_qr_render_error": "QR-Code konnte nicht gerendert werden"
+	"sync_mode_qr_render_error": "QR-Code konnte nicht gerendert werden",
+	"fun_messages_enabled": "Lustige Spielnachrichten",
+	"fun_message_bigLifeGain_1": "Das ist eine ernsthafte Lebensversicherung!",
+	"fun_message_bigLifeGain_2": "Zurück vom Abgrund!",
+	"fun_message_bigLifeGain_3": "Plot-Twist: Du weigert dich zu sterben!",
+	"fun_message_bigLifeDamage_1": "Haha, nimm das!",
+	"fun_message_bigLifeDamage_2": "Das hinterlässt einen bleibenden Eindruck!",
+	"fun_message_bigLifeDamage_3": "Die ganze Tischplatte hat das gespürt.",
+	"fun_message_commanderDamage_1": "Stirb, du Narr!",
+	"fun_message_commanderDamage_2": "Der Commander ist im Chat.",
+	"fun_message_commanderDamage_3": "Dieser Schaden ist nicht gerade freundlich!",
+	"fun_message_ko_1": "K.O.! Abgang, nach links.",
+	"fun_message_ko_2": "Der Stapel ist leer: ein Spieler weniger.",
+	"fun_message_ko_3": "Und es sind weniger geworden!",
+	"fun_message_victory_1": "Sieg! Der Thron gehört dir!",
+	"fun_message_victory_2": "Letzter Spieler stehend. Gut gemacht!",
+	"fun_message_victory_3": "Ein Champion. Eine glorreiche Runde."
 }

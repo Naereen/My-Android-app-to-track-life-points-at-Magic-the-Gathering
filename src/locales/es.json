@@ -492,5 +492,21 @@
 	"sync_mode_copy_code": "Copiar el código en su lugar",
 	"sync_mode_copied": "¡Copiado!",
 	"sync_mode_camera_error": "Error de cámara",
-	"sync_mode_qr_render_error": "No se pudo generar el código QR"
+	"sync_mode_qr_render_error": "No se pudo generar el código QR",
+	"fun_messages_enabled": "Mensajes divertidos de partida",
+	"fun_message_bigLifeGain_1": "¡Eso sí que es un seguro de vida!",
+	"fun_message_bigLifeGain_2": "¡De vuelta del borde!",
+	"fun_message_bigLifeGain_3": "¡Giro argumental: te niegas a morir!",
+	"fun_message_bigLifeDamage_1": "¡Ja, toma eso!",
+	"fun_message_bigLifeDamage_2": "¡Eso va a dejar marca!",
+	"fun_message_bigLifeDamage_3": "La mesa sintió ese golpe.",
+	"fun_message_commanderDamage_1": "¡Muere, necio!",
+	"fun_message_commanderDamage_2": "El comandante ha entrado en el chat.",
+	"fun_message_commanderDamage_3": "¡Esos daños no son nada amables!",
+	"fun_message_ko_1": "¡K.O.! Escena final.",
+	"fun_message_ko_2": "La pila está despejada: un jugador menos.",
+	"fun_message_ko_3": "¡Y quedan menos jugadores!",
+	"fun_message_victory_1": "¡Victoria! ¡El trono es tuyo!",
+	"fun_message_victory_2": "Último jugador en pie. ¡Bien hecho!",
+	"fun_message_victory_3": "Un campeón. Una mesa gloriosa."
 }

@@ -459,17 +459,28 @@ Clicking on this (almost full-screen) display of that emblem should close the mo
 
 ## Dream/weird features, they'll never happen!
 
-### TODO: feat: add a pulse or burning CSS overlay effect on a player's panel in the main UI, as soon as he/she is in a "dangerous near-death position".
+### TODO: feat: display fun messages for some events, like "Ahah take that!" for 10+ damage in one event, "Die, you fool!" for Commander damage, etc.
+
+1. [x] Event catalog: major life gain, major life damage, commander damage changes, player K.O., and victory when only one player remains.
+2. [x] English and translated message lists, with three short randomized variants per event.
+3. [x] Main-game settings toggle named "Fun game messages", enabled by default.
+4. [x] Animated bottom toast for 3.4 seconds, with contextual icons and existing gameplay sounds for K.O. and victory.
+5. [x] Documented triggers:
+   - Big life gain: a single life change of `+10` or more.
+   - Big life damage: a single life change of `-10` or more.
+   - Commander damage: a source damage change of `+5` or `-5` or more.
+   - K.O.: a player transitions to eliminated state via life, K.O. status, or commander damage.
+   - Victory: the match transitions from more than one alive player to exactly one alive player.
+   - Messages are sampled without immediate repetition within each event category.
+6. [x] Translated for every locale included in the app.
+
+### DONE: feat: add a pulse or burning CSS overlay effect on a player's panel in the main UI, as soon as he/she is in a "dangerous near-death position".
 
 When a player is below 8/20 or 10/40 life total (included), or above 7/10 poison counter, he or she is in danger.
 
 For a player in danger, I want the main UI view to apply a CSS overlay effect on the player's panel.
 
 This effect does be just a pulse, defined by a radiant / circular gradient going from full transparent in the center to a heavy red (still reasonably transparent) on the sides.
-
-See the life totals equal to 6 or 9 in the screenshot below (from the mtgounter.vanilla.com application):
-![Screenshot_20260813_225822_com_vanilla_mtgcounter_MainActivity.jpg](https://github.com/user-attachments/assets/87e0a095-65ca-41cb-bb79-378f313eeab5)
-
 
 ### DONE: bug: fixed the background (image/gradient) visibility for a player in K.O.
 

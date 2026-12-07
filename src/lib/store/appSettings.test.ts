@@ -12,7 +12,8 @@ import {
 	setRequireTouchBeforeRandomStart,
 	setBountyModeEnabled,
 	setEightPlayerLayout,
-	setShowBountyMenu
+	setShowBountyMenu,
+	setFunMessagesEnabled
 } from './appSettings';
 
 const defaultSettings = structuredClone(get(appSettings));
@@ -35,6 +36,12 @@ describe('app settings defaults', () => {
 
 	it('keeps first-player touch confirmation disabled by default', () => {
 		expect(get(appSettings).requireTouchBeforeRandomStart).toBe(false);
+	});
+
+	it('keeps fun game messages enabled by default', () => {
+		expect(get(appSettings).funMessagesEnabled).toBe(true);
+		setFunMessagesEnabled(false);
+		expect(get(appSettings).funMessagesEnabled).toBe(false);
 	});
 });
 

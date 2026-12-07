@@ -492,5 +492,21 @@
 	"sync_mode_copy_code": "Kopieer in plaats daarvan de code",
 	"sync_mode_copied": "Gekopieerd!",
 	"sync_mode_camera_error": "Camerafout",
-	"sync_mode_qr_render_error": "Kan de QR-code niet weergeven"
+	"sync_mode_qr_render_error": "Kan de QR-code niet weergeven",
+	"fun_messages_enabled": "Leuke spelberichten",
+	"fun_message_bigLifeGain_1": "Dat is pas levensverzekering!",
+	"fun_message_bigLifeGain_2": "Terug van de afgrond!",
+	"fun_message_bigLifeGain_3": "Plotwending: je weigert dood te gaan!",
+	"fun_message_bigLifeDamage_1": "Haha, pak aan!",
+	"fun_message_bigLifeDamage_2": "Dat gaat een litteken achterlaten!",
+	"fun_message_bigLifeDamage_3": "De tafel voelde die klap.",
+	"fun_message_commanderDamage_1": "Sterf, dwaas!",
+	"fun_message_commanderDamage_2": "De commander is binnen!",
+	"fun_message_commanderDamage_3": "Die schade is bepaald niet aardig!",
+	"fun_message_ko_1": "K.O.! Af, linksaf.",
+	"fun_message_ko_2": "De stapel is leeg: één speler minder.",
+	"fun_message_ko_3": "En toen waren ze met minder!",
+	"fun_message_victory_1": "Overwinning! De troon is van jou!",
+	"fun_message_victory_2": "Laatste speler staand. Goed gedaan!",
+	"fun_message_victory_3": "Eén kampioen. Een glorieuze tafel."
 }

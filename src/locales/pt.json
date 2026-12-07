@@ -492,5 +492,21 @@
 	"sync_mode_copy_code": "Copiar o código em vez disso",
 	"sync_mode_copied": "Copiado!",
 	"sync_mode_camera_error": "Erro de câmera",
-	"sync_mode_qr_render_error": "Falha ao renderizar o código QR"
+	"sync_mode_qr_render_error": "Falha ao renderizar o código QR",
+	"fun_messages_enabled": "Mensagens divertidas da partida",
+	"fun_message_bigLifeGain_1": "Isso sim é seguro de vida!",
+	"fun_message_bigLifeGain_2": "De volta da beira do abismo!",
+	"fun_message_bigLifeGain_3": "Reviravolta: você se recusa a morrer!",
+	"fun_message_bigLifeDamage_1": "Ahah, toma essa!",
+	"fun_message_bigLifeDamage_2": "Isso vai deixar marca!",
+	"fun_message_bigLifeDamage_3": "A mesa sentiu essa.",
+	"fun_message_commanderDamage_1": "Morra, tolo!",
+	"fun_message_commanderDamage_2": "O comandante entrou no chat.",
+	"fun_message_commanderDamage_3": "Esse dano não é nada gentil!",
+	"fun_message_ko_1": "Nocaute! Saída pela esquerda.",
+	"fun_message_ko_2": "A pilha está limpa: um jogador a menos.",
+	"fun_message_ko_3": "E agora há menos jogadores!",
+	"fun_message_victory_1": "Vitória! O trono é seu!",
+	"fun_message_victory_2": "Último jogador de pé. Muito bem!",
+	"fun_message_victory_3": "Um campeão. Uma mesa gloriosa."
 }

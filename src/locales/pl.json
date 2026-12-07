@@ -492,5 +492,21 @@
 	"sync_mode_copy_code": "Skopiuj kod zamiast tego",
 	"sync_mode_copied": "Skopiowano!",
 	"sync_mode_camera_error": "Błąd aparatu",
-	"sync_mode_qr_render_error": "Nie udało się wyrenderować kodu QR"
+	"sync_mode_qr_render_error": "Nie udało się wyrenderować kodu QR",
+	"fun_messages_enabled": "Zabawne wiadomości w grze",
+	"fun_message_bigLifeGain_1": "To dopiero ubezpieczenie na życie!",
+	"fun_message_bigLifeGain_2": "Powrót z krawędzi!",
+	"fun_message_bigLifeGain_3": "Zwrot akcji: odmawiasz śmierci!",
+	"fun_message_bigLifeDamage_1": "Haha, masz to!",
+	"fun_message_bigLifeDamage_2": "To zostawi ślad!",
+	"fun_message_bigLifeDamage_3": "Cały stół poczuł to uderzenie.",
+	"fun_message_commanderDamage_1": "Giń, głupcze!",
+	"fun_message_commanderDamage_2": "Dowódca pojawił się na czacie.",
+	"fun_message_commanderDamage_3": "Te obrażenia nie są zbyt miłe!",
+	"fun_message_ko_1": "K.O.! Wyjście, scena druga.",
+	"fun_message_ko_2": "Stos jest czysty: jeden gracz mniej.",
+	"fun_message_ko_3": "I zostało ich mniej!",
+	"fun_message_victory_1": "Zwycięstwo! Tron należy do ciebie!",
+	"fun_message_victory_2": "Ostatni gracz stojący. Brawo!",
+	"fun_message_victory_3": "Jeden mistrz. Jeden wspaniały stół."
 }

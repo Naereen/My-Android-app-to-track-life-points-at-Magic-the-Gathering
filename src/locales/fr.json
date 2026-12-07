@@ -492,5 +492,21 @@
 	"sync_mode_copy_code": "Copier le code à la place",
 	"sync_mode_copied": "Copié !",
 	"sync_mode_camera_error": "Erreur de caméra",
-	"sync_mode_qr_render_error": "Impossible de générer le QR code"
+	"sync_mode_qr_render_error": "Impossible de générer le QR code",
+	"fun_messages_enabled": "Messages amusants de partie",
+	"fun_message_bigLifeGain_1": "Voilà une sacrée assurance-vie !",
+	"fun_message_bigLifeGain_2": "De retour du bord du gouffre !",
+	"fun_message_bigLifeGain_3": "Rebondissement : tu refuses de mourir !",
+	"fun_message_bigLifeDamage_1": "Ahah, prends ça !",
+	"fun_message_bigLifeDamage_2": "Ça va laisser une marque !",
+	"fun_message_bigLifeDamage_3": "Toute la table a senti celui-là.",
+	"fun_message_commanderDamage_1": "Crève, idiot !",
+	"fun_message_commanderDamage_2": "Le commandant vient de rejoindre la partie.",
+	"fun_message_commanderDamage_3": "Ces dégâts ne sont pas très gentils !",
+	"fun_message_ko_1": "K.O. ! Sortie par la gauche.",
+	"fun_message_ko_2": "La pile est vide : un joueur de moins.",
+	"fun_message_ko_3": "Et ils sont désormais moins nombreux !",
+	"fun_message_victory_1": "Victoire ! Le trône est à toi !",
+	"fun_message_victory_2": "Dernier joueur debout. Bien joué !",
+	"fun_message_victory_3": "Un champion. Une table de légende."
 }

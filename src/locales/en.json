@@ -492,5 +492,21 @@
 	"sync_mode_validate": "Validate",
 	"sync_mode_copy_code": "Copy the code instead",
 	"sync_mode_copied": "Copied!",
-	"sync_mode_qr_render_error": "Failed to render QR code"
+	"sync_mode_qr_render_error": "Failed to render QR code",
+	"fun_messages_enabled": "Fun game messages",
+	"fun_message_bigLifeGain_1": "That is some serious life insurance!",
+	"fun_message_bigLifeGain_2": "Back from the brink!",
+	"fun_message_bigLifeGain_3": "Plot twist: you refuse to die!",
+	"fun_message_bigLifeDamage_1": "Ahah, take that!",
+	"fun_message_bigLifeDamage_2": "That is going to leave a mark!",
+	"fun_message_bigLifeDamage_3": "The table felt that one.",
+	"fun_message_commanderDamage_1": "Die, you fool!",
+	"fun_message_commanderDamage_2": "The commander has entered the chat.",
+	"fun_message_commanderDamage_3": "That damage is not very kind!",
+	"fun_message_ko_1": "K.O.! Exit, stage left.",
+	"fun_message_ko_2": "The stack is clear: one player down.",
+	"fun_message_ko_3": "And then there were fewer!",
+	"fun_message_victory_1": "Victory! The throne is yours!",
+	"fun_message_victory_2": "Last player standing. Nicely done!",
+	"fun_message_victory_3": "One champion. One glorious table."
 }

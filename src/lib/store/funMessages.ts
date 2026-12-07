@@ -1,0 +1,60 @@
+import { get, writable } from 'svelte/store';
+import { _ } from 'svelte-i18n';
+import { appSettings } from './appSettings';
+import { playGameplaySound } from '$lib/utils/gameplaySound';
+import { secureRandomInt } from '$lib/utils/cryptoRandom';
+
+export type FunMessageEvent =
+	| 'bigLifeGain'
+	| 'bigLifeDamage'
+	| 'commanderDamage'
+	| 'ko'
+	| 'victory';
+
+export type FunMessage = {
+	id: number;
+	key: string;
+	text: string;
+	event: FunMessageEvent;
+};
+
+export const funMessage = writable<FunMessage | null>(null);
+
+const recentKeys = new Map<FunMessageEvent, string[]>();
+let messageSequence = 0;
+
+const getRandomKey = (event: FunMessageEvent): string => {
+	const keys = [1, 2, 3].map((variant) => `fun_message_${event}_${variant}`);
+	const recent = recentKeys.get(event) ?? [];
+	const candidates = keys.filter((key) => !recent.includes(key));
+	const pool = candidates.length > 0 ? candidates : keys;
+	let selected = pool[0];
+	try {
+		selected = pool[secureRandomInt(0, pool.length - 1)];
+	} catch {
+		selected = pool[Math.floor(Math.random() * pool.length)];
+	}
+
+	recentKeys.set(event, [...recent.filter((key) => key !== selected), selected].slice(-2));
+	return selected;
+};
+
+/**
+ * Displays a contextual, randomized message for a documented game event.
+ * Messages never repeat immediately; the preference and individual event sound are independent.
+ */
+export const triggerFunMessage = (event: FunMessageEvent) => {
+	if (!get(appSettings).funMessagesEnabled) return;
+
+	const key = getRandomKey(event);
+	const text = get(_)(key);
+	funMessage.set({
+		id: ++messageSequence,
+		key,
+		text: text === key ? key : text,
+		event
+	});
+
+	if (event === 'ko') playGameplaySound('ko');
+	if (event === 'victory') playGameplaySound('victory');
+};

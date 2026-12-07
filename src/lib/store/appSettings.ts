@@ -26,6 +26,8 @@ interface AppSettings {
 	hapticsEnabled: boolean;
 	// whether to enable gameplay sound effects for major game events (default is true)
 	soundEffectsEnabled: boolean;
+	// whether to show contextual fun messages for major game events (default is true)
+	funMessagesEnabled: boolean;
 	// show the life-change history stack near life total
 	showLifeChangeHistory: boolean;
 	// app locale (default is 'fr' for French, but it will be overridden by the device locale if it's supported by the app)
@@ -149,6 +151,8 @@ export const appSettings: Writable<AppSettings> = persist('appSettings', {
 	hapticsEnabled: true,
 	// whether to enable gameplay sound effects for major game events (default is true)
 	soundEffectsEnabled: true,
+	// contextual fun messages are enabled by default
+	funMessagesEnabled: true,
 	// show the life-change history stack near life total
 	showLifeChangeHistory: true,
 	// underline the digits 6 and 9 in life totals and life-change diffs for readability
@@ -359,6 +363,15 @@ export const setSoundEffectsEnabled = (soundEffectsEnabled: boolean) => {
 };
 
 /**
+ * Enables or disables contextual fun-message toasts.
+ * @param {boolean} funMessagesEnabled Fun-message preference.
+ * @returns {void}
+ */
+export const setFunMessagesEnabled = (funMessagesEnabled: boolean) => {
+	appSettings.update((data) => ({ ...data, funMessagesEnabled }));
+};
+
+/**
  * Toggles per-player floating life-change history display.
  * @param {boolean} showLifeChangeHistory Whether transient life delta markers are rendered.
  * @returns {void}
@@ -378,6 +391,9 @@ export const setUnderlineSixAndNine = (underlineSixAndNine: boolean) => {
 
 // Backward compatibility for existing localStorage payloads that predate this option.
 appSettings.update((data) => {
+	if (data.funMessagesEnabled === undefined) {
+		data = { ...data, funMessagesEnabled: true };
+	}
 	if (data.showLifeChangeHistory === undefined) {
 		return {
 			...data,

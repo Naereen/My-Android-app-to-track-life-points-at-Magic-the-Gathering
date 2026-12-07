@@ -492,5 +492,21 @@
 	"sync_mode_copy_code": "대신 코드 복사",
 	"sync_mode_copied": "복사됨!",
 	"sync_mode_camera_error": "카메라 오류",
-	"sync_mode_qr_render_error": "QR 코드를 렌더링하지 못했습니다"
+	"sync_mode_qr_render_error": "QR 코드를 렌더링하지 못했습니다",
+	"fun_messages_enabled": "재미있는 게임 메시지",
+	"fun_message_bigLifeGain_1": "이건 확실한 생명 보험이군요!",
+	"fun_message_bigLifeGain_2": "절벽에서 돌아왔다!",
+	"fun_message_bigLifeGain_3": "반전: 죽기를 거부한다!",
+	"fun_message_bigLifeDamage_1": "하하, 받아랏!",
+	"fun_message_bigLifeDamage_2": "이건 흔적이 남겠어!",
+	"fun_message_bigLifeDamage_3": "테이블이 그 충격을 느꼈다.",
+	"fun_message_commanderDamage_1": "죽어라, 이 바보야!",
+	"fun_message_commanderDamage_2": "사령관이 채팅에 등장했다.",
+	"fun_message_commanderDamage_3": "그 피해는 그리 친절하지 않군요!",
+	"fun_message_ko_1": "K.O.! 무대 왼쪽으로 퇴장.",
+	"fun_message_ko_2": "스택이 정리됐다: 플레이어 한 명 감소.",
+	"fun_message_ko_3": "이제 남은 플레이어가 줄었다!",
+	"fun_message_victory_1": "승리! 왕좌는 당신의 것이다!",
+	"fun_message_victory_2": "마지막까지 버틴 플레이어. 잘했어요!",
+	"fun_message_victory_3": "한 명의 챔피언. 영광스러운 한 판."
 }

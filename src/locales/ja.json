@@ -492,5 +492,21 @@
 	"sync_mode_copy_code": "代わりにコードをコピー",
 	"sync_mode_copied": "コピーしました！",
 	"sync_mode_camera_error": "カメラエラー",
-	"sync_mode_qr_render_error": "QRコードの生成に失敗しました"
+	"sync_mode_qr_render_error": "QRコードの生成に失敗しました",
+	"fun_messages_enabled": "楽しいゲームメッセージ",
+	"fun_message_bigLifeGain_1": "それは立派な生命保険だ！",
+	"fun_message_bigLifeGain_2": "瀕死からの復活！",
+	"fun_message_bigLifeGain_3": "まさかの展開：死ぬのを拒否！",
+	"fun_message_bigLifeDamage_1": "あはは、くらえ！",
+	"fun_message_bigLifeDamage_2": "これはしっかり痕に残るぞ！",
+	"fun_message_bigLifeDamage_3": "テーブル全体が感じた衝撃だ。",
+	"fun_message_commanderDamage_1": "くたばれ、この愚か者め！",
+	"fun_message_commanderDamage_2": "司令官がチャットに登場。",
+	"fun_message_commanderDamage_3": "そのダメージはあまり優しくない！",
+	"fun_message_ko_1": "K.O.! エキストラは退場。",
+	"fun_message_ko_2": "スタックはクリア：プレイヤーが一人減った。",
+	"fun_message_ko_3": "そして残るは少なくなった！",
+	"fun_message_victory_1": "勝利！玉座はあなたのもの！",
+	"fun_message_victory_2": "最後まで立っていた。ナイス！",
+	"fun_message_victory_3": "一人のチャンピオン。一つの栄光のテーブル。"
 }

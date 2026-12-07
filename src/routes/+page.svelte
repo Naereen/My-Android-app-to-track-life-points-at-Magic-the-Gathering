@@ -40,6 +40,7 @@
 	import { coinFlipModalOpen } from '$lib/store/coinFlipStore';
 	import SyncModal from '$lib/components/modals/syncModal/SyncModal.svelte';
 	import { syncModalOpen } from '$lib/store/modal';
+	import FunMessageToast from '$lib/components/shared/funMessageToast/FunMessageToast.svelte';
 
 	$: innerWidth = 0;
 	import { onMount, onDestroy } from 'svelte';
@@ -328,4 +329,5 @@
 	<DayNightShowcase />
 	<RoturierShowcase />
 	<FirstPlayerTouchSelectionModal />
+	<FunMessageToast />
 </div>

@@ -492,5 +492,21 @@
 	"sync_mode_copy_code": "Copia invece il codice",
 	"sync_mode_copied": "Copiato!",
 	"sync_mode_camera_error": "Errore fotocamera",
-	"sync_mode_qr_render_error": "Impossibile generare il codice QR"
+	"sync_mode_qr_render_error": "Impossibile generare il codice QR",
+	"fun_messages_enabled": "Messaggi divertenti di partita",
+	"fun_message_bigLifeGain_1": "Questa sì che è una vera assicurazione sulla vita!",
+	"fun_message_bigLifeGain_2": "Di nuovo dalle sponde del baratro!",
+	"fun_message_bigLifeGain_3": "Colpo di scena: rifiuti di morire!",
+	"fun_message_bigLifeDamage_1": "Ahah, beccati questo!",
+	"fun_message_bigLifeDamage_2": "Lascerà il segno!",
+	"fun_message_bigLifeDamage_3": "Il tavolo ha sentito quel colpo.",
+	"fun_message_commanderDamage_1": "Muori, sciocco!",
+	"fun_message_commanderDamage_2": "Il comandante è entrato in chat.",
+	"fun_message_commanderDamage_3": "Quel danno non è affatto gentile!",
+	"fun_message_ko_1": "K.O.! Uscita di scena.",
+	"fun_message_ko_2": "La pila è libera: un giocatore in meno.",
+	"fun_message_ko_3": "E ora sono meno numerosi!",
+	"fun_message_victory_1": "Vittoria! Il trono è tuo!",
+	"fun_message_victory_2": "Ultimo giocatore in piedi. Ben fatto!",
+	"fun_message_victory_3": "Un campione. Un tavolo glorioso."
 }

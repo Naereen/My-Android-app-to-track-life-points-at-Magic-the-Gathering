@@ -95,6 +95,7 @@ describe('game reset state', () => {
 			eightPlayerLayout: 'classic',
 			hapticsEnabled: false,
 			soundEffectsEnabled: true,
+			funMessagesEnabled: true,
 			showLifeChangeHistory: true,
 			locale: 'en',
 			enableCurrentPlayerGlow: true,

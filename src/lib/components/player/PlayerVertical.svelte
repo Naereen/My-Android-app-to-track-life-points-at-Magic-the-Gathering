@@ -532,7 +532,7 @@
 					<Minus />
 				</button>
 				<button
-					class="plus w-1/2 flex justify-end items-center rounded-r-3xl select-none"
+					class="plus w-1/2 flex justify-end items-center rounded-r-2xl select-none"
 					class:holding={isHolding && holdingType === 'add'}
 					on:mousedown={() => handleMouseDown('add')}
 					on:mouseup={() => handleMouseUp('add')}

@@ -492,5 +492,21 @@
 	"sync_mode_copy_code": "改为复制代码",
 	"sync_mode_copied": "已复制！",
 	"sync_mode_camera_error": "相机错误",
-	"sync_mode_qr_render_error": "无法渲染二维码"
+	"sync_mode_qr_render_error": "无法渲染二维码",
+	"fun_messages_enabled": "趣味游戏消息",
+	"fun_message_bigLifeGain_1": "这是真正的生命保险！",
+	"fun_message_bigLifeGain_2": "从绝境中归来！",
+	"fun_message_bigLifeGain_3": "剧情反转：拒绝死亡！",
+	"fun_message_bigLifeDamage_1": "哈哈，吃我一击！",
+	"fun_message_bigLifeDamage_2": "这一击会留下痕迹！",
+	"fun_message_bigLifeDamage_3": "整个桌面都感受到了。",
+	"fun_message_commanderDamage_1": "去死吧，你这个傻瓜！",
+	"fun_message_commanderDamage_2": "指挥官已加入聊天。",
+	"fun_message_commanderDamage_3": "这伤害一点也不友善！",
+	"fun_message_ko_1": "K.O.! 从左侧退场。",
+	"fun_message_ko_2": "堆叠已清空：少了一名玩家。",
+	"fun_message_ko_3": "剩下的玩家更少了！",
+	"fun_message_victory_1": "胜利！王座属于你！",
+	"fun_message_victory_2": "最后站着的玩家。干得漂亮！",
+	"fun_message_victory_3": "一位冠军。一桌辉煌。"
 }

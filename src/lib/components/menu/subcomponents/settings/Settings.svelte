@@ -34,6 +34,7 @@
 		setShowPlanechaseMenu,
 		setShowArchenemyMenu
 	} from '$lib/store/appSettings';
+	import { setFunMessagesEnabled } from '$lib/store/appSettings';
 	import {
 		setTurnTimerEnabled,
 		setTurnTimerDuration,
@@ -282,6 +283,16 @@
 	const handleShowLifeChangeHistoryChange = (e: Event) => {
 		const target = e.currentTarget as HTMLInputElement;
 		setShowLifeChangeHistory(!!target.checked);
+	};
+
+	/**
+	 * Persists contextual fun-message toast preference.
+	 * @param {Event} e Change event from the toggle switch.
+	 * @returns {void}
+	 */
+	const handleFunMessagesChange = (e: Event) => {
+		const target = e.currentTarget as HTMLInputElement;
+		setFunMessagesEnabled(!!target.checked);
 	};
 
 	/**
@@ -1067,6 +1078,12 @@
 				checked={$appSettings.preventScreenSleep}
 				on:change={handlePreventSleepChange}
 			/>
+		</label>
+		<hr class="border-gray-800 mx-4" />
+
+		<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+			<span class="text-base font-medium">{$_('fun_messages_enabled') || 'Fun game messages'}</span>
+			<ToggleSwitch checked={$appSettings.funMessagesEnabled} on:change={handleFunMessagesChange} />
 		</label>
 		<hr class="border-gray-800 mx-4" />
 

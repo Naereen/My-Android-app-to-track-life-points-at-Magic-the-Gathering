@@ -492,5 +492,21 @@
 	"sync_mode_copy_code": "Bunun yerine kodu kopyala",
 	"sync_mode_copied": "Kopyalandı!",
 	"sync_mode_camera_error": "Kamera hatası",
-	"sync_mode_qr_render_error": "QR kodu oluşturulamadı"
+	"sync_mode_qr_render_error": "QR kodu oluşturulamadı",
+	"fun_messages_enabled": "Eğlenceli oyun mesajları",
+	"fun_message_bigLifeGain_1": "Bu gerçek bir hayat sigortası!",
+	"fun_message_bigLifeGain_2": "Uçurumdan geri döndün!",
+	"fun_message_bigLifeGain_3": "Beklenmedik sürpriz: Ölmemeyi seçtin!",
+	"fun_message_bigLifeDamage_1": "Haha, al bunu!",
+	"fun_message_bigLifeDamage_2": "Bu iz bırakacak!",
+	"fun_message_bigLifeDamage_3": "Masadaki herkes hissetti.",
+	"fun_message_commanderDamage_1": "Öl, seni aptal!",
+	"fun_message_commanderDamage_2": "Komutan sohbete katıldı.",
+	"fun_message_commanderDamage_3": "Bu hasar pek nazik değil!",
+	"fun_message_ko_1": "K.O.! Soldan çıkış.",
+	"fun_message_ko_2": "Yığın temiz: bir oyuncu eksildi.",
+	"fun_message_ko_3": "Ve masa biraz daha boşaldı!",
+	"fun_message_victory_1": "Zafer! Taht senin!",
+	"fun_message_victory_2": "Ayakta kalan son oyuncu. Aferin!",
+	"fun_message_victory_3": "Bir şampiyon. Muhteşem bir masa."
 }

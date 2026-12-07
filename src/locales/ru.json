@@ -492,5 +492,21 @@
 	"sync_mode_copy_code": "Скопировать код вместо этого",
 	"sync_mode_copied": "Скопировано!",
 	"sync_mode_camera_error": "Ошибка камеры",
-	"sync_mode_qr_render_error": "Не удалось отрисовать QR-код"
+	"sync_mode_qr_render_error": "Не удалось отрисовать QR-код",
+	"fun_messages_enabled": "Весёлые сообщения в игре",
+	"fun_message_bigLifeGain_1": "Вот это страховка жизни!",
+	"fun_message_bigLifeGain_2": "Возвращение с того света!",
+	"fun_message_bigLifeGain_3": "Поворот сюжета: ты отказываешься умирать!",
+	"fun_message_bigLifeDamage_1": "Ха, получай!",
+	"fun_message_bigLifeDamage_2": "Это оставит след!",
+	"fun_message_bigLifeDamage_3": "Весь стол это почувствовал.",
+	"fun_message_commanderDamage_1": "Погибай, глупец!",
+	"fun_message_commanderDamage_2": "Командир вошёл в чат.",
+	"fun_message_commanderDamage_3": "Такой урон не назовёшь любезным!",
+	"fun_message_ko_1": "Нокаут! Выход слева.",
+	"fun_message_ko_2": "Стек очищен: один игрок выбыл.",
+	"fun_message_ko_3": "И стало меньше игроков!",
+	"fun_message_victory_1": "Победа! Трон твой!",
+	"fun_message_victory_2": "Последний стоящий игрок. Отлично!",
+	"fun_message_victory_3": "Один чемпион. Один славный стол."
 }
