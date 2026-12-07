@@ -44,6 +44,7 @@
 	import {
 		backgroundRotationForOrientation,
 		getMinimapParentRotation,
+		getMinimapVerticalObjectPosition,
 		getRelativeBackgroundRotation,
 		getSplitSideFromPointer
 	} from './playerBackground';
@@ -510,6 +511,9 @@
 						images={$players[tile.targetIndex]?.backgroundImage}
 						rotation={getTileBackgroundRotation(tile.targetIndex)}
 						fallbackColor={colorToBg($players[tile.targetIndex]?.color ?? 'white')}
+						objectPositionY={fromPlayerDataModal
+							? getMinimapVerticalObjectPosition(tile.rowStart, minimapRowCount)
+							: 'center'}
 					/>
 					{#if fromPlayerDataModal && isPartnerSourcePlayer(tile.targetIndex)}
 						<span

@@ -46,6 +46,15 @@ export const getBackgroundImages = (background: PlayerBackgroundImage): string[]
 		.slice(0, 2);
 };
 
+export const getMinimapVerticalObjectPosition = (
+	rowStart: number,
+	rowCount: number
+): 'top' | 'center' | 'bottom' => {
+	if (rowStart === 1) return 'top';
+	if (rowStart >= rowCount) return 'bottom';
+	return 'center';
+};
+
 export const getSplitSideFromPointer = (
 	deltaX: number,
 	deltaY: number,

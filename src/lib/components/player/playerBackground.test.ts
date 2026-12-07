@@ -3,6 +3,7 @@ import {
 	backgroundRotationForOrientation,
 	getBackgroundCanvasSize,
 	getMinimapParentRotation,
+	getMinimapVerticalObjectPosition,
 	getRelativeBackgroundRotation,
 	getSplitSideFromPointer,
 	normalizeBackgroundRotation
@@ -31,6 +32,12 @@ describe('player backgrounds', () => {
 		expect(getRelativeBackgroundRotation('down', 90)).toBe(90);
 		expect(getRelativeBackgroundRotation('left', 180)).toBe(90);
 		expect(normalizeBackgroundRotation(270)).toBe(-90);
+	});
+
+	it('aligns minimap modal artwork toward the outside edge of each row', () => {
+		expect(getMinimapVerticalObjectPosition(1, 3)).toBe('top');
+		expect(getMinimapVerticalObjectPosition(2, 3)).toBe('center');
+		expect(getMinimapVerticalObjectPosition(3, 3)).toBe('bottom');
 	});
 
 	it('maps pointer halves back to the logical partner order', () => {
