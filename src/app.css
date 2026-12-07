@@ -390,23 +390,27 @@
 		opacity: 0.7;
 	}
 
-	/* FIXME: this still does NOT work! */
-	/* état mort : voile gris clair au-dessus du fond sans masquer le contenu */
+	/* état mort : voile sombre au-dessus du fond, mais sous le contenu interactif */
 	.bg-rotated-overlay.dead,
 	.bg-rotated-horizontal-overlay.dead {
-		/* Keep the veil above the artwork layer but still below the content layer. */
-		z-index: 15;
-		background: radial-gradient(
-				circle at 20% 18%,
-				rgba(255, 255, 255, 0.28) 0%,
-				rgba(255, 255, 255, 0.14) 42%,
-				rgba(255, 255, 255, 0.04) 76%
-			),
-			linear-gradient(160deg, rgba(240, 240, 240, 0.52) 0%, rgba(214, 214, 214, 0.4) 100%);
-		opacity: 0.88;
+		/* The artwork pseudo-elements use z-index 5 and player content uses z-index 10.
+		   This puts the K.O. veil between them so it darkens the background without
+		   obscuring the life total, skull, or controls. */
+		z-index: 6;
+		background: rgba(32, 32, 32, 0.62);
+		opacity: 1;
 		mix-blend-mode: normal;
 		animation: none;
-		backdrop-filter: saturate(0.75) brightness(1.08);
+		backdrop-filter: grayscale(0.85) brightness(0.68) contrast(0.95);
+	}
+
+	/* Artwork is painted on pseudo-elements, so filter those directly for a consistent
+	   grayscale/darkening effect in split and non-split image backgrounds. */
+	.bg-rotated.dead::before,
+	.bg-rotated.dead::after,
+	.bg-rotated-horizontal.dead::before,
+	.bg-rotated-horizontal.dead::after {
+		filter: grayscale(0.85) brightness(0.68) contrast(0.95);
 	}
 
 	@keyframes player-danger-pulse {

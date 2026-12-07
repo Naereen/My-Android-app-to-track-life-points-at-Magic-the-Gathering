@@ -459,7 +459,7 @@ Clicking on this (almost full-screen) display of that emblem should close the mo
 
 ## Dream/weird features, they'll never happen!
 
-### TODO: bug: trying to fix the issue with the background (image/gradient) being not visible when a player is K.O.
+### DONE: bug: fixed the background (image/gradient) visibility for a player in K.O.
 
 In any layout, the "K.O." player dark overlay should be clearly visible, with a strong "z-index" (below the dark gray overlay).
 
@@ -467,7 +467,7 @@ Right now: when a player is K.O., its background (color gradient or color backgr
 
 ~~Instead, right now, a fully dark gray overlay is shown, and its background is no longer visible.~~ That was the old behavior.
 
-TODO: fix that, implement that feature!
+Implemented: K.O. players keep their image or gradient visible beneath a translucent dark-gray veil, while the player controls remain above it.
 
 ### DONE: feat(stats): improve detection of winner/draw of games when resetting them, actively ask who was the winner if the detection fails, and display nice statistics over the past games in a dedicated view
 

@@ -571,6 +571,7 @@
 		timerFraction <= 0.03}
 	class:bg-rotated-horizontal={!!$players[index].backgroundImage}
 	class:bg-split={hasSplitBackground}
+	class:dead={isDead}
 	class:overflow-hidden={!!$players[index].backgroundImage}
 	style={styleVars}
 	style:background={!$players[index].backgroundImage ? bg : undefined}
