@@ -40,6 +40,8 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
 
       - name: Add the Android platform for Capacitor
         run: npx cap add android
@@ -47,17 +49,17 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync android
 
-      - name: Inject Camera Permissions into AndroidManifest.xml
-        run: |
-          ls -larth android/app/src/main/AndroidManifest.xml
-          file android/app/src/main/AndroidManifest.xml
-          du -b android/app/src/main/AndroidManifest.xml
-          sed -i 's/<\manifest>/<uses-permission android:name="android.permission.CAMERA" \/>\n    <uses-feature android:name="android.hardware.camera" android:required="false" \/>\n    <\/manifest>/' android/app/src/main/AndroidManifest.xml
-          cat android/app/src/main/AndroidManifest.xml
-          ls -larth android/app/src/main/AndroidManifest.xml
-          file android/app/src/main/AndroidManifest.xml
-          du -b android/app/src/main/AndroidManifest.xml
-          # grep --ignore-case camera android/app/src/main/AndroidManifest.xml
+      # - name: Inject Camera Permissions into AndroidManifest.xml
+      #   run: |
+      #     ls -larth android/app/src/main/AndroidManifest.xml
+      #     file android/app/src/main/AndroidManifest.xml
+      #     du -b android/app/src/main/AndroidManifest.xml
+      #     sed -i 's/<\manifest>/<uses-permission android:name="android.permission.CAMERA" \/>\n    <uses-feature android:name="android.hardware.camera" android:required="false" \/>\n    <\/manifest>/' android/app/src/main/AndroidManifest.xml
+      #     cat android/app/src/main/AndroidManifest.xml
+      #     ls -larth android/app/src/main/AndroidManifest.xml
+      #     file android/app/src/main/AndroidManifest.xml
+      #     du -b android/app/src/main/AndroidManifest.xml
+      #     # grep --ignore-case camera android/app/src/main/AndroidManifest.xml
 
       - name: Ensure Camera Permission in AndroidManifest.xml (nodeJS script)
         run: |
