@@ -87,7 +87,7 @@
 
 {#if $confirmModalData.isOpen}
 	<div
-		class="fixed inset-0 z-[200] flex items-end justify-center bg-black/75 sm:items-center"
+		class="fixed inset-0 z-[200] flex items-center justify-center bg-black/75"
 		on:click={() => respondConfirm(false, getCheckboxValue(), radioValue, winnerRadioValue)}
 		role="button"
 		aria-label="close dialog"

@@ -45,10 +45,10 @@
 	import LifeChangeHistory from './LifeChangeHistory.svelte';
 	import LifeTotalValue from './LifeTotalValue.svelte';
 	import { vibrate } from '$lib/utils/haptics';
-	import { isMobileDevice } from '$lib/utils/detectMobile';
 	import { formatWithUnderlineSixNine } from '$lib/utils';
 	import { lifeTotalInput, parseLifeTotal } from '$lib/utils/lifeTotal';
 	import FunMessageToast from '$lib/components/shared/funMessageToast/FunMessageToast.svelte';
+	import PlayerBackground from './PlayerBackground.svelte';
 
 	export let doNotShowMinimap: boolean = false; // for testing purposes, to hide the minimap in the player component
 	export let orientation: App.Player.Orientation = 'up';
@@ -64,9 +64,6 @@
 	const MOUSE_AFTER_TOUCH_GUARD_MS = 1000;
 	let lastTouchAt = 0;
 
-	// Vertical cards are the canonical single-seat shape; the background logic is kept here
-	// because it differs from the horizontal component in coverage and image splitting.
-
 	/**
 	 * Detects synthetic mouse events fired after touch to avoid duplicate life updates.
 	 * @returns {unknown} Result produced by isLikelySyntheticMouseEvent.
@@ -74,13 +71,9 @@
 	 */
 	const isLikelySyntheticMouseEvent = () => Date.now() - lastTouchAt < MOUSE_AFTER_TOUCH_GUARD_MS;
 
-	$: innerWidth = 0;
-	$: isMobile = isMobileDevice(innerWidth);
 	$: numberOfPlayers = $appSettings.playerCount;
 	$: poisonLethalLimit = getPoisonLethalLimit($appSettings.startingLifeTotal);
 	$: index = id - 1;
-	$: hasSplitBackground =
-		Array.isArray($players[index].backgroundImage) && $players[index].backgroundImage.length > 1;
 	$: isInDanger = isPlayerInDanger(
 		$players[index].lifeTotal,
 		$players[index].poison ?? 0,
@@ -94,40 +87,6 @@
 		$players[index].isDead === true ||
 		maxCommanderDamage >= 21;
 	$: bg = colorToBg($players[index].color ?? 'white');
-
-	const verticalBackgroundFrame = {
-		rotation: '0deg',
-		positionX: 'center',
-		positionY: 'center',
-		width: '100%',
-		height: '100%',
-		top: '50%',
-		bottom: '50%',
-		left: '50%',
-		right: '50%',
-		size: 'cover' // FIXME: chose between 'cover' and 'contain', and then commit to that choice...
-	};
-
-	// Combine all these background-related variables into a single style string for easier application to the player container
-	$: styleVars = (() => {
-		const bgValue = $players[index].backgroundImage;
-		// The full style string avoids a pile of conditional class bindings in the template,
-		// which would be harder to keep aligned with the split-image rules.
-		// default no-image behavior
-		if (!bgValue) {
-			return `--bg-image: none; --bg-rotation: ${verticalBackgroundFrame.rotation}; --bg-positionx: ${verticalBackgroundFrame.positionX}; --bg-positiony: ${verticalBackgroundFrame.positionY}; --bg-width: ${verticalBackgroundFrame.width}; --bg-height: ${verticalBackgroundFrame.height}; --bg-top: ${verticalBackgroundFrame.top}; --bg-left: ${verticalBackgroundFrame.left}; --bg-size: ${verticalBackgroundFrame.size};`;
-		}
-		if (Array.isArray(bgValue) && bgValue.length > 1) {
-			const two = bgValue.slice(0, 2);
-			const imageLeft = `url('${two[0]}')`;
-			const imageRight = `url('${two[1]}')`;
-
-			return `--bg-fallback-color: ${bg}; --bg-image-left: ${imageLeft}; --bg-image-right: ${imageRight}; --bg-rotation: ${verticalBackgroundFrame.rotation}; --bg-top: 50%; --bg-left: 25%; --bg-right: 75%; --pos-left: 50%; --pos-right: 50%; --bg-width: 50%; --bg-height: 100%; --bg-size: cover; --bg-positionx: center; --bg-positiony: center; --bg-repeat: no-repeat; --bg-clip: padding-box; --bg-origin: padding-box;`;
-		}
-
-		// single string image
-		return `--bg-image: url('${bgValue}'); --bg-rotation: ${verticalBackgroundFrame.rotation}; --bg-positionx: ${verticalBackgroundFrame.positionX}; --bg-positiony: ${verticalBackgroundFrame.positionY}; --bg-width: ${verticalBackgroundFrame.width}; --bg-height: ${verticalBackgroundFrame.height}; --bg-top: ${verticalBackgroundFrame.top}; --bg-left: ${verticalBackgroundFrame.left}; --bg-size: ${verticalBackgroundFrame.size};`;
-	})();
 
 	$: status = $players[index].statusEffects ?? {};
 	$: booleanStatuses = ['monarch', 'initiative', 'ascend', 'storied', 'ko'].filter(
@@ -420,8 +379,6 @@
 	}
 </script>
 
-<svelte:window bind:innerWidth />
-
 <div
 	class="relative isolate flex w-full rounded-3xl flex-grow h-6"
 	class:player--active={index === $appState.currentTurn &&
@@ -435,17 +392,16 @@
 		!$appState.isMenuOpen &&
 		timerFraction <= 0.03}
 	class:bg-rotated={!!$players[index].backgroundImage}
-	class:bg-split={hasSplitBackground}
 	class:dead={isDead}
 	class:overflow-hidden={!!$players[index].backgroundImage}
-	style={styleVars}
-	style:background={!$players[index].backgroundImage ? bg : undefined}
+	style:background={bg}
 	class:h-full={!$appState.isMenuOpen}
 	class:rotate-180={orientation === 'down'}
 	on:pointerdown={handleFirstPlayerSelectionPointerDown}
 	on:pointerup={handleFirstPlayerSelectionPointerUp}
 	on:pointercancel={handleFirstPlayerSelectionPointerUp}
 >
+	<PlayerBackground images={$players[index].backgroundImage} fallbackColor={bg} />
 	<FunMessageToast playerId={id} {orientation} />
 	<!-- Overlay au-dessus du background (non-interactif) -->
 	<div

@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest';
+import {
+	backgroundRotationForOrientation,
+	getBackgroundCanvasSize,
+	getMinimapParentRotation,
+	getRelativeBackgroundRotation,
+	getSplitSideFromPointer,
+	normalizeBackgroundRotation
+} from './playerBackground';
+
+describe('player backgrounds', () => {
+	it('maps each seat direction to its visual rotation', () => {
+		expect(backgroundRotationForOrientation('up')).toBe(0);
+		expect(backgroundRotationForOrientation('right')).toBe(90);
+		expect(backgroundRotationForOrientation('down')).toBe(180);
+		expect(backgroundRotationForOrientation('left')).toBe(-90);
+	});
+
+	it('swaps the canvas dimensions for quarter-turn seats', () => {
+		expect(getBackgroundCanvasSize(240, 400, 0)).toEqual({ width: 240, height: 400 });
+		expect(getBackgroundCanvasSize(240, 400, 90)).toEqual({ width: 400, height: 240 });
+		expect(getBackgroundCanvasSize(240, 400, -90)).toEqual({ width: 400, height: 240 });
+		expect(getBackgroundCanvasSize(240, 400, 180)).toEqual({ width: 240, height: 400 });
+	});
+
+	it('subtracts a rotating parent from minimap artwork', () => {
+		expect(getMinimapParentRotation('right', false)).toBe(0);
+		expect(getMinimapParentRotation('down', false)).toBe(180);
+		expect(getMinimapParentRotation('right', true)).toBe(90);
+		expect(getRelativeBackgroundRotation('right', 90)).toBe(0);
+		expect(getRelativeBackgroundRotation('down', 90)).toBe(90);
+		expect(getRelativeBackgroundRotation('left', 180)).toBe(90);
+		expect(normalizeBackgroundRotation(270)).toBe(-90);
+	});
+
+	it('maps pointer halves back to the logical partner order', () => {
+		expect(getSplitSideFromPointer(-20, 0, 0)).toBe('left');
+		expect(getSplitSideFromPointer(0, -20, 90)).toBe('left');
+		expect(getSplitSideFromPointer(0, 20, 90)).toBe('right');
+		expect(getSplitSideFromPointer(20, 0, 180)).toBe('left');
+	});
+});

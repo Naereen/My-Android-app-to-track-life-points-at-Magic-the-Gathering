@@ -1,7 +1,83 @@
 <script lang="ts">
 	import { dayNightShowcase } from '$lib/store/dayNightShowcase';
+	import { fetchCardArtBySetCollector } from '$lib/utils/scryfall';
 	import { _ } from 'svelte-i18n';
 
+	const cacheKeyPrefix = 'day-night-card-art-image:';
+	const inMemoryCache = new Map<string, string>();
+	let phaseImages: Record<'day' | 'night', string | null> = {
+		day: null,
+		night: null
+	};
+	const loadingPhases = new Set<'day' | 'night'>();
+
+	const readCache = (key: string): string | null => {
+		const inMemory = inMemoryCache.get(key);
+		if (inMemory) return inMemory;
+
+		try {
+			const cached = localStorage.getItem(cacheKeyPrefix + key);
+			if (cached) inMemoryCache.set(key, cached);
+			return cached;
+		} catch {
+			return null;
+		}
+	};
+
+	const writeCache = (key: string, url: string) => {
+		inMemoryCache.set(key, url);
+
+		try {
+			localStorage.setItem(cacheKeyPrefix + key, url);
+		} catch {
+			// Cache is optional; the in-memory copy remains available for this session.
+		}
+	};
+
+	const removeCache = (key: string) => {
+		inMemoryCache.delete(key);
+
+		try {
+			localStorage.removeItem(cacheKeyPrefix + key);
+		} catch {
+			// Ignore unavailable storage and keep rendering the CSS fallback.
+		}
+	};
+
+	const loadCardImage = async (phase: 'day' | 'night') => {
+		if (phaseImages[phase] || loadingPhases.has(phase)) return;
+		loadingPhases.add(phase);
+
+		try {
+			const key = phase === 'day' ? 'sta1' : 'soa34';
+			const cached = readCache(key);
+			if (cached) {
+				phaseImages = { ...phaseImages, [phase]: cached };
+				return;
+			}
+
+			const imageUrl =
+				phase === 'day'
+					? await fetchCardArtBySetCollector('sta', '1')
+					: await fetchCardArtBySetCollector('soa', '34');
+			if (imageUrl) {
+				writeCache(key, imageUrl);
+				phaseImages = { ...phaseImages, [phase]: imageUrl };
+			}
+		} finally {
+			loadingPhases.delete(phase);
+		}
+	};
+
+	const handleImageError = (phase: 'day' | 'night') => {
+		const key = phase === 'day' ? 'sta1' : 'soa34';
+		removeCache(key);
+		phaseImages = { ...phaseImages, [phase]: null };
+	};
+
+	$: if ($dayNightShowcase.visible) {
+		loadCardImage($dayNightShowcase.phase);
+	}
 	$: phase = $dayNightShowcase.phase;
 	$: isDay = phase === 'day';
 	$: phaseLabel = String($_(isDay ? 'day' : 'night') ?? (isDay ? 'Day' : 'Night'));
@@ -18,27 +94,37 @@
 			aria-label={`${String($_('day_night') ?? 'Day / Night')}: ${phaseLabel}`}
 		>
 			<div class="showcase-frame">
-				<div class={`showcase-art ${isDay ? 'showcase-art-day' : 'showcase-art-night'}`}>
-					<div class="showcase-glow" aria-hidden="true"></div>
-					<div class="showcase-stars" aria-hidden="true"></div>
-					<div class="showcase-orb" aria-hidden="true"></div>
+				{#if phaseImages[phase]}
+					<p class="showcase-title">{phaseLabel}</p>
+					<img
+						class="showcase-card"
+						src={phaseImages[phase]}
+						alt=""
+						on:error={() => handleImageError(phase)}
+					/>
+				{:else}
+					<div class={`showcase-art ${isDay ? 'showcase-art-day' : 'showcase-art-night'}`}>
+						<div class="showcase-glow" aria-hidden="true"></div>
+						<div class="showcase-stars" aria-hidden="true"></div>
+						<div class="showcase-orb" aria-hidden="true"></div>
 
-					<div class="relative z-10 flex w-full flex-col items-center gap-3 text-center">
-						<p class="text-xs font-semibold uppercase tracking-[0.45em] text-white/80">
-							{$_('day_night') ?? 'Day / Night'}
-						</p>
-						<div class="showcase-emblem">
-							<span class="text-6xl leading-none drop-shadow-[0_0_18px_rgba(255,255,255,0.35)]">
-								{isDay ? '☀️' : '🌙'}
-							</span>
-						</div>
-						<div class="rounded-full border border-white/20 bg-black/25 px-5 py-2 shadow-lg">
-							<p class="text-2xl font-black uppercase tracking-[0.3em] text-white">
-								{phaseLabel}
+						<div class="relative z-10 flex w-full flex-col items-center gap-3 text-center">
+							<p class="text-xs font-semibold uppercase tracking-[0.45em] text-white/80">
+								{$_('day_night') ?? 'Day / Night'}
 							</p>
+							<div class="showcase-emblem">
+								<span class="text-6xl leading-none drop-shadow-[0_0_18px_rgba(255,255,255,0.35)]">
+									{isDay ? '☀️' : '🌙'}
+								</span>
+							</div>
+							<div class="rounded-full border border-white/20 bg-black/25 px-5 py-2 shadow-lg">
+								<p class="text-2xl font-black uppercase tracking-[0.3em] text-white">
+									{phaseLabel}
+								</p>
+							</div>
 						</div>
 					</div>
-				</div>
+				{/if}
 			</div>
 		</div>
 	</div>
@@ -52,6 +138,7 @@
 	}
 
 	.showcase-frame {
+		position: relative;
 		border-radius: 1.9rem;
 		padding: 0.45rem;
 		background: linear-gradient(145deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.18)),
@@ -59,6 +146,32 @@
 		box-shadow:
 			inset 0 1px 0 rgba(255, 255, 255, 0.65),
 			0 0 0 1px rgba(255, 255, 255, 0.14);
+	}
+
+	.showcase-title {
+		position: absolute;
+		z-index: 2;
+		left: 50%;
+		top: 0.9rem;
+		transform: translateX(-50%);
+		margin: 0;
+		border-radius: 9999px;
+		background: rgba(15, 23, 42, 0.82);
+		padding: 0.45rem 1rem;
+		color: white;
+		font-size: 1.15rem;
+		font-weight: 900;
+		letter-spacing: 0.08em;
+		white-space: nowrap;
+		text-transform: uppercase;
+	}
+
+	.showcase-card {
+		display: block;
+		width: 100%;
+		max-height: 72vh;
+		object-fit: contain;
+		border-radius: 1.55rem;
 	}
 
 	.showcase-art {

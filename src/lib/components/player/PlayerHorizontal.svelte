@@ -45,10 +45,11 @@
 	import LifeChangeHistory from './LifeChangeHistory.svelte';
 	import LifeTotalValue from './LifeTotalValue.svelte';
 	import { vibrate } from '$lib/utils/haptics';
-	import { isMobileDevice } from '$lib/utils/detectMobile';
 	import { formatWithUnderlineSixNine } from '$lib/utils';
 	import { lifeTotalInput, parseLifeTotal } from '$lib/utils/lifeTotal';
 	import FunMessageToast from '$lib/components/shared/funMessageToast/FunMessageToast.svelte';
+	import PlayerBackground from './PlayerBackground.svelte';
+	import { backgroundRotationForOrientation } from './playerBackground';
 
 	export let doNotShowMinimap: boolean = false; // for testing purposes, to hide the minimap in the player component
 	export let orientation: App.Player.Orientation = 'up';
@@ -64,23 +65,15 @@
 	const MOUSE_AFTER_TOUCH_GUARD_MS = 1000;
 	let lastTouchAt = 0;
 
-	// Horizontal cards are used on the crowded sides of the board, so the component keeps
-	// a separate background-frame builder instead of relying on CSS alone.
-
 	/**
 	 * Filters ghost mouse events emitted right after touch events on mobile browsers.
 	 * @returns {unknown} Result produced by isLikelySyntheticMouseEvent.
 	 * @throws {Error} Propagates runtime errors from dependent browser, network, or store APIs.
 	 */
 	const isLikelySyntheticMouseEvent = () => Date.now() - lastTouchAt < MOUSE_AFTER_TOUCH_GUARD_MS;
-	$: innerWidth = 0;
-	$: innerHeight = 0;
-	$: isMobile = isMobileDevice(innerWidth);
 	$: numberOfPlayers = $appSettings.playerCount;
 	$: poisonLethalLimit = getPoisonLethalLimit($appSettings.startingLifeTotal);
 	$: index = id - 1;
-	$: hasSplitBackground =
-		Array.isArray($players[index].backgroundImage) && $players[index].backgroundImage.length > 1;
 	$: isInDanger = isPlayerInDanger(
 		$players[index].lifeTotal,
 		$players[index].poison ?? 0,
@@ -94,153 +87,6 @@
 		$players[index].isDead === true ||
 		maxCommanderDamage >= 21;
 	$: bg = colorToBg($players[index].color ?? 'white');
-
-	type BackgroundFrame = {
-		rotation: string;
-		positionX: string;
-		positionY: string;
-		width: string;
-		height: string;
-		top: string;
-		left: string;
-		bottom: string;
-		right: string;
-		size: string;
-	};
-
-	const getHorizontalBackgroundFrame = (
-		playerCount: number,
-		mobile: boolean,
-		seatOrientation: App.Player.Orientation
-	): BackgroundFrame => {
-		// The frame is intentionally data-driven because the same art has to fit duels,
-		// four-player grids, and very crowded six-to-eight player tables.
-		const isCompactTable = playerCount >= 5;
-		const isDuel = playerCount <= 2;
-		const isRotated90deg = seatOrientation === 'left' || seatOrientation === 'right';
-		const isCrowdedSideSeat =
-			(playerCount === 6 || playerCount === 7 || playerCount === 8) && isRotated90deg;
-		const isVeryCrowdedSideSeat = playerCount === 8 && isRotated90deg;
-		const width = !mobile
-			? '200%'
-			: isDuel
-				? '160%'
-				: isVeryCrowdedSideSeat
-					? '220%'
-					: isCrowdedSideSeat
-						? '210%'
-						: isCompactTable
-							? '175%'
-							: isRotated90deg
-								? '145%'
-								: '115%';
-		const height = !mobile
-			? '180%'
-			: isDuel
-				? '160%'
-				: isVeryCrowdedSideSeat
-					? '200%'
-					: isCrowdedSideSeat
-						? '185%'
-						: isCompactTable
-							? '145%'
-							: isRotated90deg
-								? '130%'
-								: '115%';
-
-		return {
-			rotation:
-				seatOrientation === 'left' ? '-90deg' : seatOrientation === 'right' ? '90deg' : '0deg',
-			positionX: 'center',
-			positionY: 'center',
-			width: width,
-			height: height,
-			top: '50%',
-			bottom: '50%',
-			left: '50%',
-			right: '50%',
-			size: 'cover' // FIXME: chose between 'cover' and 'contain', and then commit to that choice...
-		};
-	};
-
-	$: horizontalBackgroundFrame = getHorizontalBackgroundFrame(
-		numberOfPlayers,
-		isMobile,
-		orientation
-	);
-
-	const toPercentNumber = (value: string, fallback: number): number => {
-		const parsed = Number.parseFloat(value);
-		return Number.isFinite(parsed) ? parsed : fallback;
-	};
-
-	const getHorizontalPartnerSplitVars = (
-		frame: BackgroundFrame,
-		viewportWidth: number,
-		viewportHeight: number
-	): {
-		splitCenterX: string;
-		splitCenterY: string;
-		splitTopY: string;
-		splitBottomY: string;
-		splitWidth: string;
-		splitHeight: string;
-		splitPosTop: string;
-		splitPosBottom: string;
-	} => {
-		const safeHeight = Math.max(viewportHeight, 1);
-		const viewportRatio = viewportWidth / safeHeight;
-		const frameWidthPercent = toPercentNumber(frame.width, 100);
-		const frameHeightPercent = toPercentNumber(frame.height, 100);
-
-		// 90deg rotations swap perceived width/height. Using frame-height for split width
-		// keeps coverage stable across phones/tablets while preserving artwork ratio.
-		const splitWidthPercent = Math.max(frameHeightPercent, 120);
-		const splitHeightPercent = Math.max(frameWidthPercent * 0.5, 90);
-
-		const isVeryWide = viewportRatio >= 1.8;
-		const isTabletLike = viewportWidth >= 768;
-		const topAnchor = isVeryWide ? 24 : isTabletLike ? 25 : 25;
-		const bottomAnchor = isVeryWide ? 76 : isTabletLike ? 75 : 105;
-
-		return {
-			splitCenterX: '50%',
-			splitCenterY: '50%',
-			splitTopY: `${topAnchor}%`,
-			splitBottomY: `${bottomAnchor}%`,
-			splitWidth: `${splitWidthPercent}%`,
-			splitHeight: `${splitHeightPercent}%`,
-			splitPosTop: '50%',
-			splitPosBottom: orientation === 'left' ? '-150%' : '100%'
-		};
-	};
-
-	// Combine all these background-related variables into a single style string for easier application to the player container
-	$: styleVars = (() => {
-		const bgValue = $players[index].backgroundImage;
-		// Background variables are composed into one string so the player container can
-		// consume them as a single style attribute.
-		// default no-image behavior
-		if (!bgValue) {
-			return `--bg-fallback-color: ${bg}; --bg-rotation: ${horizontalBackgroundFrame.rotation}; --bg-image: none; --bg-positionx: none; --bg-positiony: none; --bg-width: ${horizontalBackgroundFrame.width}; --bg-height: ${horizontalBackgroundFrame.height}; --bg-top: ${horizontalBackgroundFrame.top}; --bg-left: ${horizontalBackgroundFrame.left}; --bg-size: ${horizontalBackgroundFrame.size};`;
-		}
-		// support array of images (e.g. partners / double commanders)
-		if (Array.isArray(bgValue) && bgValue.length > 1) {
-			const two = bgValue.slice(0, 2);
-			const imageLeft = `url('${two[0]}')`;
-			const imageRight = `url('${two[1]}')`;
-			const splitVars = getHorizontalPartnerSplitVars(
-				horizontalBackgroundFrame,
-				innerWidth,
-				innerHeight
-			);
-
-			return `--bg-fallback-color: ${bg}; --bg-image-left: ${imageLeft}; --bg-image-right: ${imageRight}; --bg-rotation: ${horizontalBackgroundFrame.rotation}; --bg-size: cover; --bg-positionx: center; --bg-positiony: center; --bg-repeat: no-repeat; --bg-clip: padding-box; --bg-origin: padding-box; --bg-split-center-x: ${splitVars.splitCenterX}; --bg-split-center-y: ${splitVars.splitCenterY}; --bg-split-top-y: ${splitVars.splitTopY}; --bg-split-bottom-y: ${splitVars.splitBottomY}; --bg-split-width: ${splitVars.splitWidth}; --bg-split-height: ${splitVars.splitHeight}; --bg-split-pos-top: ${splitVars.splitPosTop}; --bg-split-pos-bottom: ${splitVars.splitPosBottom};`;
-		}
-
-		// single string image
-		return `--bg-fallback-color: ${bg}; --bg-image: url('${bgValue}'); --bg-rotation: ${horizontalBackgroundFrame.rotation}; --bg-positionx: ${horizontalBackgroundFrame.positionX}; --bg-positiony: ${horizontalBackgroundFrame.positionY}; --bg-width: ${horizontalBackgroundFrame.width}; --bg-height: ${horizontalBackgroundFrame.height}; --bg-top: ${horizontalBackgroundFrame.top}; --bg-left: ${horizontalBackgroundFrame.left}; --bg-size: ${horizontalBackgroundFrame.size};`;
-	})();
 
 	$: status = $players[index].statusEffects ?? {};
 	$: booleanStatuses = ['monarch', 'initiative', 'ascend', 'storied', 'ko'].filter(
@@ -556,8 +402,6 @@
 	}
 </script>
 
-<svelte:window bind:innerWidth bind:innerHeight />
-
 <div
 	class="relative isolate flex w-full rounded-3xl flex-grow h-6"
 	class:player--active={index === $appState.currentTurn &&
@@ -571,16 +415,19 @@
 		!$appState.isMenuOpen &&
 		timerFraction <= 0.03}
 	class:bg-rotated-horizontal={!!$players[index].backgroundImage}
-	class:bg-split={hasSplitBackground}
 	class:dead={isDead}
 	class:overflow-hidden={!!$players[index].backgroundImage}
-	style={styleVars}
-	style:background={!$players[index].backgroundImage ? bg : undefined}
+	style:background={bg}
 	class:h-full={!$appState.isMenuOpen}
 	on:pointerdown={handleFirstPlayerSelectionPointerDown}
 	on:pointerup={handleFirstPlayerSelectionPointerUp}
 	on:pointercancel={handleFirstPlayerSelectionPointerUp}
 >
+	<PlayerBackground
+		images={$players[index].backgroundImage}
+		rotation={backgroundRotationForOrientation(orientation)}
+		fallbackColor={bg}
+	/>
 	<FunMessageToast playerId={id} {orientation} />
 	<!-- Overlay au-dessus du background (non-interactif) -->
 	<div

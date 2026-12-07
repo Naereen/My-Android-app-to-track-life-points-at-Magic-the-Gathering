@@ -196,129 +196,6 @@
 		z-index: 4; /* behind the content but above the body background */
 	}
 
-	/* Pseudo-élément plus grand pour couvrir correctement après rotation */
-	.bg-rotated::before,
-	.bg-rotated::after,
-	.bg-rotated-horizontal::before,
-	.bg-rotated-horizontal::after {
-		/*
-			Backgrounds are rendered on pseudo-elements so artwork can rotate independently
-			of interactive content. This avoids transform side effects on hit-testing.
-		*/
-		content: '';
-		position: absolute;
-		top: var(--bg-top, 50%);
-		left: var(--bg-left, 50%);
-		width: var(--bg-width, 100%);
-		height: var(--bg-height, 100%);
-		/* translateX to center horizontally, rotate around the top center so top stays aligned */
-		transform: translateX(-50%) translateY(-50%) rotate(var(--bg-rotation, 0deg));
-		transform-origin: center center;
-
-		background-image: var(--bg-image);
-		background-color: var(--bg-fallback-color, transparent);
-
-		/* keep the full illustration card visible (no cropping) while fitting inside the enlarged pseudo-element */
-		background-size: var(--bg-size, contain);
-		background-position-x: var(--bg-positionx, center);
-		background-position-y: var(--bg-positiony, center);
-		background-repeat: var(--bg-repeat, no-repeat);
-		background-clip: var(--bg-clip, content-box);
-		background-origin: var(--bg-origin, border-box);
-		z-index: 5;
-		pointer-events: none;
-	}
-
-	.bg-rotated::before {
-		background-image: var(--bg-image-left, var(--bg-image));
-		background-position: var(--pos-left, 50%) center;
-	}
-	.bg-rotated::after {
-		background-image: var(--bg-image-right, var(--bg-image));
-		background-position: var(--pos-right, 50%) center;
-	}
-
-	.bg-rotated-horizontal::before {
-		background-image: var(--bg-image-left, var(--bg-image));
-		background-position: var(--pos-left, 50%) center;
-	}
-	.bg-rotated-horizontal::after {
-		background-image: var(--bg-image-right, var(--bg-image));
-		background-position: var(--pos-right, 50%) center;
-	}
-
-	/* Vertical partner mode: before/after render left and right halves. */
-	.bg-rotated.bg-split::before,
-	.bg-rotated.bg-split::after {
-		top: var(--bg-top, 50%);
-		width: var(--bg-width, 50%);
-		height: var(--bg-height, 100%);
-		background-size: var(--bg-size, cover);
-		background-position: center;
-		background-repeat: var(--bg-repeat, no-repeat);
-		bottom: auto;
-		-webkit-clip-path: none;
-		clip-path: none;
-	}
-
-	.bg-rotated.bg-split::before {
-		left: var(--bg-left, 25%);
-		background-image: var(--bg-image-left, var(--bg-image));
-	}
-
-	.bg-rotated.bg-split::after {
-		left: var(--bg-right, 75%);
-		background-image: var(--bg-image-right, var(--bg-image));
-	}
-
-	/* Horizontal partner mode: before/after render left and right halves. */
-	.bg-rotated-horizontal.bg-split::before,
-	.bg-rotated-horizontal.bg-split::after {
-		top: var(--bg-split-center-y, 50%);
-		width: var(--bg-split-width, 50%);
-		height: var(--bg-split-height, 100%);
-		background-size: var(--bg-size, cover);
-		background-position: 50% center;
-		background-repeat: var(--bg-repeat, no-repeat);
-		bottom: auto;
-		-webkit-clip-path: none;
-		clip-path: none;
-	}
-
-	.bg-rotated-horizontal.bg-split::before {
-		top: var(--bg-split-top-y, 25%);
-		background-image: var(--bg-image-left, var(--bg-image));
-		background-position: var(--bg-split-pos-top, 50%) center;
-		background-clip: content-box;
-		background-origin: content-box;
-	}
-
-	.bg-rotated-horizontal.bg-split::after {
-		top: var(--bg-split-bottom-y, 75%);
-		background-image: var(--bg-image-right, var(--bg-image));
-		background-position: var(--bg-split-pos-bottom, 50%) center;
-		background-clip: content-box;
-		background-origin: content-box;
-	}
-
-	/*
-		Non-split backgrounds should use a single centered layer. Rendering both pseudo-elements
-		for one image can leave one side unpainted on some mobile/WebView combinations.
-	*/
-	.bg-rotated:not(.bg-split)::before,
-	.bg-rotated-horizontal:not(.bg-split)::before {
-		left: var(--bg-left, 50%);
-		top: var(--bg-top, 50%);
-		background-image: var(--bg-image);
-		background-position-x: var(--bg-positionx, center);
-		background-position-y: var(--bg-positiony, center);
-	}
-
-	.bg-rotated:not(.bg-split)::after,
-	.bg-rotated-horizontal:not(.bg-split)::after {
-		display: none;
-	}
-
 	/* Overlay qui apparaît au-dessus du background (non interactif) */
 	.bg-rotated-overlay,
 	.bg-rotated-horizontal-overlay {
@@ -336,7 +213,7 @@
 		bottom: auto;
 		contain: paint;
 		border-radius: inherit;
-		/* below the content (which uses z-index:10) but above the background pseudo-element (z-index:0) */
+		/* below the content but above the measured artwork layer */
 		z-index: 10;
 		pointer-events: none;
 		opacity: 0.06;
@@ -408,7 +285,7 @@
 	/* état mort : voile sombre au-dessus du fond, mais sous le contenu interactif */
 	.bg-rotated-overlay.dead,
 	.bg-rotated-horizontal-overlay.dead {
-		/* The artwork pseudo-elements use z-index 5 and player content uses z-index 10.
+		/* The artwork layer uses z-index 5 and player content uses z-index 20.
 		   This puts the K.O. veil between them so it darkens the background without
 		   obscuring the life total, skull, or controls. */
 		z-index: 6;
@@ -417,15 +294,6 @@
 		mix-blend-mode: normal;
 		animation: none;
 		backdrop-filter: grayscale(0.85) brightness(0.68) contrast(0.95);
-	}
-
-	/* Artwork is painted on pseudo-elements, so filter those directly for a consistent
-	   grayscale/darkening effect in split and non-split image backgrounds. */
-	.bg-rotated.dead::before,
-	.bg-rotated.dead::after,
-	.bg-rotated-horizontal.dead::before,
-	.bg-rotated-horizontal.dead::after {
-		filter: grayscale(0.85) brightness(0.68) contrast(0.95);
 	}
 
 	@keyframes player-danger-pulse {
@@ -481,8 +349,8 @@
 	}
 
 	/* Assurer que le contenu reste au-dessus du background */
-	.bg-rotated > *:not(.bg-rotated-overlay),
-	.bg-rotated-horizontal > *:not(.bg-rotated-horizontal-overlay) {
+	.bg-rotated > *:not(.bg-rotated-overlay):not(.player-background),
+	.bg-rotated-horizontal > *:not(.bg-rotated-horizontal-overlay):not(.player-background) {
 		position: relative;
 		z-index: 50;
 	}

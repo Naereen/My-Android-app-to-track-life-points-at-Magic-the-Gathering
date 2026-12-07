@@ -504,6 +504,9 @@ The small Minimap (before clicking on them) are also showing background images n
 6. [x] Translated for every locale included in the app.
 7. [x] The fun message is displayed inside the affected player's background with the player's corresponding orientation (0°, 180°, +90°, or -90°). For example, in the two-players mode, I want the message to be displayed in the background of the player who received the damage (for instance the opponent), and not always in the background of the player facing the orientation of the phone (main player). This can be a fun and visually appealing feature, as it allows players to see the messages in their own backgrounds.
 
+8. [ ] The messages should not be fixed inside a player's panel, as soon as there are 5/6/7/8+ players: the player's panel is simply too small in such settings. In such cases, the "fun messages" should be displayed in the entirety of the screen, but with the proper rotation still.
+
+
 ### DONE: feat: add a pulse or burning CSS overlay effect on a player's panel in the main UI, as soon as he/she is in a "dangerous near-death position".
 
 When a player is below 8/20 or 10/40 life total (included), or above 7/10 poison counter, he or she is in danger.

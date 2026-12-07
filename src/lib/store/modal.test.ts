@@ -28,13 +28,14 @@ describe('history modal browser-back handling', () => {
 		});
 	});
 
-	it('keeps the shared confirm overlay fixed and above other UI layers', () => {
+	it('keeps the shared confirm overlay fixed, centered, and above other UI layers', () => {
 		const source = readFileSync(
 			new URL('../components/modals/confirmModal/ConfirmModal.svelte', import.meta.url),
 			'utf8'
 		);
 
 		expect(source).toMatch(/class="[^"]*fixed[^"]*z-\[200\][^"]*bg-black\/75[^"]*"/);
+		expect(source).toMatch(/class="[^"]*flex[^"]*items-center[^"]*justify-center[^"]*"/);
 	});
 
 	it('renders winner selection before the next-start options', () => {

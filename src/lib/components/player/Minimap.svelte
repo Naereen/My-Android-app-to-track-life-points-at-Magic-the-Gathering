@@ -1,86 +1,4 @@
 <script context="module" lang="ts">
-	export const getBackgroundViewerRotationInCommanderDamage = (
-		playerIndex: number,
-		numberOfPlayers: number,
-		layout: 'two-by-two' | 'one-two-one' | '',
-		fromPlayerDataModal: boolean = false
-	): string => {
-		if (fromPlayerDataModal) {
-			// FIXME: right now, I've disabled this function if the fromPlayerDataModal flag is enabled: all the cases return '0deg', ie. no rotation
-			// TODO: make the whole PlayerDataModal component rotate, instead of just the Minimap!
-			return '0deg';
-		}
-
-		if (numberOfPlayers === 3) {
-			if (playerIndex === 1) return '-90deg';
-			if (playerIndex === 2) return '90deg';
-			return '0deg';
-		}
-
-		if (numberOfPlayers === 4 && layout === 'two-by-two') {
-			if (playerIndex === 1) return '90deg';
-			if (playerIndex === 2) return '90deg';
-			if (playerIndex === 3) return '90deg';
-			return '90deg';
-		}
-		if (numberOfPlayers === 4 && layout === 'one-two-one') {
-			if (playerIndex === 1) return '-90deg';
-			if (playerIndex === 2) return '-180deg';
-			if (playerIndex === 3) return '90deg';
-			return '0deg';
-		}
-
-		if (numberOfPlayers === 5) {
-			if (playerIndex === 1) return '0deg';
-			if (playerIndex === 2) return '0deg';
-			if (playerIndex === 3) return '180deg';
-			if (playerIndex === 4) return '180deg';
-			return '0deg';
-		}
-
-		if (numberOfPlayers === 6 && layout === 'two-by-two') {
-			if (playerIndex === 1) return '90deg';
-			if (playerIndex === 2) return '90deg';
-			if (playerIndex === 3) return '-90deg';
-			if (playerIndex === 4) return '-90deg';
-			if (playerIndex === 5) return '-90deg';
-			return '90deg';
-		}
-		if (numberOfPlayers === 6 && layout === 'one-two-one') {
-			if (playerIndex === 1) return '0deg';
-			if (playerIndex === 2) return '0deg';
-			if (playerIndex === 3) return '0deg';
-			if (playerIndex === 4) return '180deg';
-			if (playerIndex === 5) return '180deg';
-			return '0deg';
-		}
-
-		if (numberOfPlayers === 7) {
-			if (playerIndex === 1) return '0deg';
-			if (playerIndex === 2) return '0deg';
-			if (playerIndex === 3) return '0deg';
-			if (playerIndex === 4) return '180deg';
-			if (playerIndex === 5) return '180deg';
-			if (playerIndex === 6) return '180deg';
-			return '0deg';
-		}
-
-		if (numberOfPlayers === 8) {
-			if (playerIndex === 1) return '0deg';
-			if (playerIndex === 2) return '0deg';
-			if (playerIndex === 3) return '0deg';
-			if (playerIndex === 4) return '180deg';
-			if (playerIndex === 5) return '180deg';
-			if (playerIndex === 6) return '180deg';
-			if (playerIndex === 7) return '180deg';
-			return '0deg';
-		}
-
-		return '0deg';
-	};
-
-	// Orientation
-
 	type SeatOrientation = App.Player.Orientation;
 
 	export const getSeatOrientations = (
@@ -122,6 +40,13 @@
 	import { _ } from 'svelte-i18n';
 	import { openPlayerModal } from '$lib/store/modal';
 	import { colorToBg } from '$lib/components/colorToBg';
+	import PlayerBackground from './PlayerBackground.svelte';
+	import {
+		backgroundRotationForOrientation,
+		getMinimapParentRotation,
+		getRelativeBackgroundRotation,
+		getSplitSideFromPointer
+	} from './playerBackground';
 
 	export let playerIndex: number;
 	export let layout: 'two-by-two' | 'one-two-one' | '' = '';
@@ -263,10 +188,6 @@
 		return matrix.map((row) => [...row].reverse());
 	};
 
-	const applySymetryByXAxis = (matrix: MinimapMatrix): MinimapMatrix => {
-		return [...matrix].reverse();
-	};
-
 	const rotateForViewer = (
 		matrix: MinimapMatrix,
 		viewerOrientation: SeatOrientation,
@@ -376,317 +297,7 @@
 	$: minimapColCount = minimapMatrix[0]?.length ?? 1;
 	$: minimapTiles = computeTilePlacements(minimapMatrix, numberOfPlayers);
 
-	const orientationToDegrees = (seatOrientation: SeatOrientation): string => {
-		if (numberOfPlayers === 4 && layout === 'two-by-two') {
-			if (playerIndex === 0 || playerIndex === 1) {
-				if (seatOrientation === 'left') {
-					return '90deg';
-				}
-				if (seatOrientation === 'right') {
-					return '90deg';
-				} // FIXME: bug!
-			} else if (playerIndex === 2 || playerIndex === 3) {
-				if (seatOrientation === 'left') {
-					return '90deg';
-				} // FIXME: bug!
-				if (seatOrientation === 'right') {
-					return '90deg';
-				}
-			}
-		}
-		if (numberOfPlayers === 4 && layout === 'one-two-one') {
-			if (playerIndex === 0) {
-				if (seatOrientation === 'up') {
-					return '0deg';
-				}
-				if (seatOrientation === 'left') {
-					return '-90deg';
-				} // FIXME: bug!
-				if (seatOrientation === 'down') {
-					return '180deg';
-				}
-				if (seatOrientation === 'right') {
-					return '90deg';
-				} // FIXME: bug!
-			} else if (playerIndex === 1) {
-				if (seatOrientation === 'up') {
-					return '-90deg';
-				}
-				if (seatOrientation === 'left') {
-					return '90deg';
-				}
-				if (seatOrientation === 'down') {
-					return '90deg';
-				}
-				if (seatOrientation === 'right') {
-					return '90deg';
-				}
-			} else if (playerIndex === 2) {
-				if (seatOrientation === 'up') {
-					return '0deg';
-				}
-				if (seatOrientation === 'left') {
-					return '90deg';
-				}
-				if (seatOrientation === 'down') {
-					return '180deg';
-				}
-				if (seatOrientation === 'right') {
-					return '90deg';
-				}
-			} else if (playerIndex === 3) {
-				if (seatOrientation === 'up') {
-					return '-90deg';
-				}
-				if (seatOrientation === 'left') {
-					return '90deg';
-				}
-				if (seatOrientation === 'down') {
-					return '90deg';
-				}
-				if (seatOrientation === 'right') {
-					return '90deg';
-				}
-			}
-		}
-
-		if (seatOrientation === 'left') {
-			return '-90deg';
-		} else if (seatOrientation === 'right') {
-			return '90deg';
-		} else if (seatOrientation === 'up') {
-			return '0deg';
-		} else if (seatOrientation === 'down') {
-			if (numberOfPlayers === 4 && layout === 'one-two-one') {
-				if (playerIndex === 2) {
-					return '0deg';
-				}
-				return '180deg';
-			} else if (numberOfPlayers === 6 && playerIndex === 3 && layout === 'one-two-one') {
-				return '0deg';
-			} else {
-				return '180deg';
-			}
-		}
-		return '0deg';
-	};
-
-	const orientationToDegreesFromDataModal = (seatOrientation: SeatOrientation): string => {
-		if (numberOfPlayers === 4 && layout === 'one-two-one') {
-			if (playerIndex === 0) {
-				if (seatOrientation === 'down') {
-					return '180deg';
-				} else if (seatOrientation === 'up') {
-					return '0deg';
-				} else if (seatOrientation === 'left') {
-					return '-90deg';
-				} else if (seatOrientation === 'right') {
-					return '90deg';
-				}
-				return '0deg';
-			} else if (playerIndex === 1) {
-				if (seatOrientation === 'down') {
-					return '90deg';
-				} else if (seatOrientation === 'up') {
-					return '-90deg';
-				} else if (seatOrientation === 'left') {
-					return '180deg';
-				} else if (seatOrientation === 'right') {
-					return '0deg';
-				}
-				return '0deg';
-			} else if (playerIndex === 2) {
-				if (seatOrientation === 'down') {
-					return '0deg';
-				} else if (seatOrientation === 'up') {
-					return '180deg';
-				} else if (seatOrientation === 'left') {
-					return '90deg';
-				} else if (seatOrientation === 'right') {
-					return '-90deg';
-				}
-				return '0deg';
-			} else if (playerIndex === 3) {
-				if (seatOrientation === 'down') {
-					return '-90deg';
-				} else if (seatOrientation === 'up') {
-					return '90deg';
-				} else if (seatOrientation === 'left') {
-					return '0deg';
-				} else if (seatOrientation === 'right') {
-					return '180deg';
-				}
-				return '0deg';
-			}
-		}
-
-		if (numberOfPlayers === 4 && layout === 'two-by-two') {
-			if (playerIndex === 0 || playerIndex === 1) {
-				if (seatOrientation === 'left') {
-					return '180deg';
-				} else if (seatOrientation === 'right') {
-					return '0deg';
-				}
-				return '0deg';
-			} else if (playerIndex === 2 || playerIndex === 3) {
-				if (seatOrientation === 'left') {
-					return '0deg';
-				} else if (seatOrientation === 'right') {
-					return '-180deg';
-				}
-				return '0deg';
-			}
-		}
-
-		// DONE: layout non-inversé (classique 2-1) pour 3 joueurs, bien traité
-		if (numberOfPlayers === 3) {
-			if (playerIndex === 1) {
-				if (seatOrientation === 'left') {
-					return '180deg';
-				} else if (seatOrientation === 'right') {
-					return '0deg';
-				}
-				// else if (seatOrientation === 'up') { return '90deg'; }
-				return '0deg';
-			} else if (playerIndex === 2) {
-				if (seatOrientation === 'left') {
-					return '0deg';
-				} else if (seatOrientation === 'right') {
-					return '180deg';
-				}
-				// else if (seatOrientation === 'up') { return '90deg'; }
-				return '0deg';
-			} else if (playerIndex === 0) {
-				if (seatOrientation === 'left') {
-					return '-90deg';
-				} else if (seatOrientation === 'right') {
-					return '90deg';
-				}
-				// else if (seatOrientation === 'up') { return '90deg'; }
-				return '0deg';
-			}
-		}
-
-		// TODO: layout inversé pour 3 joueurs, à traiter !
-
-		if (numberOfPlayers === 5) {
-			if (playerIndex === 1 || playerIndex === 2) {
-				if (seatOrientation === 'left') {
-					return '180deg';
-				} else if (seatOrientation === 'right') {
-					return '0deg';
-				}
-				return '-90deg';
-			} else if (playerIndex === 3 || playerIndex === 4) {
-				if (seatOrientation === 'left') {
-					return '0deg';
-				} else if (seatOrientation === 'right') {
-					return '180deg';
-				}
-				return '90deg';
-			} else if (playerIndex === 0) {
-				if (seatOrientation === 'up') {
-					return '0deg';
-				} else if (seatOrientation === 'down') {
-					return '-180deg';
-				}
-				return '0deg';
-			}
-		}
-
-		if (numberOfPlayers === 6 && layout === 'two-by-two') {
-			if (playerIndex === 0 || playerIndex === 1 || playerIndex === 2) {
-				if (seatOrientation === 'left') {
-					return '180deg';
-				} else if (seatOrientation === 'right') {
-					return '0deg';
-				}
-				return '-90deg';
-			} else if (playerIndex === 3 || playerIndex === 4 || playerIndex === 5) {
-				if (seatOrientation === 'left') {
-					return '0deg';
-				} else if (seatOrientation === 'right') {
-					return '180deg';
-				}
-				return '90deg';
-			}
-		}
-
-		if (numberOfPlayers === 6 && layout === 'one-two-one') {
-			if (playerIndex === 0) {
-				if (seatOrientation === 'up') {
-					return '0deg';
-				} else if (seatOrientation === 'down') {
-					return '180deg';
-				} else if (seatOrientation === 'left') {
-					return '-90deg';
-				} else if (seatOrientation === 'right') {
-					return '90deg';
-				}
-				return '0deg';
-			} else if (playerIndex === 1 || playerIndex === 2) {
-				if (seatOrientation === 'left') {
-					return '180deg';
-				} else if (seatOrientation === 'right') {
-					return '0deg';
-				} else if (seatOrientation === 'up') {
-					return '0deg';
-				} // XXX: wrong angle by choice
-				else if (seatOrientation === 'down') {
-					return '0deg';
-				} // XXX: wrong angle by choice
-				return '-90deg';
-			} else if (playerIndex === 3) {
-				if (seatOrientation === 'left') {
-					return '180deg';
-				} else if (seatOrientation === 'right') {
-					return '0deg';
-				}
-				return '90deg';
-			} else if (playerIndex === 4 || playerIndex === 5) {
-				if (seatOrientation === 'left') {
-					return '0deg';
-				} else if (seatOrientation === 'right') {
-					return '180deg';
-				} else if (seatOrientation === 'up') {
-					return '0deg';
-				} // XXX: wrong angle by choice
-				else if (seatOrientation === 'down') {
-					return '0deg';
-				} // XXX: wrong angle by choice
-				return '90deg';
-			}
-		}
-
-		// XXX: maybe we should clean-up this old code
-		if (seatOrientation === 'left') {
-			return '-90deg';
-		} else if (seatOrientation === 'right') {
-			return '90deg';
-		} else if (seatOrientation === 'up') {
-			return '0deg';
-		} else if (seatOrientation === 'down') {
-			return '180deg';
-		}
-		return '0deg';
-	};
-
 	$: seatOrientations = getSeatOrientations(numberOfPlayers, layout);
-
-	const orientationToDegreesForTileText = (seatOrientation: SeatOrientation): string => {
-		if (seatOrientation === 'left') return '90deg';
-		if (seatOrientation === 'right') return '-90deg';
-		if (seatOrientation === 'down') return '0deg';
-		return '0deg';
-	};
-
-	$: getTileTextRotation = (targetIndex: number): string => {
-		if (fromPlayerDataModal) {
-			return '0deg';
-		}
-		const viewerOrientation = orientation ?? seatOrientations[targetIndex] ?? 'up';
-		return orientationToDegreesForTileText(viewerOrientation);
-	};
 
 	const isRotated90deg = orientation === 'right' || orientation === 'left';
 
@@ -700,107 +311,14 @@
 	$: minimapGridStyle = `grid-template-rows: repeat(${minimapRowCount}, minmax(0, 1fr)); grid-template-columns: repeat(${minimapColCount}, minmax(0, 1fr));`;
 	$: minimapContainerClass = `pointer-events-auto overflow-hidden rounded-md border border-black/70 p-0.5 ${backgroundClass}`;
 
-	$: getTileBackgroundRotation = (
-		targetIndex: number,
-		fromPlayerDataModal: boolean = false
-	): string => {
+	$: minimapParentRotation = getMinimapParentRotation(orientation, fromPlayerDataModal);
+	$: getTileBackgroundRotation = (targetIndex: number): number => {
 		const seatOrientation = seatOrientations[targetIndex] ?? 'up';
-		if (fromPlayerDataModal) {
-			return orientationToDegreesFromDataModal(seatOrientation);
-		} else {
-			return orientationToDegrees(seatOrientation);
-		}
+		return getRelativeBackgroundRotation(seatOrientation, minimapParentRotation);
 	};
 
-	$: getTileBackgroundLayerClass = (targetIndex: number): string => {
-		const bg = $players[targetIndex]?.backgroundImage;
-		const rotation = getTileBackgroundRotation(targetIndex, fromPlayerDataModal);
-		let isRotated90deg = false;
-		// isRotated90deg = (orientation === 'left' || orientation === 'right');
-		// isRotated90deg = (rotation === '90deg' || rotation === '-90deg');
-		const baseClass = `relative h-full w-full overflow-visible`;
-
-		if (Array.isArray(bg) && bg.length >= 2) {
-			return `${baseClass} before:content-[''] before:absolute before:inset-y-0 before:left-0 before:w-1/2 before:bg-cover before:bg-center before:bg-no-repeat before:[background-image:var(--tile-bg-left)] before:[transform:rotate(var(--tile-bg-rotation))] before:[transform-origin:center] after:content-[''] after:absolute after:inset-y-0 after:right-0 after:w-1/2 after:bg-cover after:bg-center after:bg-no-repeat after:[background-image:var(--tile-bg-right)] after:[transform:rotate(var(--tile-bg-rotation))] after:[transform-origin:center]`;
-		}
-
-		return `${baseClass} before:${isRotated90deg ? 'top-1/2' : 'top-0'} before:${isRotated90deg ? 'left-1/2' : 'left-0'} before:content-[''] before:absolute before:inset-0 before:bg-center before:bg-no-repeat before:[background-image:var(--tile-bg-image)] before:[background-size:var(--tile-bg-size)] before:[transform:rotate(var(--tile-bg-rotation))] before:[transform-origin:center] after:hidden`;
-	};
-
-	$: getBgStyle = (targetIndex: number) => {
-		const orientation = seatOrientations[targetIndex] ?? 'up';
-		const p = $players[targetIndex];
-		const bg = p.backgroundImage;
-		let rotation = getTileBackgroundRotation(targetIndex, fromPlayerDataModal);
-		if (!p) {
-			return '';
-		} else if (!bg && p.color) {
-			return `background: ${colorToBg(p.color)};`;
-		} else if (Array.isArray(bg) && bg.length >= 2) {
-			let [leftImage, rightImage] = bg.slice(0, 2);
-			// FIXED: work on that! It seems to be alright now?
-			if (
-				fromPlayerDataModal &&
-				((orientation === 'up' && rotation === '180deg') ||
-					(orientation === 'down' && rotation === '180deg') ||
-					(orientation === 'left' && playerIndex >= numberOfPlayers / 2) ||
-					(orientation === 'right' && playerIndex >= numberOfPlayers / 2))
-			) {
-				// Exchange the two images, to fix a bug: their ordering was incorrect in some cases
-				[leftImage, rightImage] = [rightImage, leftImage];
-			}
-			if (!fromPlayerDataModal) {
-				// FIXME: apply -90deg to the rotation, I don't know why
-				if (rotation === '180deg') {
-					rotation = '90deg';
-				} else if (rotation === '-90deg') {
-					rotation = '180deg';
-				} else if (rotation === '90deg') {
-					rotation = '0deg';
-				} else if (rotation === '0deg') {
-					rotation = '-90deg';
-				}
-			}
-			return [
-				`--tile-bg-left: url('${leftImage}');`,
-				`--tile-bg-right: url('${rightImage}');`,
-				`--tile-bg-rotation: ${rotation};`
-			].join(' ');
-		}
-
-		if (!fromPlayerDataModal) {
-			if (orientation === 'right') {
-				// FIXME: apply +90deg to the rotation, I don't know why
-				if (rotation === '180deg') {
-					rotation = '90deg';
-				} else if (rotation === '-90deg') {
-					rotation = '180deg';
-				} else if (rotation === '90deg') {
-					rotation = '0deg';
-				} else if (rotation === '0deg') {
-					rotation = '-90deg';
-				}
-			} else if (orientation === 'left') {
-				// FIXME: apply -90deg to the rotation, I don't know why
-				if (rotation === '180deg') {
-					rotation = '-90deg';
-				} else if (rotation === '-90deg') {
-					rotation = '0deg';
-				} else if (rotation === '90deg') {
-					rotation = '180deg';
-				} else if (rotation === '0deg') {
-					rotation = '90deg';
-				}
-			}
-		}
-
-		if (Array.isArray(bg) && bg.length === 1) {
-			return `--tile-bg-image: url('${bg[0]}'); --tile-bg-size: cover; --tile-bg-rotation: ${rotation};`;
-		} else if (bg && typeof bg === 'string') {
-			return `--tile-bg-image: url('${bg}'); --tile-bg-size: cover; --tile-bg-rotation: ${rotation};`;
-		}
-		return '';
-	};
+	$: getTileVisualBackgroundRotation = (targetIndex: number): number =>
+		backgroundRotationForOrientation(seatOrientations[targetIndex] ?? 'up');
 
 	$: getCommanderDamagePair = (targetIndex: number): [number, number] => {
 		const bySource = getCommanderDamageBySourceForPlayer(
@@ -895,7 +413,11 @@
 				return;
 			}
 			const rect = target.getBoundingClientRect();
-			const side: 'left' | 'right' = event.clientX - rect.left < rect.width / 2 ? 'left' : 'right';
+			const side = getSplitSideFromPointer(
+				event.clientX - (rect.left + rect.width / 2),
+				event.clientY - (rect.top + rect.height / 2),
+				getTileVisualBackgroundRotation(targetIndex)
+			);
 			onSeatSplitClick(targetIndex, side);
 			return;
 		}
@@ -982,12 +504,12 @@
 				on:click={(event) => handleSeatClick(event, tile.targetIndex)}
 				on:keydown={(event) => handleSeatKeydown(event, tile.targetIndex)}
 			>
-				<div
-					class={getTileBackgroundLayerClass(tile.targetIndex)}
-					style={getBgStyle(tile.targetIndex)}
-					class:rotate-90={!fromPlayerDataModal &&
-						(orientation === 'left' || orientation === 'right')}
-				>
+				<div class="relative h-full w-full overflow-hidden">
+					<PlayerBackground
+						images={$players[tile.targetIndex]?.backgroundImage}
+						rotation={getTileBackgroundRotation(tile.targetIndex)}
+						fallbackColor={colorToBg($players[tile.targetIndex]?.color ?? 'white')}
+					/>
 					{#if fromPlayerDataModal && isPartnerSourcePlayer(tile.targetIndex)}
 						<span
 							class="absolute right-0.5 top-0.5 z-20 rounded bg-black/70 px-0.5 py-0 text-[0.38rem] font-bold uppercase tracking-wide text-amber-200"
@@ -998,7 +520,6 @@
 					{/if}
 					<div
 						class="relative z-10 flex h-full w-full items-center justify-center px-0.5 text-center text-[0.85rem] font-semibold leading-none text-white"
-						style={`transform: rotate(${getTileTextRotation(tile.targetIndex)}); transform-origin: center;`}
 					>
 						{#if shouldShowMe(tile.targetIndex)}
 							<span class="text-[0.60rem]">

@@ -33,10 +33,7 @@
 	import CommandTax from '$lib/assets/icons/CommandTax.svelte';
 	import TheRingerBearer from '$lib/assets/icons/TheRingerBearer.svelte';
 	import StartYourEngineSpeed from '$lib/assets/icons/StartYourEngineSpeed.svelte';
-	import Minimap, {
-		getBackgroundViewerRotationInCommanderDamage,
-		getSeatOrientations
-	} from '$lib/components/player/Minimap.svelte';
+	import Minimap, { getSeatOrientations } from '$lib/components/player/Minimap.svelte';
 	import { colorToBg } from '$lib/components/colorToBg';
 	import { playCommanderDamageBurst } from '$lib/utils/gameplaySound';
 	import { _ } from 'svelte-i18n';
@@ -220,16 +217,6 @@
 	// 	: $appSettings.playerCount === 5 ? 25
 	// 	: $appSettings.playerCount === 6 ? 25
 	// 	: 25;
-	// The commander minimap is rotated around the selected seat so directional cues
-	// stay useful even when the modal itself is opened from another player's perspective.
-	let commanderMinimapRotation = '0deg';
-	$: commanderMinimapRotation = getBackgroundViewerRotationInCommanderDamage(
-		($playerModalData?.playerId ?? 1) - 1,
-		$appSettings.playerCount,
-		commanderMinimapLayout,
-		true
-	);
-
 	const orientationToModalRotation = (seatOrientation: App.Player.Orientation): string => {
 		if (seatOrientation === 'left') return '-90deg';
 		if (seatOrientation === 'right') return '90deg';
@@ -239,6 +226,8 @@
 
 	$: modalSeatOrientations = getSeatOrientations($appSettings.playerCount, commanderMinimapLayout);
 	$: modalPlayerOrientation = modalSeatOrientations[($playerModalData?.playerId ?? 1) - 1] ?? 'up';
+	$: commanderMinimapHeightRem =
+		modalPlayerOrientation === 'up' || modalPlayerOrientation === 'down' ? 30 : 25;
 	$: modalPlayer =
 		$players.find((player) => player.id === $playerModalData.playerId) ??
 		$players[$playerModalData.playerId - 1];
@@ -328,7 +317,9 @@
 		? '0deg'
 		: orientationToModalRotation(modalPlayerOrientation);
 	$: isQuarterTurnModal = modalRotation === '90deg' || modalRotation === '-90deg';
-	$: modalPanelStyle = `transform: rotate(${modalRotation}); transform-origin: center center; width: ${isQuarterTurnModal ? 'min(75vh, 44rem)' : '80%'}; max-width: ${isQuarterTurnModal ? '84vh' : '48rem'}; max-height: ${isQuarterTurnModal ? '78vw' : '90vh'};`;
+	$: extendsVerticalCommanderMinimap =
+		mode === 'commander' && (modalPlayerOrientation === 'up' || modalPlayerOrientation === 'down');
+	$: modalPanelStyle = `transform: rotate(${modalRotation}); transform-origin: center center; width: ${isQuarterTurnModal ? 'min(75vh, 44rem)' : '80%'}; max-width: ${isQuarterTurnModal ? '84vh' : '48rem'}; max-height: ${isQuarterTurnModal ? '78vw' : extendsVerticalCommanderMinimap ? 'min(calc(90vh + 5rem), calc(100vh - 1rem))' : '90vh'};`;
 
 	let playerModalScrollEl: HTMLDivElement | null = null;
 	let lastAutoScrollKey: string | null = null;
@@ -2224,7 +2215,7 @@
 						>
 							<div
 								class="flex items-center justify-center overflow-visible"
-								style={`min-height: ${commanderMinimapHeightRem}rem; transform: rotate(${commanderMinimapRotation}); transform-origin: center;`}
+								style={`min-height: ${commanderMinimapHeightRem}rem;`}
 							>
 								<div
 									class="origin-center"
