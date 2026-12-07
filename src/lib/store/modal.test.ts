@@ -10,6 +10,10 @@ import {
 	pushHistoryModalHistoryEntry
 } from './modal';
 
+vi.mock('$app/navigation', () => ({
+	pushState: vi.fn()
+}));
+
 describe('history modal browser-back handling', () => {
 	beforeEach(() => {
 		historyModalData.set({ isOpen: false, tab: 'life' });
@@ -30,7 +34,7 @@ describe('history modal browser-back handling', () => {
 			'utf8'
 		);
 
-		expect(source).toMatch(/class="[^"]*fixed[^"]*z-\[200\][^"]*bg-black\/70[^"]*"/);
+		expect(source).toMatch(/class="[^"]*fixed[^"]*z-\[200\][^"]*bg-black\/75[^"]*"/);
 	});
 
 	it('renders winner selection before the next-start options', () => {

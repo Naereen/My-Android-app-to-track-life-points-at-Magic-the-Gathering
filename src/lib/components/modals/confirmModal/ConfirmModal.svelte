@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { confirmModalData, respondConfirm } from '$lib/store/modal';
 	import X from '$lib/assets/icons/X.svelte';
+	import Crown from '$lib/assets/icons/Crown.svelte';
+	import { players } from '$lib/store/player';
+	import { appSettings } from '$lib/store/appSettings';
 	import { _ } from 'svelte-i18n';
 
 	export let confirmText = $_('confirm_modal');
@@ -56,11 +59,35 @@
 			? checkboxValues
 			: (checkboxValues[0] ?? false);
 	}
+
+	const confirmReset = (shuffleSeats: boolean, clearProfiles: boolean) => {
+		respondConfirm(true, [false, shuffleSeats, clearProfiles], radioValue, winnerRadioValue);
+	};
+
+	$: resetTitle = String($_('reset_game_restart_title') || 'Restart game');
+	$: touchWinnerLabel = String(
+		$_('reset_game_touch_winner_optional') || 'Touch the winner (optional)'
+	);
+	$: resetLifeDescription = String(
+		$_('reset_game_reset_life_continue') || 'This resets life totals to {life}. Continue?'
+	).replace('{life}', String($appSettings.startingLifeTotal));
+	$: resetActionLabel = String($_('reset') || 'Reset');
+	$: shuffleActionLabel = String(
+		$_('reset_player_profiles_checkbox_plus_randomize_seats') || 'Reset and randomize player seats'
+	);
+	$: clearProfilesActionLabel = String(
+		$_('reset_player_profiles_checkbox_plus_clear_profile') || 'Reset and clear player profiles'
+	);
+	$: cancelActionLabel = cancelText;
+	$: resetPlayerCount =
+		$confirmModalData.winnerRadioOptions && $confirmModalData.winnerRadioOptions.length > 0
+			? $confirmModalData.winnerRadioOptions.length - 1
+			: 0;
 </script>
 
 {#if $confirmModalData.isOpen}
 	<div
-		class="fixed inset-0 z-[200] flex items-center justify-center bg-black/70"
+		class="fixed inset-0 z-[200] flex items-end justify-center bg-black/75 sm:items-center"
 		on:click={() => respondConfirm(false, getCheckboxValue(), radioValue, winnerRadioValue)}
 		role="button"
 		aria-label="close dialog"
@@ -82,89 +109,189 @@
 					respondConfirm(false, getCheckboxValue(), radioValue, winnerRadioValue);
 				}
 			}}
-			class="bg-white max-w-[85%] w-11/12 max-h-120 rounded-[1rem] flex flex-col justify-center items-center text-black p-5 relative overflow-y-auto"
+			class={$confirmModalData.winnerRadioOptions
+				? 'relative flex max-h-[92dvh] w-full flex-col overflow-y-auto rounded-t-3xl bg-gray-950 text-white shadow-2xl sm:w-[min(92vw,680px)] sm:rounded-3xl'
+				: 'relative flex max-h-[92dvh] w-11/12 max-w-[85%] flex-col items-center justify-center rounded-2xl bg-white p-5 text-black sm:max-w-[680px]'}
 		>
-			<button
-				class="absolute right-3 top-3"
-				on:click={() => respondConfirm(false, getCheckboxValue(), radioValue, winnerRadioValue)}
-				on:contextmenu|preventDefault
-				draggable="false"><X /></button
-			>
-			<div class="p-5 text-center max-w-[120%]">
-				<p class="text-xl font-bold mb-4">{$confirmModalData.message}</p>
-				{#if $confirmModalData.checkboxLabel}
-					{#if Array.isArray($confirmModalData.checkboxLabel)}
+			{#if $confirmModalData.winnerRadioOptions}
+				<div class="px-5 pb-3 pt-6 text-left sm:px-8 sm:pt-8">
+					<h2 class="pr-12 text-2xl font-bold text-white">{resetTitle}</h2>
+					<p class="mt-1 text-base text-gray-300">{touchWinnerLabel}</p>
+				</div>
+
+				<div class="grid grid-cols-2 gap-3 px-5 sm:px-8">
+					{#each $players.slice(0, resetPlayerCount) as player, i (player.id)}
+						<button
+							type="button"
+							class="flex min-h-[72px] items-center justify-between rounded-xl border px-4 py-3 text-left transition-all"
+							class:border-pink-500={winnerRadioValue === i}
+							class:bg-pink-500={winnerRadioValue === i}
+							class:text-white={winnerRadioValue === i}
+							class:ring-2={winnerRadioValue === i}
+							class:ring-pink-300={winnerRadioValue === i}
+							class:border-gray-600={winnerRadioValue !== i}
+							class:bg-gray-800={winnerRadioValue !== i}
+							class:text-gray-100={winnerRadioValue !== i}
+							on:click={() => (winnerRadioValue = i)}
+							aria-pressed={winnerRadioValue === i}
+						>
+							<span class="min-w-0 truncate text-base font-semibold">{player.playerName}</span>
+							<span class="ml-3 flex items-center gap-1 text-xl font-bold">
+								{#if winnerRadioValue === i}<Crown />{/if}
+								{player.lifeTotal}
+							</span>
+						</button>
+					{/each}
+
+					<button
+						type="button"
+						class="col-span-2 flex min-h-[58px] items-center justify-center gap-2 rounded-xl border text-base font-semibold transition-all"
+						class:border-pink-500={winnerRadioValue === resetPlayerCount}
+						class:bg-pink-500={winnerRadioValue === resetPlayerCount}
+						class:text-white={winnerRadioValue === resetPlayerCount}
+						class:ring-2={winnerRadioValue === resetPlayerCount}
+						class:ring-pink-300={winnerRadioValue === resetPlayerCount}
+						class:border-gray-600={winnerRadioValue !== resetPlayerCount}
+						class:bg-gray-800={winnerRadioValue !== resetPlayerCount}
+						class:text-gray-100={winnerRadioValue !== resetPlayerCount}
+						on:click={() => (winnerRadioValue = resetPlayerCount)}
+						aria-pressed={winnerRadioValue === resetPlayerCount}
+					>
+						<span aria-hidden="true">🤝</span>
+						<span
+							>{$confirmModalData.winnerRadioOptions[resetPlayerCount] ||
+								$_('reset_game_draw') ||
+								'Draw'}</span
+						>
+					</button>
+				</div>
+
+				{#if $confirmModalData.radioOptions && $confirmModalData.radioOptions.length > 0}
+					<div class="mt-4 px-5 sm:px-8">
+						<p class="mb-2 text-sm font-semibold text-gray-300">
+							{$confirmModalData.radioGroupLabel}
+						</p>
+						<div class="grid grid-cols-3 gap-2">
+							{#each $confirmModalData.radioOptions as option, i}
+								<button
+									type="button"
+									class="min-h-[48px] rounded-lg border px-2 py-2 text-xs font-semibold sm:text-sm"
+									class:border-cyan-500={radioValue === i}
+									class:bg-cyan-600={radioValue === i}
+									class:text-white={radioValue === i}
+									class:border-gray-600={radioValue !== i}
+									class:bg-gray-900={radioValue !== i}
+									class:text-gray-300={radioValue !== i}
+									on:click={() => (radioValue = i)}
+								>
+									{option}
+								</button>
+							{/each}
+						</div>
+					</div>
+				{/if}
+
+				<p class="px-5 pb-3 pt-5 text-left text-base leading-snug text-gray-200 sm:px-8">
+					{resetLifeDescription}
+				</p>
+
+				<div class="flex flex-col gap-3 px-5 pb-5 sm:px-8">
+					<button
+						type="button"
+						class="min-h-[54px] rounded-xl bg-pink-700 px-4 text-lg font-bold text-white shadow-lg hover:bg-pink-600"
+						on:click={() => confirmReset(false, false)}
+					>
+						↻ {resetActionLabel}
+					</button>
+					<button
+						type="button"
+						class="min-h-[54px] rounded-xl bg-pink-700/90 px-4 text-base font-bold text-white shadow-lg hover:bg-pink-600"
+						on:click={() => confirmReset(true, false)}
+					>
+						⇄ {shuffleActionLabel}
+					</button>
+					<button
+						type="button"
+						class="min-h-[54px] rounded-xl bg-pink-700/80 px-4 text-base font-bold text-white shadow-lg hover:bg-pink-600"
+						on:click={() => confirmReset(false, true)}
+					>
+						⌫ {clearProfilesActionLabel}
+					</button>
+					<button
+						type="button"
+						class="min-h-[54px] rounded-xl border border-gray-600 bg-gray-900 px-4 text-lg font-bold text-gray-100"
+						on:click={() => respondConfirm(false, getCheckboxValue(), radioValue, winnerRadioValue)}
+					>
+						× {cancelActionLabel}
+					</button>
+				</div>
+			{:else}
+				<button
+					class="absolute right-3 top-3"
+					on:click={() => respondConfirm(false, getCheckboxValue(), radioValue, winnerRadioValue)}
+					on:contextmenu|preventDefault
+					draggable="false"><X /></button
+				>
+				<div class="max-w-[120%] p-5 text-center">
+					<p class="mb-4 text-xl font-bold">{$confirmModalData.message}</p>
+					{#if $confirmModalData.checkboxLabel}
+						{#if Array.isArray($confirmModalData.checkboxLabel)}
+							<div class="mb-4 flex flex-col items-start gap-2">
+								{#each $confirmModalData.checkboxLabel as label, i}
+									<div class="flex items-center gap-2">
+										<input
+											type="checkbox"
+											id={'confirm-checkbox-' + i}
+											bind:checked={checkboxValues[i]}
+										/>
+										<label for={'confirm-checkbox-' + i} class="text-sm">{label}</label>
+									</div>
+								{/each}
+							</div>
+						{:else}
+							<div class="mb-4 flex items-center justify-center gap-2">
+								<input type="checkbox" id="confirm-checkbox" bind:checked={checkboxValues[0]} />
+								<label for="confirm-checkbox" class="text-sm"
+									>{$confirmModalData.checkboxLabel}</label
+								>
+							</div>
+						{/if}
+					{/if}
+					{#if $confirmModalData.radioOptions && $confirmModalData.radioOptions.length > 0}
 						<div class="mb-4 flex flex-col items-start gap-2">
-							{#each $confirmModalData.checkboxLabel as label, i}
+							{#if $confirmModalData.radioGroupLabel}
+								<p class="text-sm font-semibold">{$confirmModalData.radioGroupLabel}</p>
+							{/if}
+							{#each $confirmModalData.radioOptions as option, i}
 								<div class="flex items-center gap-2">
 									<input
-										type="checkbox"
-										id={'confirm-checkbox-' + i}
-										bind:checked={checkboxValues[i]}
+										type="radio"
+										id={'confirm-radio-' + i}
+										name="confirm-radio-group"
+										value={i}
+										bind:group={radioValue}
 									/>
-									<label for={'confirm-checkbox-' + i} class="text-sm">{label}</label>
+									<label for={'confirm-radio-' + i} class="text-sm">{option}</label>
 								</div>
 							{/each}
 						</div>
-					{:else}
-						<div class="mb-4 flex items-center justify-center gap-2">
-							<input type="checkbox" id="confirm-checkbox" bind:checked={checkboxValues[0]} />
-							<label for="confirm-checkbox" class="text-sm">{$confirmModalData.checkboxLabel}</label
-							>
-						</div>
 					{/if}
-				{/if}
-				{#if $confirmModalData.winnerRadioOptions && $confirmModalData.winnerRadioOptions.length > 0}
-					<div class="mb-4 flex flex-col items-start gap-2">
-						{#if $confirmModalData.winnerRadioGroupLabel}
-							<p class="text-sm font-semibold">{$confirmModalData.winnerRadioGroupLabel}</p>
-						{/if}
-						{#each $confirmModalData.winnerRadioOptions as option, i}
-							<div class="flex items-center gap-2">
-								<input
-									type="radio"
-									id={'confirm-winner-radio-' + i}
-									name="confirm-winner-radio-group"
-									value={i}
-									bind:group={winnerRadioValue}
-								/>
-								<label for={'confirm-winner-radio-' + i} class="text-sm">{option}</label>
-							</div>
-						{/each}
+					<div class="flex gap-4 justify-center">
+						<button
+							class="px-4 py-2 rounded-lg text-lg bg-gray-200"
+							on:click={() =>
+								respondConfirm(false, getCheckboxValue(), radioValue, winnerRadioValue)}
+							>{cancelText}</button
+						>
+						<button
+							class="px-4 py-2 rounded-lg text-lg bg-cyan-600 text-white"
+							on:click={() =>
+								respondConfirm(true, getCheckboxValue(), radioValue, winnerRadioValue)}
+							>{confirmText}</button
+						>
 					</div>
-				{/if}
-				{#if $confirmModalData.radioOptions && $confirmModalData.radioOptions.length > 0}
-					<div class="mb-4 flex flex-col items-start gap-2">
-						{#if $confirmModalData.radioGroupLabel}
-							<p class="text-sm font-semibold">{$confirmModalData.radioGroupLabel}</p>
-						{/if}
-						{#each $confirmModalData.radioOptions as option, i}
-							<div class="flex items-center gap-2">
-								<input
-									type="radio"
-									id={'confirm-radio-' + i}
-									name="confirm-radio-group"
-									value={i}
-									bind:group={radioValue}
-								/>
-								<label for={'confirm-radio-' + i} class="text-sm">{option}</label>
-							</div>
-						{/each}
-					</div>
-				{/if}
-				<div class="flex gap-4 justify-center">
-					<button
-						class="px-4 py-2 rounded-lg text-lg bg-gray-200"
-						on:click={() => respondConfirm(false, getCheckboxValue(), radioValue, winnerRadioValue)}
-						>{cancelText}</button
-					>
-					<button
-						class="px-4 py-2 rounded-lg text-lg bg-cyan-600 text-white"
-						on:click={() => respondConfirm(true, getCheckboxValue(), radioValue, winnerRadioValue)}
-						>{confirmText}</button
-					>
 				</div>
-			</div>
+			{/if}
 		</div>
 	</div>
 {/if}
