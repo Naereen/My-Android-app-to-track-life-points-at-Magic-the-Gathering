@@ -46,6 +46,7 @@
 	import { toggleIsMenuOpen, setRoturierCycleEnabled } from '$lib/store/appState';
 	import CircularButton from '../../../shared/circularButton/CircularButton.svelte';
 	import Arrow from '$lib/assets/icons/Arrow.svelte';
+	import { formatLifeTotalLabel } from '$lib/utils/lifeTotal';
 	import { resetLifeTotals, setPlayerStatusBoolean } from '$lib/store/player';
 	import { showConfirm, openScryfallModal, openSyncModal } from '$lib/store/modal';
 	import {
@@ -172,7 +173,7 @@
 		// Changing starting life resets the board because most game-state calculations derive
 		// from that baseline and would otherwise remain inconsistent.
 		const confirm = await showConfirm(
-			`${$_('window_confirm_change_life_total').replace('{lifeTotal}', startingLifeTotal.toString())}`
+			`${$_('window_confirm_change_life_total').replace('{lifeTotal}', formatLifeTotalLabel(startingLifeTotal))}`
 		);
 		if (confirm) {
 			const nextLife = clampCustomStartingLifeTotal(startingLifeTotal);
@@ -1054,10 +1055,10 @@
 					<div class="text-xs text-gray-500 mt-2">
 						{#if isCustomStartingLife()}
 							{$_('starting_life_current_custom') || 'Current starting life: custom'}
-							{$appSettings.startingLifeTotal}
+							{formatLifeTotalLabel($appSettings.startingLifeTotal)}
 						{:else}
 							{$_('starting_life_current_preset') || 'Current starting life: preset'}
-							{$appSettings.startingLifeTotal}
+							{formatLifeTotalLabel($appSettings.startingLifeTotal)}
 						{/if}
 					</div>
 				</div>
@@ -1082,7 +1083,9 @@
 		<hr class="border-gray-800 mx-4" />
 
 		<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
-			<span class="text-base font-medium">🗯️ {$_('fun_messages_enabled') || 'Fun game messages'}</span>
+			<span class="text-base font-medium"
+				>🗯️ {$_('fun_messages_enabled') || 'Fun game messages'}</span
+			>
 			<ToggleSwitch checked={$appSettings.funMessagesEnabled} on:change={handleFunMessagesChange} />
 		</label>
 		<hr class="border-gray-800 mx-4" />

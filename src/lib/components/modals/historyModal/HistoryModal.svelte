@@ -12,6 +12,7 @@
 	import { lifeHistory } from '$lib/store/lifeHistory';
 	import { _ } from 'svelte-i18n';
 	import { onDestroy, onMount } from 'svelte';
+	import { formatLifeTotalLabel } from '$lib/utils/lifeTotal';
 
 	$: activeTab = $historyModalData.tab ?? 'life';
 
@@ -226,7 +227,7 @@
 									class:ring-fuchsia-500={selectedLegendPlayerId === player.id}
 									on:click={() => toggleLegendFocus(player.id)}
 									aria-pressed={selectedLegendPlayerId === player.id}
-									aria-label={`${player.name} (${player.life})`}
+									aria-label={`${player.name} (${formatLifeTotalLabel(player.life)})`}
 								>
 									<svg
 										viewBox="0 0 16 16"
@@ -266,7 +267,8 @@
 										class="font-medium"
 										class:line-through={selectedLegendPlayerId !== null &&
 											selectedLegendPlayerId !== player.id}
-										style={`color: ${player.color};`}>{player.name} ({player.life})</span
+										style={`color: ${player.color};`}
+										>{player.name} ({formatLifeTotalLabel(player.life)})</span
 									>
 								</button>
 							{/each}

@@ -5,6 +5,7 @@
 	import { players } from '$lib/store/player';
 	import { appSettings } from '$lib/store/appSettings';
 	import { _ } from 'svelte-i18n';
+	import { formatLifeTotalLabel } from '$lib/utils/lifeTotal';
 
 	export let confirmText = $_('confirm_modal');
 	export let cancelText = $_('cancel_modal');
@@ -70,7 +71,7 @@
 	);
 	$: resetLifeDescription = String(
 		$_('reset_game_reset_life_continue') || 'This resets life totals to {life}. Continue?'
-	).replace('{life}', String($appSettings.startingLifeTotal));
+	).replace('{life}', formatLifeTotalLabel($appSettings.startingLifeTotal));
 	$: resetActionLabel = String($_('reset') || 'Reset');
 	$: shuffleActionLabel = String(
 		$_('reset_player_profiles_checkbox_plus_randomize_seats') || 'Reset and randomize player seats'
@@ -138,7 +139,7 @@
 							<span class="min-w-0 truncate text-base font-semibold">{player.playerName}</span>
 							<span class="ml-3 flex items-center gap-1 text-xl font-bold">
 								{#if winnerRadioValue === i}<Crown />{/if}
-								{player.lifeTotal}
+								{formatLifeTotalLabel(player.lifeTotal)}
 							</span>
 						</button>
 					{/each}

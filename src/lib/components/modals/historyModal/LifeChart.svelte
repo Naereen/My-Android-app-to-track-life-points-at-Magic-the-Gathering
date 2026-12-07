@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { afterUpdate } from 'svelte';
 	import type { GameSnapshot, PlayerState } from '$lib/store/lifeHistory';
+	import { formatLifeTotalLabel } from '$lib/utils/lifeTotal';
 
 	export let snapshots: GameSnapshot[] = [];
 	export let defaultStartingLife = 40;
@@ -146,10 +147,11 @@
 	const finiteLives = snapshots.flatMap((snapshot) =>
 		snapshot.players.map((player) => player.life).filter(Number.isFinite)
 	);
+	const chartStartingLife = Number.isFinite(defaultStartingLife) ? defaultStartingLife : 40;
 	const minLife = snapshots.length ? Math.min(0, ...finiteLives) : 0;
 	const maxLife = snapshots.length
-		? Math.max(defaultStartingLife, ...finiteLives)
-		: defaultStartingLife;
+		? Math.max(chartStartingLife, ...finiteLives)
+		: chartStartingLife;
 	const yMin = Math.floor(minLife / 10) * 10;
 	const yMax = Math.max(10, Math.ceil(maxLife / 10) * 10);
 	const yRange = Math.max(10, yMax - yMin);
@@ -564,7 +566,7 @@
 					font-size="25"
 					font-weight="600"
 				>
-					{entry.name} : {entry.point.life}
+					{entry.name} : {formatLifeTotalLabel(entry.point.life)}
 				</text>
 			{/each}
 		</svg>

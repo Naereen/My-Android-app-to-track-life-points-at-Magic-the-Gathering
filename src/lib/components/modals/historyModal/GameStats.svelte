@@ -3,6 +3,7 @@
 	import { savedGames, clearSavedGames } from '$lib/store/savedGames';
 	import { formatDuration } from '$lib/store/turnTimeStats';
 	import { showConfirm } from '$lib/store/modal';
+	import { formatLifeTotalLabel } from '$lib/utils/lifeTotal';
 
 	// ── Derived statistics ──────────────────────────────────────────────────────
 
@@ -311,7 +312,7 @@
 				<ul class="space-y-1">
 					{#each startingLifeTotals as row (row.life)}
 						<li class="flex items-center justify-between rounded-lg bg-gray-900/70 px-4 py-2.5">
-							<span class="text-sm text-gray-200">♥ {row.life}</span>
+							<span class="text-sm text-gray-200">♥ {formatLifeTotalLabel(row.life)}</span>
 							<span class="font-mono text-sm text-gray-400"
 								>{row.freq}
 								{gamesCountSuffix(row.freq)}

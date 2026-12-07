@@ -12,6 +12,10 @@ export function lifeTotalInput(value: number): string {
 	return value === Infinity ? 'oo' : String(value);
 }
 
+export function formatLifeTotalLabel(value: number): string {
+	return value === Infinity ? '∞' : String(value);
+}
+
 export function formatLifeTotal(value: number): { number: string; suffix: string } {
 	if (value === Infinity) return { number: '∞', suffix: '' };
 	const absolute = Math.abs(value);
