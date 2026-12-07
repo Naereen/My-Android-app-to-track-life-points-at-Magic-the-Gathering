@@ -194,7 +194,7 @@
 			>
 				<Arrow />
 			</button>
-			<span class="text-white text-center text-3xl">
+			<span class="text-white text-center text-3xl ml-4">
 				{isShogunVariant ? '🎌' : '🕵️'}
 				{#if !isShogunVariant}
 					{$_('treachery_menu')}

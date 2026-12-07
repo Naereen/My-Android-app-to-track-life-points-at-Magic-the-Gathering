@@ -169,7 +169,7 @@
 			>
 				<Arrow />
 			</button>
-			<span class="text-white text-center text-3xl">🎯 {$_('bounty_menu')}</span>
+			<span class="text-white text-center text-3xl ml-4">🎯 {$_('bounty_menu')}</span>
 		</div>
 
 		<div class="w-full px-4 mt-1 mb-3">

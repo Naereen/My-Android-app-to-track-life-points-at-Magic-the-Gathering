@@ -35,7 +35,7 @@
 			>
 				<Arrow />
 			</button>
-			<span class="text-white text-center text-3xl">{$_('mana_counter')}</span>
+			<span class="text-white text-center text-3xl ml-4">{$_('mana_counter')}</span>
 		</div>
 
 		<div class="flex flex-col">
@@ -52,7 +52,7 @@
 				</div>
 			</div>
 			<div class="w-full text-center text-white my-2 flex flex-col items-center">
-				<span class="text-white text-center text-3xl">{$_('storm_counter')}</span>
+				<span class="text-white text-center text-3xl ml-4">{$_('storm_counter')}</span>
 				<div class="w-2/4 flex justify-center">
 					<ul class="w-full">
 						<ManaCounter type="storm" />

@@ -124,11 +124,11 @@
 						<button
 							type="button"
 							class="flex min-h-[72px] items-center justify-between rounded-xl border px-4 py-3 text-left transition-all"
-							class:border-pink-500={winnerRadioValue === i}
-							class:bg-pink-500={winnerRadioValue === i}
+							class:border-green-300={winnerRadioValue === i}
+							class:bg-green-500={winnerRadioValue === i}
 							class:text-white={winnerRadioValue === i}
 							class:ring-2={winnerRadioValue === i}
-							class:ring-pink-300={winnerRadioValue === i}
+							class:ring-green-200={winnerRadioValue === i}
 							class:border-gray-600={winnerRadioValue !== i}
 							class:bg-gray-800={winnerRadioValue !== i}
 							class:text-gray-100={winnerRadioValue !== i}
@@ -146,11 +146,11 @@
 					<button
 						type="button"
 						class="col-span-2 flex min-h-[58px] items-center justify-center gap-2 rounded-xl border text-base font-semibold transition-all"
-						class:border-pink-500={winnerRadioValue === resetPlayerCount}
-						class:bg-pink-500={winnerRadioValue === resetPlayerCount}
+						class:border-purple-300={winnerRadioValue === resetPlayerCount}
+						class:bg-purple-500={winnerRadioValue === resetPlayerCount}
 						class:text-white={winnerRadioValue === resetPlayerCount}
 						class:ring-2={winnerRadioValue === resetPlayerCount}
-						class:ring-pink-300={winnerRadioValue === resetPlayerCount}
+						class:ring-purple-200={winnerRadioValue === resetPlayerCount}
 						class:border-gray-600={winnerRadioValue !== resetPlayerCount}
 						class:bg-gray-800={winnerRadioValue !== resetPlayerCount}
 						class:text-gray-100={winnerRadioValue !== resetPlayerCount}
@@ -176,8 +176,8 @@
 								<button
 									type="button"
 									class="min-h-[48px] rounded-lg border px-2 py-2 text-xs font-semibold sm:text-sm"
-									class:border-cyan-500={radioValue === i}
-									class:bg-cyan-600={radioValue === i}
+									class:border-emerald-400={radioValue === i}
+									class:bg-emerald-600={radioValue === i}
 									class:text-white={radioValue === i}
 									class:border-gray-600={radioValue !== i}
 									class:bg-gray-900={radioValue !== i}
@@ -198,21 +198,21 @@
 				<div class="flex flex-col gap-3 px-5 pb-5 sm:px-8">
 					<button
 						type="button"
-						class="min-h-[54px] rounded-xl bg-pink-700 px-4 text-lg font-bold text-white shadow-lg hover:bg-pink-600"
+						class="min-h-[54px] rounded-xl bg-emerald-700 px-4 text-lg font-bold text-white shadow-lg hover:bg-emerald-600"
 						on:click={() => confirmReset(false, false)}
 					>
 						↻ {resetActionLabel}
 					</button>
 					<button
 						type="button"
-						class="min-h-[54px] rounded-xl bg-pink-700/90 px-4 text-base font-bold text-white shadow-lg hover:bg-pink-600"
+						class="min-h-[54px] rounded-xl bg-slate-700 px-4 text-base font-bold text-white shadow-lg hover:bg-slate-600"
 						on:click={() => confirmReset(true, false)}
 					>
 						⇄ {shuffleActionLabel}
 					</button>
 					<button
 						type="button"
-						class="min-h-[54px] rounded-xl bg-pink-700/80 px-4 text-base font-bold text-white shadow-lg hover:bg-pink-600"
+						class="min-h-[54px] rounded-xl bg-slate-800 px-4 text-base font-bold text-white shadow-lg hover:bg-slate-700"
 						on:click={() => confirmReset(false, true)}
 					>
 						⌫ {clearProfilesActionLabel}
