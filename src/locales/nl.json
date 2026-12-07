@@ -215,6 +215,7 @@
 	"game_history_clear_button": "Huidige geschiedenis wissen",
 	"history_undo_last": "Laatste wijziging ongedaan maken",
 	"history_restore_point": "Spel tot dit punt herstellen",
+	"history_restore_confirm": "Weet u zeker dat u naar dit moment ({date}) wilt terugkeren en alle nieuwere wijzigingen wilt verwijderen?",
 	"history_life_chart_open_button": "Levensgrafiek openen",
 	"history_life_chart_title": "Geschiedenis van levenspunten",
 	"history_life_chart_empty": "Er zijn nog geen momentopnames van levens vastgelegd.",

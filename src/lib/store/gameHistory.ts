@@ -51,6 +51,7 @@ const MAX_GAME_HISTORY_ENTRIES = 500;
 const gameHistoryFallbackSessionPrefix = `${Date.now().toString(36)}-${(typeof performance !== 'undefined' ? performance.now().toString(36) : '0').replace('.', '')}`;
 let gameHistoryEntryIdSequence = 0;
 const MERGE_WINDOW_MS = 2000;
+const MERGEABLE_STATUS_KEYS = new Set(['energy', 'experience', 'rad', 'acorn', 'ticket']);
 let suppressGameHistoryEntries = false;
 let pendingGameRestartSnapshot: {
 	beforePlayers?: App.Player.Data[];
@@ -78,15 +79,6 @@ const canMergeEntries = (
 	if (previous.playerId !== next.playerId) return false;
 	if (previous.kind !== next.kind) return false;
 	if (Date.now() - previous.timestamp > MERGE_WINDOW_MS) return false;
-	// Life/poison/status actions must remain individual for action-perfect undo.
-	if (
-		previous.kind === 'positiveLife' ||
-		previous.kind === 'negativeLife' ||
-		previous.kind === 'poison' ||
-		previous.kind === 'statusNumeric'
-	) {
-		return false;
-	}
 
 	const previousFrom = previous.payload.from;
 	const previousTo = previous.payload.to;
@@ -95,6 +87,13 @@ const canMergeEntries = (
 	if (typeof previousFrom !== 'number' || typeof previousTo !== 'number') return false;
 	if (typeof nextFrom !== 'number' || typeof nextTo !== 'number') return false;
 	if (previousTo !== nextFrom) return false;
+
+	if (previous.kind === 'poison') return true;
+	if (previous.kind === 'positiveLife' || previous.kind === 'negativeLife') return true;
+	if (previous.kind === 'statusNumeric') {
+		const key = previous.payload.key;
+		return !!key && MERGEABLE_STATUS_KEYS.has(key) && key === next.payload.key;
+	}
 
 	if (previous.kind === 'commanderDamage') {
 		if (previous.payload.fromPlayerId !== next.payload.fromPlayerId) return false;

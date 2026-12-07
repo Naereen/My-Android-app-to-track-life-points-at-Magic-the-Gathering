@@ -532,20 +532,41 @@ describe('game reset state', () => {
 		);
 
 		setPlayerLifeAbsolute(1, 19);
-		setPlayerLifeAbsolute(1, 18);
+		setPlayerLifeAbsolute(1, 21);
 
-		expect(get(players)[0].lifeTotal).toBe(18);
+		expect(get(players)[0].lifeTotal).toBe(21);
 		expect(undoLastGameHistoryEntry()).toBe(true);
 		expect(get(players)[0].lifeTotal).toBe(19);
 		expect(get(gameHistory)).toHaveLength(1);
 
-		setPlayerLifeAbsolute(1, 18);
+		setPlayerLifeAbsolute(1, 21);
 		const selectedEntry = get(gameHistory)[0];
-		setPlayerLifeAbsolute(1, 17);
+		setPlayerLifeAbsolute(1, 22);
 
 		expect(restoreGameHistoryToEntry(selectedEntry.id)).toBe(true);
 		expect(get(players)[0].lifeTotal).toBe(19);
 		expect(get(gameHistory)).toHaveLength(1);
+	});
+
+	it('factorizes rapid life changes into one history entry', () => {
+		clearGameHistory();
+		players.update((current) =>
+			current.map((player, index) =>
+				index === 0
+					? {
+							...player,
+							lifeTotal: 20
+						}
+					: player
+			)
+		);
+
+		setPlayerLifeAbsolute(1, 19);
+		setPlayerLifeAbsolute(1, 18);
+		setPlayerLifeAbsolute(1, 17);
+
+		expect(get(gameHistory)).toHaveLength(1);
+		expect(get(gameHistory)[0].payload).toMatchObject({ from: 20, to: 17 });
 	});
 
 	it('undoes source-specific commander tax history', () => {

@@ -25,7 +25,7 @@
 		undoLastGameHistoryEntry
 	} from '$lib/store/gameHistoryRestore';
 	import { flushPendingSnapshot, lifeHistory } from '$lib/store/lifeHistory';
-	import { openHistoryModal } from '$lib/store/modal';
+	import { openHistoryModal, showConfirm } from '$lib/store/modal';
 	import { _ } from 'svelte-i18n';
 
 	$: innerHeight = 0;
@@ -349,7 +349,15 @@
 		undoLastGameHistoryEntry();
 	};
 
-	const restoreToEntry = (entry: GameHistoryEntry) => {
+	const restoreToEntry = async (entry: GameHistoryEntry) => {
+		const exactTime = formatTime(entry.timestamp);
+		const confirmed = await showConfirm(
+			String(
+				$_('history_restore_confirm') ||
+					'Are you sure you want to go back to this instant ({date}) and drop all more recent changes?'
+			).replace('{date}', exactTime)
+		);
+		if (!confirmed) return;
 		restoreGameHistoryToEntry(entry.id);
 	};
 </script>

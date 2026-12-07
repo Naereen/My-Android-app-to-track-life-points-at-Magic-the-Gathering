@@ -213,6 +213,7 @@
 	"game_history_clear_button": "Aktuellen Verlauf löschen",
 	"history_undo_last": "Letzte Änderung rückgängig machen",
 	"history_restore_point": "Spiel bis zu diesem Zeitpunkt wiederherstellen",
+	"history_restore_confirm": "Möchten Sie wirklich zu diesem Zeitpunkt ({date}) zurückkehren und alle neueren Änderungen verwerfen?",
 	"history_life_chart_open_button": "Lebenspunkte-Diagramm öffnen",
 	"history_life_chart_title": "Verlauf der Lebenspunkte",
 	"history_life_chart_empty": "Noch keine Lebenspunkte-Schnappschüsse erfasst.",

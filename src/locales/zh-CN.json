@@ -215,6 +215,7 @@
 	"game_history_clear_button": "清除 current history",
 	"history_undo_last": "撤销上次更改",
 	"history_restore_point": "将游戏恢复到此处",
+	"history_restore_confirm": "确定要回到这一时刻（{date}）并丢弃之后的所有更改吗？",
 	"history_life_chart_open_button": "打开生命图表",
 	"history_life_chart_title": "生命值历史",
 	"history_life_chart_empty": "还没有记录任何生命快照。",

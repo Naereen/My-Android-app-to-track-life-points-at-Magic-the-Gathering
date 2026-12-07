@@ -215,6 +215,7 @@
 	"game_history_clear_button": "Wyczyść current history",
 	"history_undo_last": "Cofnij ostatnią zmianę",
 	"history_restore_point": "Przywróć stan gry do tego punktu",
+	"history_restore_confirm": "Czy na pewno chcesz wrócić do tego momentu ({date}) i odrzucić wszystkie późniejsze zmiany?",
 	"history_life_chart_open_button": "Otwórz wykres życia",
 	"history_life_chart_title": "Historia punktów życia",
 	"history_life_chart_empty": "Nie zapisano jeszcze żadnych migawek życia.",

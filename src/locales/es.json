@@ -213,6 +213,7 @@
 	"game_history_clear_button": "Borrar historial actual",
 	"history_undo_last": "Deshacer el último cambio",
 	"history_restore_point": "Restaurar la partida hasta este punto",
+	"history_restore_confirm": "¿Seguro que quieres volver a este instante ({date}) y descartar todos los cambios posteriores?",
 	"history_life_chart_open_button": "Abrir gráfico de vidas",
 	"history_life_chart_title": "Historial de puntos de vida",
 	"history_life_chart_empty": "Aún no hay instantáneas de vidas registradas.",
