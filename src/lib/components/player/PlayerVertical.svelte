@@ -693,153 +693,151 @@
 							{/if}
 						</div>
 					</div>
-					<div class="grow h-1/3"></div>
+					<div
+						class="grow h-1/3 w-full flex items-start justify-center pt-1 pointer-events-none"
+						class:hidden={$appState.isMenuOpen}
+					>
+						<div
+							class="text-white text-xs rounded-full px-1 py-0 flex gap-0.5 items-center pointer-events-auto"
+							class:flex-wrap={shouldWrapStatusEffects}
+							class:gap-y-0={shouldWrapStatusEffects}
+							class:justify-center={shouldWrapStatusEffects}
+							class:max-w-[17rem]={shouldWrapStatusEffects}
+						>
+							{#if numberOfPlayers >= 3 && doNotShowMinimap === false}
+								<div class="mr-2">
+									<Minimap playerIndex={index} {orientation} {layout} fromPlayerDataModal={false} />
+								</div>
+							{/if}
+							{#if commandTaxCount > 0}
+								<div
+									title={$_('tooltip_status_command_tax')}
+									class="px-1 py-0.5 rounded-full bg-gray-800/50 text-white flex flex-col items-center justify-center gap-0 text-base"
+									on:click={() => openPlayerModal(id, 'status_effects')}
+									role="button"
+									tabindex="0"
+								>
+									<CommandTax />
+									<span class="leading-none">{commandTaxDisplay}</span>
+								</div>
+							{/if}
+							{#if poisonCount > 0}
+								<div
+									title={$_('tooltip_status_poison')}
+									class="px-1 py-0.5 rounded-full bg-gray-800/50 text-white flex flex-col items-center justify-center gap-0 text-base"
+									on:click={() => openPlayerModal(id, 'status_effects')}
+									role="button"
+									tabindex="0"
+								>
+									<PoisonIcon />
+									<span class="leading-none">{poisonCount}</span>
+								</div>
+							{/if}
+							{#if energyCount > 0}
+								<div
+									title={$_('tooltip_status_energy')}
+									class="px-1 py-0.5 rounded-full bg-gray-800/50 text-white flex flex-col items-center justify-center gap-0 text-base"
+									on:click={() => openPlayerModal(id, 'status_effects')}
+									role="button"
+									tabindex="0"
+								>
+									<Energy />
+									<span class="leading-none">{energyCount}</span>
+								</div>
+							{/if}
+							{#if experienceCount > 0}
+								<div
+									title={$_('tooltip_status_experience')}
+									class="px-1 py-0.5 rounded-full bg-gray-800/50 text-white flex flex-col items-center justify-center gap-0 text-base"
+									on:click={() => openPlayerModal(id, 'status_effects')}
+									role="button"
+									tabindex="0"
+								>
+									<Experience />
+									<span class="leading-none">{experienceCount}</span>
+								</div>
+							{/if}
+							{#if radCount > 0}
+								<div
+									title={$_('tooltip_status_rad')}
+									class="px-1 py-0.5 rounded-full bg-gray-800/50 text-white flex flex-col items-center justify-center gap-0 text-base"
+									on:click={() => openPlayerModal(id, 'status_effects')}
+									role="button"
+									tabindex="0"
+								>
+									<Rad />
+									<span class="leading-none">{radCount}</span>
+								</div>
+							{/if}
+							{#if visibleAcornCount > 0}
+								<div
+									title={$_('tooltip_status_acorn')}
+									class="px-1 py-0.5 rounded-full bg-gray-800/50 text-white flex flex-col items-center justify-center gap-0 text-base"
+									on:click={() => openPlayerModal(id, 'status_effects')}
+									role="button"
+									tabindex="0"
+								>
+									<Acorn />
+									<span class="leading-none">{visibleAcornCount}</span>
+								</div>
+							{/if}
+							{#if visibleTicketCount > 0}
+								<div
+									title={$_('tooltip_status_tickets')}
+									class="px-1 py-0.5 rounded-full bg-gray-800/50 text-white flex flex-col items-center justify-center gap-0 text-base"
+									on:click={() => openPlayerModal(id, 'status_effects')}
+									role="button"
+									tabindex="0"
+								>
+									<Ticket />
+									<span class="leading-none">{visibleTicketCount}</span>
+								</div>
+							{/if}
+							{#if ringBearerCount > 0}
+								<div
+									title={$_('tooltip_status_ring_bearer')}
+									class="px-1 py-0.5 rounded-full bg-gray-800/50 text-white flex flex-col items-center justify-center gap-0 text-base"
+									on:click={() => openPlayerModal(id, 'status_effects')}
+									role="button"
+									tabindex="0"
+								>
+									<TheRingerBearer isMax={ringBearerCount === 4} />
+									<span class="leading-none">{ringBearerCount}</span>
+								</div>
+							{/if}
+							{#if startYourEngineSpeedCount > 0}
+								<div
+									title={$_('tooltip_status_start_your_engine_speed')}
+									class="px-1 py-0.5 rounded-full bg-gray-800/50 text-white flex flex-col items-center justify-center gap-0 text-base"
+									on:click={() => openPlayerModal(id, 'status_effects')}
+									role="button"
+									tabindex="0"
+								>
+									<StartYourEngineSpeed isMax={startYourEngineSpeedCount === 4} />
+									<span class="leading-none">{startYourEngineSpeedCount}</span>
+								</div>
+							{/if}
+							{#if doNotShowMinimap}
+								<!-- If the minimap is disabled, show a placeholder icon to indicate CommanderDamage (like before) -->
+								{#each commanderDamageArray as dmg, i}
+									{#if dmg > 0}
+										<div
+											title={$_('tooltip_commander_damage')}
+											class="px-1 py-0.5 rounded-full bg-gray-800/50 text-white flex items-center gap-0.5 text-base"
+											on:click={() => openPlayerModal(id, 'commander')}
+											role="button"
+											tabindex="0"
+										>
+											<!-- <CommanderDamage playerIndex={i} color="white" /> -->
+											<span>{dmg}</span>
+										</div>
+									{/if}
+								{/each}
+							{/if}
+						</div>
+					</div>
 				</div>
 			</div>
 		{/if}
-	</div>
-	<!-- Minimap & Status effects bar -->
-	<div
-		class="absolute z-20 left-0 right-0 bottom-1 flex justify-center pointer-events-none"
-		class:hidden={$appState.isMenuOpen}
-	>
-		<div
-			class="text-white text-xs rounded-full px-1 py-0 flex gap-0.5 items-center pointer-events-auto"
-			class:flex-wrap={shouldWrapStatusEffects}
-			class:gap-y-0={shouldWrapStatusEffects}
-			class:justify-center={shouldWrapStatusEffects}
-			class:max-w-[17rem]={shouldWrapStatusEffects}
-		>
-			{#if numberOfPlayers >= 3 && doNotShowMinimap === false}
-				<div class="mr-2">
-					<Minimap playerIndex={index} {orientation} {layout} fromPlayerDataModal={false} />
-				</div>
-			{/if}
-			{#if commandTaxCount > 0}
-				<div
-					title={$_('tooltip_status_command_tax')}
-					class="px-1 py-0.5 rounded-full bg-gray-800/50 text-white flex flex-col items-center justify-center gap-0 text-base"
-					on:click={() => openPlayerModal(id, 'status_effects')}
-					role="button"
-					tabindex="0"
-				>
-					<CommandTax />
-					<span class="leading-none">{commandTaxDisplay}</span>
-				</div>
-			{/if}
-			{#if poisonCount > 0}
-				<div
-					title={$_('tooltip_status_poison')}
-					class="px-1 py-0.5 rounded-full bg-gray-800/50 text-white flex flex-col items-center justify-center gap-0 text-base"
-					on:click={() => openPlayerModal(id, 'status_effects')}
-					role="button"
-					tabindex="0"
-				>
-					<PoisonIcon />
-					<span class="leading-none">{poisonCount}</span>
-				</div>
-			{/if}
-			{#if energyCount > 0}
-				<div
-					title={$_('tooltip_status_energy')}
-					class="px-1 py-0.5 rounded-full bg-gray-800/50 text-white flex flex-col items-center justify-center gap-0 text-base"
-					on:click={() => openPlayerModal(id, 'status_effects')}
-					role="button"
-					tabindex="0"
-				>
-					<Energy />
-					<span class="leading-none">{energyCount}</span>
-				</div>
-			{/if}
-			{#if experienceCount > 0}
-				<div
-					title={$_('tooltip_status_experience')}
-					class="px-1 py-0.5 rounded-full bg-gray-800/50 text-white flex flex-col items-center justify-center gap-0 text-base"
-					on:click={() => openPlayerModal(id, 'status_effects')}
-					role="button"
-					tabindex="0"
-				>
-					<Experience />
-					<span class="leading-none">{experienceCount}</span>
-				</div>
-			{/if}
-			{#if radCount > 0}
-				<div
-					title={$_('tooltip_status_rad')}
-					class="px-1 py-0.5 rounded-full bg-gray-800/50 text-white flex flex-col items-center justify-center gap-0 text-base"
-					on:click={() => openPlayerModal(id, 'status_effects')}
-					role="button"
-					tabindex="0"
-				>
-					<Rad />
-					<span class="leading-none">{radCount}</span>
-				</div>
-			{/if}
-			{#if visibleAcornCount > 0}
-				<div
-					title={$_('tooltip_status_acorn')}
-					class="px-1 py-0.5 rounded-full bg-gray-800/50 text-white flex flex-col items-center justify-center gap-0 text-base"
-					on:click={() => openPlayerModal(id, 'status_effects')}
-					role="button"
-					tabindex="0"
-				>
-					<Acorn />
-					<span class="leading-none">{visibleAcornCount}</span>
-				</div>
-			{/if}
-			{#if visibleTicketCount > 0}
-				<div
-					title={$_('tooltip_status_tickets')}
-					class="px-1 py-0.5 rounded-full bg-gray-800/50 text-white flex flex-col items-center justify-center gap-0 text-base"
-					on:click={() => openPlayerModal(id, 'status_effects')}
-					role="button"
-					tabindex="0"
-				>
-					<Ticket />
-					<span class="leading-none">{visibleTicketCount}</span>
-				</div>
-			{/if}
-			{#if ringBearerCount > 0}
-				<div
-					title={$_('tooltip_status_ring_bearer')}
-					class="px-1 py-0.5 rounded-full bg-gray-800/50 text-white flex flex-col items-center justify-center gap-0 text-base"
-					on:click={() => openPlayerModal(id, 'status_effects')}
-					role="button"
-					tabindex="0"
-				>
-					<TheRingerBearer isMax={ringBearerCount === 4} />
-					<span class="leading-none">{ringBearerCount}</span>
-				</div>
-			{/if}
-			{#if startYourEngineSpeedCount > 0}
-				<div
-					title={$_('tooltip_status_start_your_engine_speed')}
-					class="px-1 py-0.5 rounded-full bg-gray-800/50 text-white flex flex-col items-center justify-center gap-0 text-base"
-					on:click={() => openPlayerModal(id, 'status_effects')}
-					role="button"
-					tabindex="0"
-				>
-					<StartYourEngineSpeed isMax={startYourEngineSpeedCount === 4} />
-					<span class="leading-none">{startYourEngineSpeedCount}</span>
-				</div>
-			{/if}
-			{#if doNotShowMinimap}
-				<!-- If the minimap is disabled, show a placeholder icon to indicate CommanderDamage (like before) -->
-				{#each commanderDamageArray as dmg, i}
-					{#if dmg > 0}
-						<div
-							title={$_('tooltip_commander_damage')}
-							class="px-1 py-0.5 rounded-full bg-gray-800/50 text-white flex items-center gap-0.5 text-base"
-							on:click={() => openPlayerModal(id, 'commander')}
-							role="button"
-							tabindex="0"
-						>
-							<!-- <CommanderDamage playerIndex={i} color="white" /> -->
-							<span>{dmg}</span>
-						</div>
-					{/if}
-				{/each}
-			{/if}
-		</div>
 	</div>
 </div>

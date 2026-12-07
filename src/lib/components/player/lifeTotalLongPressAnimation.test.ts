@@ -91,6 +91,18 @@ describe('long-press life total animation wiring', () => {
 		expect(horizontal).toContain('const applyLongPressLifeStep');
 	});
 
+	it('keeps the minimap and status-effects bar in the vertical life-total column', () => {
+		const vertical = readRepoFile('src/lib/components/player/PlayerVertical.svelte');
+		const barIndex = vertical.indexOf(
+			'class="grow h-1/3 w-full flex items-start justify-center pt-1 pointer-events-none"'
+		);
+
+		expect(barIndex).toBeGreaterThan(-1);
+		expect(vertical.slice(barIndex)).toContain('<Minimap');
+		expect(vertical.slice(barIndex)).toContain('tooltip_status_command_tax');
+		expect(vertical.slice(0, barIndex)).not.toContain('<!-- Minimap & Status effects bar -->');
+	});
+
 	it('rotates infinity for left and right-facing player panels', () => {
 		const value = readRepoFile('src/lib/components/player/LifeTotalValue.svelte');
 		const horizontal = readRepoFile('src/lib/components/player/PlayerHorizontal.svelte');
