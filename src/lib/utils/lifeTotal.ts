@@ -19,13 +19,39 @@ export function formatLifeTotal(value: number): { number: string; suffix: string
 	const suffixes = ['k', 'M', 'B', 'T', 'Q'];
 	let unit = Math.min(Math.floor(Math.log10(absolute) / 3), suffixes.length);
 	let scaled = value / 1000 ** unit;
-	let rounded = Number(scaled.toPrecision(3));
+	let suffix = suffixes[unit - 1];
+
+	const decimalPlaces = (amount: number, currentSuffix: string) => {
+		const magnitude = Math.abs(amount);
+		if (Number.isInteger(amount)) return 0;
+		if (currentSuffix === 'k') return 1;
+		if (magnitude < 10) return 2;
+		if (magnitude < 100) return 1;
+		return 0;
+	};
+
+	let places = decimalPlaces(scaled, suffix);
+	let roundedText = scaled.toFixed(places);
+	let rounded = Number(roundedText);
 	if (Math.abs(rounded) >= 1000 && unit < suffixes.length) {
 		unit++;
 		scaled = value / 1000 ** unit;
-		rounded = Number(scaled.toPrecision(3));
+		suffix = suffixes[unit - 1];
+		places = decimalPlaces(scaled, suffix);
+		roundedText = scaled.toFixed(places);
 	}
-	return { number: String(rounded), suffix: suffixes[unit - 1] };
+	if (
+		suffix === 'k' &&
+		Math.abs(scaled) >= 1 &&
+		Math.abs(scaled) < 10 &&
+		!Number.isInteger(scaled)
+	) {
+		// Keep one decimal in the 1k range: 1024 is 1.0k, while 1000 is 1k.
+		roundedText = scaled.toFixed(1);
+	} else if (places > 0) {
+		roundedText = roundedText.replace(/(\.\d*?[1-9])0+$|\.0+$/, '$1');
+	}
+	return { number: roundedText, suffix };
 }
 
 export function lifeTotalJsonReplacer(_key: string, value: unknown): unknown {

@@ -1,4 +1,4 @@
-import { type Writable } from 'svelte/store';
+import { get, type Writable } from 'svelte/store';
 import { persist } from './persist';
 import { addGameHistoryEntry } from './gameHistory';
 import { playGameplaySound } from '$lib/utils/gameplaySound';
@@ -62,6 +62,7 @@ export const setResource = (resourceType: App.Resources.Resource, count: number)
  */
 export const resetResources = () => {
 	let changed = false;
+	const beforeResources = get(resourceCounter);
 
 	resourceCounter.update((currentResources) => {
 		const resources = { ...currentResources };
@@ -79,7 +80,9 @@ export const resetResources = () => {
 			playerId: 0,
 			playerName: '',
 			kind: 'resourceReset',
-			payload: {}
+			payload: {
+				beforeResources: { ...beforeResources }
+			}
 		});
 	}
 };

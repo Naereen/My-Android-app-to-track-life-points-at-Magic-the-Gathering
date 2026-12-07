@@ -213,6 +213,8 @@
 	"game_history": "게임 기록",
 	"game_history_empty": "아직 기록된 변경 사항이 없습니다.",
 	"game_history_clear_button": "지우기 current history",
+	"history_undo_last": "마지막 변경 실행 취소",
+	"history_restore_point": "이 시점으로 게임 복원",
 	"history_life_chart_open_button": "생명점 차트 열기",
 	"history_life_chart_title": "생명점 기록",
 	"history_life_chart_empty": "아직 저장된 생명점 스냅샷이 없습니다.",

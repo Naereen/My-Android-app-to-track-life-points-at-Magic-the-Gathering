@@ -213,6 +213,8 @@
 	"game_history": "Oyun Geçmişi",
 	"game_history_empty": "Henüz kaydedilmiş değişiklik yok.",
 	"game_history_clear_button": "Temizle current history",
+	"history_undo_last": "Son değişikliği geri al",
+	"history_restore_point": "Oyunu bu noktaya geri yükle",
 	"history_life_chart_open_button": "Can grafiğini aç",
 	"history_life_chart_title": "Can geçmişi",
 	"history_life_chart_empty": "Henüz can görüntüsü kaydedilmedi.",

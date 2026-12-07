@@ -213,6 +213,8 @@
 	"game_history": "ゲーム履歴",
 	"game_history_empty": "まだ変更は記録されていません。",
 	"game_history_clear_button": "クリア current history",
+	"history_undo_last": "最後の変更を取り消す",
+	"history_restore_point": "この時点までゲームを復元",
 	"history_life_chart_open_button": "ライフチャートを開く",
 	"history_life_chart_title": "ライフ推移",
 	"history_life_chart_empty": "まだライフの記録はありません。",

@@ -213,6 +213,8 @@
 	"game_history": "Spelgeschiedenis",
 	"game_history_empty": "Er zijn nog geen wijzigingen vastgelegd.",
 	"game_history_clear_button": "Huidige geschiedenis wissen",
+	"history_undo_last": "Laatste wijziging ongedaan maken",
+	"history_restore_point": "Spel tot dit punt herstellen",
 	"history_life_chart_open_button": "Levensgrafiek openen",
 	"history_life_chart_title": "Geschiedenis van levenspunten",
 	"history_life_chart_empty": "Er zijn nog geen momentopnames van levens vastgelegd.",

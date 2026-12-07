@@ -211,6 +211,8 @@
 	"game_history": "Cronologia partita",
 	"game_history_empty": "Nessuna modifica registrata finora.",
 	"game_history_clear_button": "Cancella cronologia attuale",
+	"history_undo_last": "Annulla ultima modifica",
+	"history_restore_point": "Ripristina la partita fino a questo punto",
 	"history_life_chart_open_button": "Apri grafico vite",
 	"history_life_chart_title": "Cronologia dei punti vita",
 	"history_life_chart_empty": "Nessuna istantanea dei punti vita registrata.",

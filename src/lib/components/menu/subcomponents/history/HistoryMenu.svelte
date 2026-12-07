@@ -20,6 +20,10 @@
 	import { toggleIsMenuOpen } from '$lib/store/appState';
 	import { appSettings } from '$lib/store/appSettings';
 	import { clearGameHistory, gameHistory, type GameHistoryEntry } from '$lib/store/gameHistory';
+	import {
+		restoreGameHistoryToEntry,
+		undoLastGameHistoryEntry
+	} from '$lib/store/gameHistoryRestore';
 	import { flushPendingSnapshot, lifeHistory } from '$lib/store/lifeHistory';
 	import { openHistoryModal } from '$lib/store/modal';
 	import { _ } from 'svelte-i18n';
@@ -340,6 +344,14 @@
 	const showGameStats = () => {
 		openHistoryModal('stats');
 	};
+
+	const undoLatest = () => {
+		undoLastGameHistoryEntry();
+	};
+
+	const restoreToEntry = (entry: GameHistoryEntry) => {
+		restoreGameHistoryToEntry(entry.id);
+	};
 </script>
 
 <svelte:window bind:innerHeight />
@@ -394,7 +406,12 @@
 				<ul class="space-y-1.5 space-y-reverse flex flex-col-reverse">
 					{#each visibleGameHistory as entry (entry.id)}
 						<li class="bg-gray-900/95 border border-gray-800 rounded-lg px-2.5 py-2 text-sm">
-							<div class="flex gap-2">
+							<button
+								type="button"
+								on:click={() => restoreToEntry(entry)}
+								class="w-full text-left flex gap-2"
+								title={$_('history_restore_point') || 'Restore game to this point'}
+							>
 								<div
 									class={`history-icon-shell ${isKeyruneIcon(entry) ? 'history-icon-shell--keyrune' : ''} mt-auto mb-auto w-9 h-9 shrink-0 flex items-center justify-center select-none ${iconClassName(entry)}`}
 								>
@@ -414,13 +431,20 @@
 									<div class="text-gray-400 text-1.25rem">{formatTime(entry.timestamp)}</div>
 									<div class="break-words text-xl">{formatEntry(entry)}</div>
 								</div>
-							</div>
+							</button>
 						</li>
 					{/each}
 				</ul>
 			{/if}
 
 			<div class="mt-4 flex flex-wrap justify-center gap-3">
+				<button
+					on:click={undoLatest}
+					disabled={visibleGameHistory.length === 0}
+					class="px-3 py-1 rounded-full border border-amber-500/50 text-amber-200 text-sm bg-amber-950/30 hover:bg-amber-950/50 disabled:opacity-40 disabled:cursor-not-allowed"
+				>
+					{$_('history_undo_last') || 'Undo last change'}
+				</button>
 				<button
 					on:click={clearGameHistory}
 					disabled={visibleGameHistory.length === 0}

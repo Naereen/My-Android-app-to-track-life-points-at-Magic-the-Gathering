@@ -213,6 +213,8 @@
 	"game_history": "Historique de la partie",
 	"game_history_empty": "Aucun changement enregistré pour l'instant.",
 	"game_history_clear_button": "Effacer l'historique actuel",
+	"history_undo_last": "Annuler le dernier changement",
+	"history_restore_point": "Restaurer la partie à ce point",
 	"history_life_chart_open_button": "Ouvrir le graphique de vie",
 	"history_life_chart_title": "Graphique de l'historique des points de vie",
 	"history_life_chart_empty": "Aucun instantané de points de vie enregistré.",

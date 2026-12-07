@@ -213,6 +213,8 @@
 	"game_history": "Game History",
 	"game_history_empty": "No changes recorded yet.",
 	"game_history_clear_button": "Clear current history",
+	"history_undo_last": "Undo last change",
+	"history_restore_point": "Restore game to this point",
 	"history_life_chart_open_button": "Open life chart",
 	"history_life_chart_title": "Life total history",
 	"history_life_chart_empty": "No life snapshots recorded yet.",

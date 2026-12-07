@@ -64,10 +64,12 @@ import {
 	resetLifeTotals,
 	startFirstPlayerTouchSelectionRound,
 	setCommanderDamage,
+	setPlayerCommandTax,
 	setPlayerLifeAbsolute
 } from './player';
 import { savedGames } from './savedGames';
 import { resetTurnTimeStats, turnTimeStats } from './turnTimeStats';
+import { restoreGameHistoryToEntry, undoLastGameHistoryEntry } from './gameHistoryRestore';
 
 describe('game reset state', () => {
 	beforeEach(() => {
@@ -513,5 +515,46 @@ describe('game reset state', () => {
 		randomIntSpy.mockRestore();
 		vi.useRealTimers();
 		dismissFirstPlayerTouchSelection();
+	});
+
+	it('undoes the latest life change and restores a selected history point', () => {
+		clearGameHistory();
+		players.update((current) =>
+			current.map((player, index) =>
+				index === 0
+					? {
+							...player,
+							lifeTotal: 20,
+							playerName: 'Player 1'
+						}
+					: player
+			)
+		);
+
+		setPlayerLifeAbsolute(1, 19);
+		setPlayerLifeAbsolute(1, 18);
+
+		expect(get(players)[0].lifeTotal).toBe(18);
+		expect(undoLastGameHistoryEntry()).toBe(true);
+		expect(get(players)[0].lifeTotal).toBe(19);
+		expect(get(gameHistory)).toHaveLength(1);
+
+		setPlayerLifeAbsolute(1, 18);
+		const selectedEntry = get(gameHistory)[0];
+		setPlayerLifeAbsolute(1, 17);
+
+		expect(restoreGameHistoryToEntry(selectedEntry.id)).toBe(true);
+		expect(get(players)[0].lifeTotal).toBe(19);
+		expect(get(gameHistory)).toHaveLength(1);
+	});
+
+	it('undoes source-specific commander tax history', () => {
+		clearGameHistory();
+		setPlayerCommandTax(1, 2, 0);
+		setPlayerCommandTax(1, 3, 0);
+
+		expect(undoLastGameHistoryEntry()).toBe(true);
+		expect(get(players)[0].statusEffects?.commandTaxBySource).toEqual([2, 0]);
+		expect(get(gameHistory)).toHaveLength(1);
 	});
 });

@@ -8,11 +8,39 @@ vi.mock('$lib/utils/gameplaySound', () => ({
 	playGameplaySound
 }));
 
-import { resourceCounter, setResource } from './resources';
+const storage = new Map<string, string>();
+vi.stubGlobal('localStorage', {
+	getItem: (key: string) => storage.get(key) ?? null,
+	setItem: (key: string, value: string) => storage.set(key, value),
+	removeItem: (key: string) => storage.delete(key),
+	clear: () => storage.clear()
+});
+
+vi.mock('svelte-i18n', () => {
+	const createStore = <T>(value: T) => ({
+		subscribe: (run: (value: T) => void) => {
+			run(value);
+			return () => undefined;
+		}
+	});
+	return {
+		_: createStore((key: string) => key),
+		locale: createStore('en'),
+		register: vi.fn(),
+		init: vi.fn(),
+		getLocaleFromNavigator: vi.fn(() => 'en')
+	};
+});
+
+import { get } from 'svelte/store';
+import { clearGameHistory, gameHistory } from './gameHistory';
+import { undoLastGameHistoryEntry } from './gameHistoryRestore';
+import { resetResources, resourceCounter, setResource } from './resources';
 
 describe('resource sounds', () => {
 	beforeEach(() => {
 		playGameplaySound.mockReset();
+		clearGameHistory();
 		resourceCounter.set({
 			white: 0,
 			blue: 0,
@@ -37,5 +65,17 @@ describe('resource sounds', () => {
 		setResource('storm', 0);
 
 		expect(playGameplaySound).toHaveBeenCalledWith('statusDown');
+	});
+
+	it('undoes a resource reset', () => {
+		setResource('storm', 3);
+		clearGameHistory();
+		setResource('storm', 3);
+		resetResources();
+
+		expect(get(resourceCounter).storm).toBe(0);
+		expect(undoLastGameHistoryEntry()).toBe(true);
+		expect(get(resourceCounter).storm).toBe(3);
+		expect(get(gameHistory)).toHaveLength(0);
 	});
 });

@@ -213,6 +213,8 @@
 	"game_history": "История игры",
 	"game_history_empty": "Изменения пока не записаны.",
 	"game_history_clear_button": "Очистить current history",
+	"history_undo_last": "Отменить последнее изменение",
+	"history_restore_point": "Восстановить игру до этого момента",
 	"history_life_chart_open_button": "Открыть график жизней",
 	"history_life_chart_title": "История общего количества жизней",
 	"history_life_chart_empty": "Снимков жизней пока нет.",

@@ -211,6 +211,8 @@
 	"game_history": "Histórico da partida",
 	"game_history_empty": "Nenhuma alteração registrada ainda.",
 	"game_history_clear_button": "Limpar histórico atual",
+	"history_undo_last": "Desfazer última alteração",
+	"history_restore_point": "Restaurar o jogo até este ponto",
 	"history_life_chart_open_button": "Abrir gráfico de vida",
 	"history_life_chart_title": "Histórico de pontos de vida",
 	"history_life_chart_empty": "Nenhum instantâneo de pontos de vida foi registrado.",

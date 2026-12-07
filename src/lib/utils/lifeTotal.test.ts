@@ -28,6 +28,21 @@ describe('life totals', () => {
 		expect(formatLifeTotal(Infinity)).toEqual({ number: '∞', suffix: '' });
 	});
 
+	it('uses unit-aware decimal precision and removes trailing decimals', () => {
+		expect(formatLifeTotal(1024)).toEqual({ number: '1', suffix: 'k' });
+		expect(formatLifeTotal(10240)).toEqual({ number: '10.2', suffix: 'k' });
+		expect(formatLifeTotal(102400)).toEqual({ number: '102.4', suffix: 'k' });
+		expect(formatLifeTotal(1024000)).toEqual({ number: '1.02', suffix: 'M' });
+		expect(formatLifeTotal(10240000)).toEqual({ number: '10.2', suffix: 'M' });
+		expect(formatLifeTotal(102400000)).toEqual({ number: '102', suffix: 'M' });
+		expect(formatLifeTotal(1024000000)).toEqual({ number: '1.02', suffix: 'B' });
+		expect(formatLifeTotal(10240000000)).toEqual({ number: '10.2', suffix: 'B' });
+		expect(formatLifeTotal(102400000000)).toEqual({ number: '102', suffix: 'B' });
+		expect(formatLifeTotal(1024000000000)).toEqual({ number: '1.02', suffix: 'T' });
+		expect(formatLifeTotal(10240000000000)).toEqual({ number: '10.2', suffix: 'T' });
+		expect(formatLifeTotal(102400000000000)).toEqual({ number: '102', suffix: 'T' });
+	});
+
 	it('round trips infinity without changing ordinary strings', () => {
 		const original = { lifeTotal: Infinity, name: 'Infinity', nested: [Infinity, 20] };
 		const encoded = JSON.stringify(original, lifeTotalJsonReplacer);
