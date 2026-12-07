@@ -2214,7 +2214,7 @@
 					{#if mode === 'commander' && $appSettings.playerCount > 2}
 						<!-- Commander Damage Section (now its own tab) -->
 						<div
-							class="mt-2 flex flex-col items-center justify-center text-center border-t pt-2 pb-[-2] mb-[-2]"
+							class="mt-[-2] flex flex-col items-center justify-center text-center border-t pt-[-2] pb-[-8] mb-[-8]"
 						>
 							<div
 								class="flex items-center justify-center overflow-visible"

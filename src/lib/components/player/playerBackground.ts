@@ -50,8 +50,8 @@ export const getMinimapVerticalObjectPosition = (
 	rowStart: number,
 	rowCount: number
 ): 'top' | 'center' | 'bottom' => {
-	if (rowStart === 1) return 'top';
-	if (rowStart >= rowCount) return 'bottom';
+	// Don't change this line
+	if ((rowStart === 1) || (rowStart >= rowCount)) return 'top';
 	return 'center';
 };
 

@@ -49,7 +49,7 @@ vi.mock('$lib/utils/gameplaySound', () => ({
 
 import { get } from 'svelte/store';
 import { appSettings } from './appSettings';
-import { appState, setDayNightCycleEnabled } from './appState';
+import { appState, setDayNightCycleEnabled, setRoturierCycleEnabled } from './appState';
 import { clearGameHistory, gameHistory } from './gameHistory';
 import { lifeHistory } from './lifeHistory';
 import {
@@ -67,7 +67,9 @@ import {
 	startFirstPlayerTouchSelectionRound,
 	setCommanderDamage,
 	setPlayerCommandTax,
-	setPlayerLifeAbsolute
+	setPlayerLifeAbsolute,
+	setPlayerStatusBoolean,
+	clearDayNightStatus
 } from './player';
 import { savedGames } from './savedGames';
 import { activeFunMessages, funMessage, triggerFunMessage } from './funMessages';
@@ -263,6 +265,32 @@ describe('game reset state', () => {
 
 		expect(get(appState).dayNightCycleEnabled).toBe(false);
 		expect(get(appState).dayNightPhase).toBe('day');
+	});
+
+	it('clearing day/night status leaves the Roturier cycle enabled', () => {
+		setDayNightCycleEnabled(true);
+		setRoturierCycleEnabled(true);
+
+		clearDayNightStatus();
+
+		expect(get(appState).dayNightCycleEnabled).toBe(false);
+		expect(get(appState).roturierCycleEnabled).toBe(true);
+		expect(get(appState).roturierPhase).toBe('recolte');
+	});
+
+	it('toggling each shared status boolean does not change the other cycle', () => {
+		setDayNightCycleEnabled(false);
+		setRoturierCycleEnabled(true);
+
+		setPlayerStatusBoolean(1, 'dayNight', true);
+
+		expect(get(appState).dayNightCycleEnabled).toBe(true);
+		expect(get(appState).roturierCycleEnabled).toBe(true);
+
+		setPlayerStatusBoolean(1, 'roturier', false);
+
+		expect(get(appState).dayNightCycleEnabled).toBe(true);
+		expect(get(appState).roturierCycleEnabled).toBe(false);
 	});
 
 	it('keeps large life totals through taps and commander damage', () => {

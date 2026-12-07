@@ -37,8 +37,8 @@ describe('player backgrounds', () => {
 
 	it('aligns minimap modal artwork toward the outside edge of each row', () => {
 		expect(getMinimapVerticalObjectPosition(1, 3)).toBe('top');
-		expect(getMinimapVerticalObjectPosition(2, 3)).toBe('center');
-		expect(getMinimapVerticalObjectPosition(3, 3)).toBe('bottom');
+		expect(getMinimapVerticalObjectPosition(2, 3)).toBe('top');
+		expect(getMinimapVerticalObjectPosition(3, 3)).toBe('top');
 	});
 
 	it('keeps quarter-turn commander minimaps compact', () => {

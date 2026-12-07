@@ -1141,7 +1141,6 @@ export const clearDayNightStatus = () => {
 	});
 
 	setDayNightCycleEnabled(false);
-	setRoturierCycleEnabled(false);
 	if (hadDayNight) {
 		playGameplaySound('statusDown');
 	}
