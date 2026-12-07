@@ -1691,7 +1691,7 @@
 
 		<div class="px-4 py-3 text-center text-gray-300 space-y-1">
 			<div class="text-sm">
-				{$_('about_version')}: {import.meta.env.VITE_APP_VERSION || '0.5.1'}
+				{$_('about_version')}: {import.meta.env.VITE_APP_VERSION || '0.6.0'}
 			</div>
 			<div class="text-sm">
 				{$_('about_author')}:

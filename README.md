@@ -1,6 +1,6 @@
 # Naereen's MTG Life Counter application
 
-A web-based life point tracker for Magic: The Gathering, inspired by the awesome [Lifetap](https://play.google.com/store/apps/details?id=com.lifetap) application.
+A web-based life point tracker for [Magic: The Gathering](https://mtg.wiki/), inspired by the awesome [Lifetap](https://play.google.com/store/apps/details?id=com.lifetap) application.
 
 ▶️ [Here it is](https://naereen.github.io/My-Android-app-to-track-life-points-at-Magic-the-Gathering/)! ◀️
 
@@ -42,10 +42,10 @@ Older screenshots:
 
 The latest stable release is here: <https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/releases/latest>
 
-The apk file is named [`naereen-mtg-life-counter-VERSION.apk`](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/releases/download/v0.5.1.20/naereen-mtg-life-counter-v0.5.1.20.apk). You can download it and install it on your Android device.
+The apk file is named [`naereen-mtg-life-counter-VERSION.apk`](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/releases/download/v0.6.0.38/naereen-mtg-life-counter-v0.6.0.38.apk). You can download it and install it on your Android device.
 It is [now](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/issues/22) automatically built at every release (not every commit), and you can find it in the "Assets" section of [the release page](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/releases/latest).
 
-==> 🤖 [naereen-mtg-life-counter-v0.5.1.20.apk](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/releases/download/v0.5.1.20/naereen-mtg-life-counter-v0.5.1.20.apk) 🤖 <==
+==> 🤖 [naereen-mtg-life-counter-v0.6.0.38.apk](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/releases/download/v0.6.0.38/naereen-mtg-life-counter-v0.6.0.38.apk) 🤖 <==
 
 > Note: that you may need to allow installation from unknown sources in your device settings.
 
@@ -365,7 +365,7 @@ See the [TODO-ROADMAP.md](./TODO-ROADMAP.md) file for a list of planned features
 ## 📝 [License](./LICENSE)
 
 This project is open source and available for personal use: MIT Licensed.
-Current version is: **0.5.1**.
+Current version is: **0.6.0**.
 
 ## 🙏 Acknowledgments
 
