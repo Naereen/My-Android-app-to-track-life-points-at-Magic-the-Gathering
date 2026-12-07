@@ -70,6 +70,7 @@ import {
 	setPlayerLifeAbsolute
 } from './player';
 import { savedGames } from './savedGames';
+import { funMessage } from './funMessages';
 import { resetTurnTimeStats, turnTimeStats } from './turnTimeStats';
 import { restoreGameHistoryToEntry, undoLastGameHistoryEntry } from './gameHistoryRestore';
 
@@ -184,6 +185,38 @@ describe('game reset state', () => {
 				isDead: false
 			}
 		]);
+	});
+
+	it('compresses nineteen rapid life taps into one big-damage message', () => {
+		vi.useFakeTimers();
+		try {
+			funMessage.set(null);
+			for (let i = 0; i < 19; i++) {
+				manageLifeTotal('subtract', 2, 1);
+			}
+			vi.advanceTimersByTime(700);
+
+			expect(get(funMessage)?.event).toBe('bigLifeDamage');
+			expect(get(funMessage)?.playerId).toBe(2);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it('compresses rapid commander damage taps into one fun-message event', () => {
+		vi.useFakeTimers();
+		try {
+			funMessage.set(null);
+			for (let i = 0; i < 5; i++) {
+				applyCommanderCombatDamage(2, 1, 1);
+			}
+			vi.advanceTimersByTime(700);
+
+			expect(get(funMessage)?.event).toBe('commanderDamage');
+			expect(get(funMessage)?.playerId).toBe(2);
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 
 	it('detects one surviving player and treats multiple survivors as a draw candidate', () => {

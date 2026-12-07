@@ -10,11 +10,7 @@ import {
 } from './appState';
 import { persist } from './persist';
 import { vibrate } from '$lib/utils/haptics';
-import {
-	playGameplaySound,
-	playLifeLongStepSound,
-	playLifeTapBurstSound
-} from '$lib/utils/gameplaySound';
+import { playGameplaySound, playLifeTapBurstSound } from '$lib/utils/gameplaySound';
 import { addGameHistoryEntry, clearGameHistory, gameHistory } from './gameHistory';
 import {
 	clearLifeHistory,
@@ -1349,9 +1345,7 @@ export const setCommanderDamage = (
 	if (Math.abs(delta) > 0 && options?.playSound !== false) {
 		playGameplaySound(delta > 0 ? 'bigCommanderDown' : 'bigCommanderUp');
 	}
-	if (Math.abs(delta) >= 5) {
-		triggerFunMessage('commanderDamage', playerId);
-	}
+	queueCommanderBurst(playerId, fromPlayerId, sourceSlot, delta);
 
 	if (actualLifeDelta !== 0) {
 		setTempLifeDiff(playerId, actualLifeDelta > 0 ? 'add' : 'subtract', Math.abs(actualLifeDelta));
@@ -1966,6 +1960,12 @@ const flushLifeBurst = (key: string, lifeType: App.Player.LifeMoveType) => {
 
 	if (burst.count <= 0) return;
 	playLifeTapBurstSound(burst.count, lifeType === 'subtract' ? 'damage' : 'heal');
+	if (burst.count >= 10) {
+		const playerId = Number(key.split(':')[0]);
+		if (Number.isSafeInteger(playerId)) {
+			triggerFunMessage(lifeType === 'subtract' ? 'bigLifeDamage' : 'bigLifeGain', playerId);
+		}
+	}
 };
 
 const queueLifeBurst = (playerId: number, lifeType: App.Player.LifeMoveType, increment: number) => {
@@ -1979,6 +1979,49 @@ const queueLifeBurst = (playerId: number, lifeType: App.Player.LifeMoveType, inc
 		flushLifeBurst(key, lifeType);
 	}, LIFE_BURST_DEBOUNCE_MS);
 	lifeBurstMap.set(key, {
+		count: nextCount,
+		timer
+	});
+};
+
+type CommanderBurstState = {
+	count: number;
+	timer: ReturnType<typeof setTimeout> | null;
+};
+
+const COMMANDER_BURST_DEBOUNCE_MS = 650;
+const commanderBurstMap = new Map<string, CommanderBurstState>();
+
+const flushCommanderBurst = (key: string) => {
+	const burst = commanderBurstMap.get(key);
+	if (!burst) return;
+	if (burst.timer) clearTimeout(burst.timer);
+	commanderBurstMap.delete(key);
+
+	if (burst.count >= 5) {
+		const playerId = Number(key.split(':')[0]);
+		if (Number.isSafeInteger(playerId)) {
+			triggerFunMessage('commanderDamage', playerId);
+		}
+	}
+};
+
+const queueCommanderBurst = (
+	playerId: number,
+	fromPlayerId: number,
+	sourceSlot: number,
+	delta: number
+) => {
+	const direction = delta > 0 ? 'up' : 'down';
+	const key = `${playerId}:${fromPlayerId}:${sourceSlot}:${direction}`;
+	const existing = commanderBurstMap.get(key);
+	const nextCount = (existing?.count ?? 0) + Math.abs(delta);
+	if (existing?.timer) clearTimeout(existing.timer);
+
+	const timer = setTimeout(() => {
+		flushCommanderBurst(key);
+	}, COMMANDER_BURST_DEBOUNCE_MS);
+	commanderBurstMap.set(key, {
 		count: nextCount,
 		timer
 	});
@@ -2029,14 +2072,8 @@ export const manageLifeTotal = (
 
 	const targetAfter = get(players).find((player) => player.id === playerId);
 	if (targetAfter && targetAfter.lifeTotal !== targetBefore.lifeTotal) {
-		if (type === 'add' && amount >= 10) triggerFunMessage('bigLifeGain', playerId);
-		if (type === 'subtract' && amount >= 10) triggerFunMessage('bigLifeDamage', playerId);
 		setTempLifeDiff(playerId, type, Math.abs(targetAfter.lifeTotal - targetBefore.lifeTotal));
-		if (amount > 5) {
-			playLifeLongStepSound(type === 'subtract' ? 'damage' : 'heal');
-		} else if (amount === 1) {
-			queueLifeBurst(playerId, type, 1);
-		}
+		queueLifeBurst(playerId, type, amount);
 
 		addGameHistoryEntry({
 			playerId: targetAfter.id,

@@ -459,7 +459,7 @@ Clicking on this (almost full-screen) display of that emblem should close the mo
 
 ## Dream/weird features, they'll never happen!
 
-### TODO: feat: display fun messages for some events, like "Ahah take that!" for 10+ damage in one event, "Die, you fool!" for Commander damage, etc.
+### DONE: feat: 🗯️ display fun messages for some events, like "Ahah take that!" for 10+ damage in one event, "Die, you fool!" for Commander damage, etc.
 
 1. [x] Event catalog: major life gain, major life damage, commander damage changes, player K.O., and victory when only one player remains.
 2. [x] English and translated message lists, with ten short randomized variants per event.

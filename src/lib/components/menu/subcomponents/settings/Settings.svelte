@@ -1082,7 +1082,7 @@
 		<hr class="border-gray-800 mx-4" />
 
 		<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
-			<span class="text-base font-medium">{$_('fun_messages_enabled') || 'Fun game messages'}</span>
+			<span class="text-base font-medium">🗯️ {$_('fun_messages_enabled') || 'Fun game messages'}</span>
 			<ToggleSwitch checked={$appSettings.funMessagesEnabled} on:change={handleFunMessagesChange} />
 		</label>
 		<hr class="border-gray-800 mx-4" />
