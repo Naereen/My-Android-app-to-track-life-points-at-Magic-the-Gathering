@@ -102,7 +102,7 @@ export default defineConfig({
 	},
 	server: {
 		// port: 5173,
-		host: true,
+		host: true
 		// allowedHosts: true // Autorise l'accès depuis n'importe quel hôte/IP du réseau local
 	},
 	define: {

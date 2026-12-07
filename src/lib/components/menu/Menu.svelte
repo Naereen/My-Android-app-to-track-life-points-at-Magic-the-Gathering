@@ -26,6 +26,7 @@
 	import PlanechaseMenu from './subcomponents/planechase/PlanechaseMenu.svelte';
 	import ArchenemyMenu from './subcomponents/archenemy/ArchenemyMenu.svelte';
 	import DayNightCycle from './subcomponents/dayNight/DayNightCycle.svelte';
+	import RoturierCycle from './subcomponents/roturier/RoturierCycle.svelte';
 	import Resources from './subcomponents/resources/Resources.svelte';
 	import Settings from './subcomponents/settings/Settings.svelte';
 	import { vibrate } from '$lib/utils/haptics';
@@ -475,6 +476,11 @@
 			{#if $appState.dayNightCycleEnabled}
 				<div class="flex justify-center items-center flex-shrink-0 px-1">
 					<DayNightCycle />
+				</div>
+			{/if}
+			{#if $appSettings.enableRoturierMode && $appState.roturierCycleEnabled}
+				<div class="flex justify-center items-center flex-shrink-0 px-1">
+					<RoturierCycle />
 				</div>
 			{/if}
 			{#if $appSettings.showResourcesButton}

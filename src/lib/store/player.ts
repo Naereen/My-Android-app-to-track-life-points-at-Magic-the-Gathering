@@ -2,7 +2,12 @@ import { get, writable, type Writable } from 'svelte/store';
 import { appSettings } from './appSettings';
 import { _ } from 'svelte-i18n'; // i18n language toggle
 import { showConfirm, selectRandomPlayer } from '$lib/store/modal';
-import { setCurrentTurn, appState, setDayNightCycleEnabled } from './appState';
+import {
+	setCurrentTurn,
+	appState,
+	setDayNightCycleEnabled,
+	setRoturierCycleEnabled
+} from './appState';
 import { persist } from './persist';
 import { vibrate } from '$lib/utils/haptics';
 import {
@@ -1033,6 +1038,13 @@ export const setPlayerStatusBoolean = (playerId: number, key: string, value: boo
 				};
 			});
 		}
+		if (key === 'roturier') {
+			return currentPlayers.map((player) => {
+				const statusEffects = player.statusEffects ? { ...player.statusEffects } : {};
+				statusEffects.roturier = value;
+				return { ...player, statusEffects };
+			});
+		}
 
 		// If setting a unique status (monarch/initiative) to true,
 		// remove it from all other players so only one has it.
@@ -1079,6 +1091,9 @@ export const setPlayerStatusBoolean = (playerId: number, key: string, value: boo
 	if (key === 'dayNight') {
 		setDayNightCycleEnabled(value);
 	}
+	if (key === 'roturier') {
+		setRoturierCycleEnabled(value);
+	}
 
 	if (snapshot && previous !== value) {
 		addGameHistoryEntry({
@@ -1120,9 +1135,29 @@ export const clearDayNightStatus = () => {
 	});
 
 	setDayNightCycleEnabled(false);
+	setRoturierCycleEnabled(false);
 	if (hadDayNight) {
 		playGameplaySound('statusDown');
 	}
+};
+
+/**
+ * Clears the shared Roturier marker from all players and disables tracking.
+ */
+export const clearRoturierStatus = () => {
+	let hadRoturier = false;
+	players.update((currentPlayers) =>
+		currentPlayers.map((player) => {
+			if (!player.statusEffects?.roturier) return player;
+			hadRoturier = true;
+			return {
+				...player,
+				statusEffects: { ...player.statusEffects, roturier: false }
+			};
+		})
+	);
+	setRoturierCycleEnabled(false);
+	if (hadRoturier) playGameplaySound('statusDown');
 };
 
 export const setPlayerStatusNumeric = (
@@ -1620,6 +1655,7 @@ export const resetLifeTotals = async (alreadyConfirmed: boolean) => {
 		globalGameTimer.resetForNewGame();
 	}
 	setDayNightCycleEnabled(false);
+	setRoturierCycleEnabled(false);
 	appState.update((data) => ({
 		...data,
 		currentTurn: -1,

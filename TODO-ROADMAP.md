@@ -73,7 +73,8 @@ Instead of using a proper issue tracker (e.g. GitHub Issues), at first I preferr
   - [x] German
   - [x] Italian
   - [x] Portuguese
-  - [ ] Japanese? I don't care. I can't verify it AT ALL, so I don't see the point.
+  - [x] Japanese? I did't care: I can't verify it AT ALL, so I don't see the point.
+  - [ ] Others? Theyre is now Russian, Chinese, Nederlands, Polish, Turkish and Korean. I can't verify them myself, but they are translated by the LLM...
   - [ ] Others? Same remark.
 
 - [x] Add a language selection menu in the settings dialog
@@ -334,9 +335,9 @@ I've also tried using the [PWA Builder website](https://www.pwabuilder.com/repor
 
 - [x] For each of the status effect, do NOT display the "-" (MINUS) button if the value is currently 0, and do not display the "+" (PLUS) button if the value is currently at its maximum (e.g. 10 for poison counter, 4 for the Ring Bearer and Speed status effects, etc.). This is a nice visual feedback to show that the value cannot be decreased/increased anymore, and it can prevent some mistakes of clicking on the +1/-1 buttons when the value is already at its minimum/maximum.
 
-- [ ] Multiplayer game modes outside EDH mode (Two-Headed Giant, etc.)
+- [x] Multiplayer game modes outside EDH mode (Two-Headed Giant, etc.)
 
-  - [ ] Add a setting in the global setting, to switch to Two-Headed Giant mode, which will change the layout to a "1 vs 1" layout, with max Poison counters changing from 10 to 15. This is a very popular multiplayer format, and it is NOT supported by the Lifetap app, and not yet implemented here.
+  - [x] Add a setting in the global setting, to switch to Two-Headed Giant mode, which will change the layout to a "1 vs 1" layout, with max Poison counters changing from 10 to 15. This is a very popular multiplayer format, and it is NOT supported by the Lifetap app, and not yet implemented here.
 
 - [x] (improve the UX) allow to « drag-and-drop » each of the entire player panel, to change their position around the table, and thus change the layout of the app. This is a very cool feature, but it can be hard to implement, especially on mobile devices, so it is a "nice to have" feature for later.
 
@@ -452,14 +453,34 @@ Clicking on this (almost full-screen) display of that emblem should close the mo
 
 - [x] Store in a log/stack/queue all the changes to each player's lifeTotal, the Commander damages, the poison and all the status effects modifications... So that this history can be displayed in the menu (in a new menu), if one player is unsure about the recent changes that concern their lifeTotal (or any other thing that is tracked through the app).
   - [x] The menu that displays this detailed log (or game history) should also be hidden by default, and enabled after a tweak on the settings.
-  - [ ] TODO: NOT YET, IN THE FUTURE: The menu that displays this detailed log (or game history) should also allow to "undo" the last change, or to go back to a specific point in the history, by clicking on the corresponding entry in the log. This can be a very useful feature, especially for players who are new to the game and may make mistakes when tracking their life total or other status effects, as it allows them to easily correct their mistakes without having to manually adjust the values again.
   - [x] See [issue #15](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/issues/15)
+  - [x] The menu that displays this detailed log (or game history) should also allow to "undo" the last change, or to go back to a specific point in the history, by clicking on the corresponding entry in the log. This can be a very useful feature, especially for players who are new to the game and may make mistakes when tracking their life total or other status effects, as it allows them to easily correct their mistakes without having to manually adjust the values again. See [issue #202](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/issues/202)
 
 ---
 
 ## Dream/weird features, they'll never happen!
 
-### Allow the life total to be as large as possible, even more than 999 (currently the maximum is 999), and display it in a nice way (e.g. 10k, 100k, 1M, 10M, etc.)
+### Add support for the "Roturier" mode, in the settings
+
+- By default, the "Roturier" multi-player mode should be disabled. It can be enabled by a toggle in the main settings menu, before the "Acorn" and "Tickets" toggle menu for experimental/special features.
+
+- When enabled, it should add a binary toggle mode (like the "Day / Night" toggle) in the status effects menu, that allows to track the "Roturier" binary kinds of turns, which is a binary information shared among all the players. This status effect is a special rule that switches back and forth between "Récolte" and "Culture". It is _indeed_ a unique status, every player does not have his own "Roturier" count, alternating between "Récolte" and "Culture". It is a binary information that is shared among all the players, exactly like the "Day" and "Night": it is not related to any specific player. It is a special rule that can be enabled in the settings, and it can be useful for players who want to play with this variant of the game.
+
+- When this binary toggle is enabled, a small icon should be displayed in the main menu, to indicate the current state of the "Roturier" mode (Récolte or Culture). This icon should be a simple visual representation of the two states, and it should change accordingly when the mode switches between Récolte and Culture. This can be a fun and visually appealing feature, as it allows players to easily track the current state of the "Roturier" mode, and it can also add an extra layer of strategy to the game, as players may need to adjust their gameplay based on the current state of the "Roturier" mode.
+
+- Exactly like for the "Day / Night" cycle, clicking on this icon which shows the current "Roturier" mode (Récolte or Culture) should alternate to the other mode, and display a large animation showing either a "Récolte" or a "Culture" image, to indicate the change of state. This can be a fun and visually appealing feature, as it allows players to easily see the change of state, and it can also add an extra layer of strategy to the game, as players may need to adjust their gameplay based on the current state of the "Roturier" mode.
+
+- The "Récolte" image should represent the growing of lands, and therefore it could be a card image for the [[Crop Rotation]] (SOA) card: https://scryfall.com/card/soa/51/crop-rotation
+- The "Culture" image should represent the increase in knowledge, and therefore it could be a card image for the [[Sleight of Hand]] (SOA) card: https://scryfall.com/card/soa/22/sleight-of-hand
+
+- These images should be fetched from Scryfall at first, then they should be cached and not fetched from Internet at every new request (to speed the request at most).
+
+- The two images should be displayed in a large but not "full screen" view, and be closed automatically after a few seconds (like 3 seconds?).
+  This view should display a title for the current phase, that is "Récolte" or "Culture", but not any detail about the name of the cards used for its illustration.
+
+- Don't translate the word "Roturier", in the settings menu, it should be displayed as "Roturier" (French word), but in the "Roturier" mode, the two phases should be translated in the language of the app (e.g. "Récolte" and "Culture" in French, "Harvest" and "Culture" in English, etc.).
+
+### DONE: Allow the life total to be as large as possible, even more than 999 (currently the maximum is 999), and display it in a nice way (e.g. 10k, 100k, 1M, 10M, etc.)
 
 Also support setting it manually to INFINITY (with a nice UTF8 symbol for infinity, like ∞), when the user enter manually a "oo" value. This can be useful for players who want to play with very large life totals, or for players who want to play with a custom format that allows for very large life totals.
 
@@ -467,7 +488,7 @@ I want the fontsize of the life total in the main players' panels to be as large
 
 - [x] If the life total is set to INFINITY, it should be displayed as ∞, but this symbol should be turned +90° for right/left facing players. Right now, it is shown horizontally for all players, which is not very nice for right/left facing players: it looks very very much like a simple "8" (eight) value! It should be rotated +90° for right-facing players, and -90° for left-facing players, to be more visually appealing and easier to read.
 
-- [ ] Displaying "1.02k" instead of the exact value of (e.g.) 1024 is kinda absurd. It should be displayed as "1.0k" instead, or "1k" if the value is exactly 1000. Same for 10240, it should be displayed as "10.2k" instead of "10.24k", and for 102400, it should be displayed as "102.4k" instead of "102.40k". For 1024000, it should be displayed as "1.02M" instead of "1.024M", and for 10240000, it should be displayed as "10.2M" instead of "10.24M". For 102400000, it should be displayed as "102M" instead of "102.4M". For 1024000000, it should be displayed as "1.02B" instead of "1.024B". For 10240000000, it should be displayed as "10.2B" instead of "10.24B". For 102400000000, it should be displayed as "102B" instead of "102.4B". For 1024000000000, it should be displayed as "1.02T" instead of "1.024T". For 10240000000000, it should be displayed as "10.2T" instead of "10.24T". For 102400000000000, it should be displayed as "102T" instead of "102.4T".
+- [x] Displaying "1.02k" instead of the exact value of (e.g.) 1024 is kinda absurd. It should be displayed as "1.0k" instead, or "1k" if the value is exactly 1000. Same for 10240, it should be displayed as "10.2k" instead of "10.24k", and for 102400, it should be displayed as "102.4k" instead of "102.40k". For 1024000, it should be displayed as "1.02M" instead of "1.024M", and for 10240000, it should be displayed as "10.2M" instead of "10.24M". For 102400000, it should be displayed as "102M" instead of "102.4M". For 1024000000, it should be displayed as "1.02B" instead of "1.024B". For 10240000000, it should be displayed as "10.2B" instead of "10.24B". For 102400000000, it should be displayed as "102B" instead of "102.4B". For 1024000000000, it should be displayed as "1.02T" instead of "1.024T". For 10240000000000, it should be displayed as "10.2T" instead of "10.24T". For 102400000000000, it should be displayed as "102T" instead of "102.4T".
 
 ### Stream view: client/server architecture for streaming the game state to a live stream (OBS then streaming to Twitch, YouTube, etc.)
 

@@ -301,6 +301,32 @@ export async function fetchCardBySetCollector(
 }
 
 /**
+ * Fetches only the illustration crop for a known set/collector-number card.
+ * Unlike full-card image URIs, the returned URL excludes card name, text, and frame.
+ */
+export async function fetchCardArtBySetCollector(
+	setCode: string,
+	collectorNumber: string
+): Promise<string | null> {
+	if (!setCode || !collectorNumber) return null;
+
+	const set = encodeURIComponent(setCode.trim().toLowerCase());
+	const cn = encodeURIComponent(collectorNumber.trim());
+	const url = `https://api.scryfall.com/cards/${set}/${cn}`;
+
+	try {
+		const data = await fetchJson(url);
+		if (Array.isArray(data.card_faces) && data.card_faces.length > 0) {
+			return data.card_faces[0]?.image_uris?.art_crop ?? null;
+		}
+		return data.image_uris?.art_crop ?? null;
+	} catch (err) {
+		console.warn('Scryfall art fetch failed', err);
+		return null;
+	}
+}
+
+/**
  * Searches Scryfall for Planechase Plane and Phenomenon cards (paper).
  * Uses the canonical Planechase query: `(t:plane or t:phenomenon) game:paper`.
  * @param {string} query Optional extra search terms to narrow the results.
@@ -369,5 +395,6 @@ export default {
 	searchVanguardCards,
 	searchPlaneCards,
 	searchSchemeCards,
-	fetchCardBySetCollector
+	fetchCardBySetCollector,
+	fetchCardArtBySetCollector
 };

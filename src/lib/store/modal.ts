@@ -276,10 +276,7 @@ export const pushHistoryModalHistoryEntry = () => {
 	try {
 		const currentState =
 			window.history.state && typeof window.history.state === 'object' ? window.history.state : {};
-		pushState(
-			'',
-			{ ...currentState, __mtgHistoryModalOpen: true }
-		);
+		pushState('', { ...currentState, __mtgHistoryModalOpen: true });
 		hasHistoryModalHistoryEntry = true;
 	} catch {
 		// ignore

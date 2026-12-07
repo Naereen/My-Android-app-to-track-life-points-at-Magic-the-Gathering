@@ -140,10 +140,7 @@
 				window.history.state && typeof window.history.state === 'object'
 					? window.history.state
 					: {};
-			pushState(
-				'',
-				{ ...currentState, __mtgPlayerModalOpen: true }
-			);
+			pushState('', { ...currentState, __mtgPlayerModalOpen: true });
 			hasModalHistoryEntry = true;
 		} catch {
 			// ignore
@@ -1630,6 +1627,28 @@
 									<DayNight />
 									{String($_('day_night'))}
 								</label>
+								{#if $appSettings.enableRoturierMode}
+									<label
+										class="flex items-center gap-1"
+										title={$_('tooltip_status_roturier') ?? 'Activate Roturier Cycle'}
+									>
+										<input
+											type="checkbox"
+											checked={$players[$playerModalData.playerId - 1].statusEffects?.roturier ??
+												false}
+											on:change={() =>
+												setPlayerStatusBoolean(
+													$playerModalData.playerId,
+													'roturier',
+													!(
+														$players[$playerModalData.playerId - 1].statusEffects?.roturier ?? false
+													)
+												)}
+										/>
+										<span aria-hidden="true">🌾</span>
+										Roturier
+									</label>
+								{/if}
 								<label
 									class="flex items-center gap-1"
 									title={$_('partner_mode_help') ??

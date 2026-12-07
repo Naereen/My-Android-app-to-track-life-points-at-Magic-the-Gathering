@@ -86,6 +86,7 @@ declare global {
 					ascend?: boolean;
 					storied?: boolean;
 					dayNight?: boolean;
+					roturier?: boolean;
 					ko?: boolean;
 					energy?: number;
 					experience?: number;

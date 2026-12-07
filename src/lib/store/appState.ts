@@ -7,6 +7,7 @@ import { turnTimer } from './turnTimer';
 import { addGameHistoryEntry } from './gameHistory';
 import { startTurnFor, endCurrentTurn } from './turnTimeStats';
 import { hideDayNightShowcase, showDayNightShowcase, type DayNightPhase } from './dayNightShowcase';
+import { hideRoturierShowcase, showRoturierShowcase, type RoturierPhase } from './roturierShowcase';
 
 export interface StreamGameState {
 	// `names`/`lifeTotals` are the canonical modern payload fields.
@@ -40,6 +41,8 @@ export const appState = persist('appState', {
 	activeMenu: '',
 	dayNightCycleEnabled: false,
 	dayNightPhase: 'day' as 'day' | 'night',
+	roturierCycleEnabled: false,
+	roturierPhase: 'recolte' as RoturierPhase,
 	// index of the current player's turn (0-based). Default to -1, to indicate no turn yet.
 	currentTurn: -1,
 	// number of turns played. 0 = not started, otherwise 1..99
@@ -119,6 +122,39 @@ export const toggleDayNightPhase = () => {
 			...data,
 			dayNightPhase: nextPhase
 		};
+	});
+};
+
+/**
+ * Enables/disables the shared Roturier phase cycle.
+ */
+export const setRoturierCycleEnabled = (enabled: boolean) => {
+	const currentState = get(appState);
+	const nextPhase = enabled
+		? ((currentState.roturierPhase ?? 'recolte') as RoturierPhase)
+		: 'recolte';
+
+	appState.update((data) => ({
+		...data,
+		roturierCycleEnabled: enabled,
+		roturierPhase: nextPhase
+	}));
+
+	if (enabled && !currentState.roturierCycleEnabled) {
+		showRoturierShowcase(nextPhase);
+	}
+	if (!enabled) hideRoturierShowcase();
+};
+
+/**
+ * Switches the shared Roturier phase between Recolte and Culture.
+ */
+export const toggleRoturierPhase = () => {
+	appState.update((data) => {
+		if (!data.roturierCycleEnabled) return data;
+		const nextPhase: RoturierPhase = data.roturierPhase === 'recolte' ? 'culture' : 'recolte';
+		showRoturierShowcase(nextPhase);
+		return { ...data, roturierPhase: nextPhase };
 	});
 };
 
@@ -302,6 +338,8 @@ appState.update((data) => {
 	return {
 		...data,
 		dayNightCycleEnabled: data.dayNightCycleEnabled ?? false,
-		dayNightPhase: data.dayNightPhase ?? 'day'
+		dayNightPhase: data.dayNightPhase ?? 'day',
+		roturierCycleEnabled: data.roturierCycleEnabled ?? false,
+		roturierPhase: data.roturierPhase ?? 'recolte'
 	};
 });

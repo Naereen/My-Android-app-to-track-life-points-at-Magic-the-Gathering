@@ -66,6 +66,8 @@ interface AppSettings {
 	enableAcornMode: boolean;
 	// enable Ticket status effect controls and badges in the UI
 	enableTicketMode: boolean;
+	// enable Roturier status effect controls and shared phase tracking
+	enableRoturierMode: boolean;
 	// turn timer: enable per-turn timer (optional)
 	turnTimerEnabled: boolean;
 	// default per-turn duration in seconds (2 minutes)
@@ -188,6 +190,7 @@ export const appSettings: Writable<AppSettings> = persist('appSettings', {
 	// Acorn and Ticket are hidden by default
 	enableAcornMode: false,
 	enableTicketMode: false,
+	enableRoturierMode: false,
 	// turn timer: enable per-turn timer (optional)
 	turnTimerEnabled: false,
 	// default per-turn duration in seconds (2 minutes)
@@ -567,6 +570,15 @@ export const setEnableTicketMode = (enabled: boolean) => {
 };
 
 /**
+ * Enables Roturier status/cycle support in the UI and stores.
+ * @param {boolean} enabled Whether Roturier mode is available.
+ * @returns {void}
+ */
+export const setEnableRoturierMode = (enabled: boolean) => {
+	appSettings.update((data) => ({ ...data, enableRoturierMode: enabled }));
+};
+
+/**
  * Enables/disables per-turn player timer.
  * @param {boolean} enabled Whether turn timer is active.
  * @returns {void}
@@ -704,6 +716,7 @@ appSettings.update((data) => {
 		threePlayerLayout: data.threePlayerLayout ?? 'classic',
 		enableAcornMode: data.enableAcornMode ?? false,
 		enableTicketMode: data.enableTicketMode ?? false,
+		enableRoturierMode: data.enableRoturierMode ?? false,
 		globalGameTimerEnabled: data.globalGameTimerEnabled ?? true,
 		globalGameTimerDuration:
 			data.globalGameTimerDuration ?? getDefaultGlobalGameTimerDuration(data.playerCount ?? 4),

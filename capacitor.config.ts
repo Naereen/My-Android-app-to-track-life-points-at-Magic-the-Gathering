@@ -6,7 +6,7 @@ const config: CapacitorConfig = {
 	appName: "Naereen's MTG Life Tracker",
 	webDir: 'build',
 	server: {
-		androidScheme: 'https',
+		androidScheme: 'https'
 	},
 	plugins: {
 		SplashScreen: {

@@ -34,6 +34,7 @@
 	import ArchenemyModal from '$lib/components/modals/archenemyModal/ArchenemyModal.svelte';
 	import { archenemyState } from '$lib/store/archenemy';
 	import DayNightShowcase from '$lib/components/menu/subcomponents/dayNight/DayNightShowcase.svelte';
+	import RoturierShowcase from '$lib/components/menu/subcomponents/roturier/RoturierShowcase.svelte';
 	import ScryfallModal from '$lib/components/modals/scryfallModal/ScryfallModal.svelte';
 	import CoinFlipModal from '$lib/components/modals/coinFlipModal/CoinFlipModal.svelte';
 	import { coinFlipModalOpen } from '$lib/store/coinFlipStore';
@@ -325,5 +326,6 @@
 		<SyncModal />
 	{/if}
 	<DayNightShowcase />
+	<RoturierShowcase />
 	<FirstPlayerTouchSelectionModal />
 </div>

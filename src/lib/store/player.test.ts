@@ -113,6 +113,7 @@ describe('game reset state', () => {
 			showArchenemyMenu: false,
 			enableAcornMode: false,
 			enableTicketMode: false,
+			enableRoturierMode: false,
 			underlineSixAndNine: false,
 			turnTimerEnabled: false,
 			turnTimerDuration: 120,
@@ -130,6 +131,8 @@ describe('game reset state', () => {
 			activeMenu: '',
 			dayNightCycleEnabled: false,
 			dayNightPhase: 'day',
+			roturierCycleEnabled: false,
+			roturierPhase: 'recolte',
 			currentTurn: -1,
 			turnCount: 0,
 			startingPlayerIndex: null

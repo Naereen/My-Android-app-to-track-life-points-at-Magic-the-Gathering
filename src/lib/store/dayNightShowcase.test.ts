@@ -33,6 +33,8 @@ describe('day/night showcase overlay', () => {
 			activeMenu: '',
 			dayNightCycleEnabled: false,
 			dayNightPhase: 'day',
+			roturierCycleEnabled: false,
+			roturierPhase: 'recolte',
 			currentTurn: -1,
 			turnCount: 0,
 			startingPlayerIndex: null

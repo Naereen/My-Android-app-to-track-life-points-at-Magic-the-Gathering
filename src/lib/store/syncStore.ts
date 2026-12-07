@@ -32,7 +32,9 @@ const SYNCED_APP_STATE_KEYS = [
 	'turnCount',
 	'startingPlayerIndex',
 	'dayNightCycleEnabled',
-	'dayNightPhase'
+	'dayNightPhase',
+	'roturierCycleEnabled',
+	'roturierPhase'
 ] as const;
 
 /**
@@ -54,6 +56,7 @@ const SYNCED_SETTINGS_KEYS = [
 	'bountyModeEnabled',
 	'enableAcornMode',
 	'enableTicketMode',
+	'enableRoturierMode',
 	'turnTimerEnabled',
 	'turnTimerDuration',
 	'globalGameTimerEnabled',

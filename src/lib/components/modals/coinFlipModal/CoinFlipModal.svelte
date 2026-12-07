@@ -69,7 +69,9 @@
 	};
 </script>
 
-<div class="fixed inset-0 z-[240] flex items-center justify-center p-3 backdrop-blur-sm sm:p-6">
+<div
+	class="fixed inset-0 z-[240] flex items-center justify-center p-3 backdrop-blur-sm sm:p-6 mt-8"
+>
 	<button
 		class="absolute inset-0 bg-black/80"
 		on:click={closeCoinFlipModal}
@@ -78,7 +80,7 @@
 		aria-label={$_('coin_flip_tracker_close') || 'Close coin flip tracker'}
 	></button>
 	<div
-		class="relative z-10 flex max-h-[96vh] w-full max-w-[28rem] flex-col overflow-hidden rounded-[2rem] border border-amber-200/20 bg-slate-950 text-white shadow-[0_30px_80px_rgba(0,0,0,0.6)]"
+		class="relative z-10 flex max-h-[80vh] w-full max-w-[28rem] flex-col overflow-hidden rounded-[2rem] border border-amber-200/20 bg-slate-950 text-white shadow-[0_30px_80px_rgba(0,0,0,0.6)]"
 		role="dialog"
 		aria-modal="true"
 	>

@@ -23,6 +23,7 @@
 		setShowResourcesButton,
 		setShowRandomizerButton,
 		setEnableAcornMode,
+		setEnableRoturierMode,
 		setUnderlineSixAndNine,
 		setEnableTicketMode,
 		setUseWeightedStartingPlayer,
@@ -41,10 +42,10 @@
 		setGlobalGameTimerDuration
 	} from '$lib/store/appSettings';
 	import { globalGameTimer } from '$lib/store/globalGameTimer';
-	import { toggleIsMenuOpen } from '$lib/store/appState';
+	import { toggleIsMenuOpen, setRoturierCycleEnabled } from '$lib/store/appState';
 	import CircularButton from '../../../shared/circularButton/CircularButton.svelte';
 	import Arrow from '$lib/assets/icons/Arrow.svelte';
-	import { resetLifeTotals } from '$lib/store/player';
+	import { resetLifeTotals, setPlayerStatusBoolean } from '$lib/store/player';
 	import { showConfirm, openScryfallModal, openSyncModal } from '$lib/store/modal';
 	import {
 		setAllowNegativeLife,
@@ -313,6 +314,19 @@
 	const handleEnableTicketModeChange = (e: Event) => {
 		const target = e.currentTarget as HTMLInputElement;
 		setEnableTicketMode(!!target.checked);
+	};
+
+	/**
+	 * Persists the Roturier special-rule toggle and clears the cycle when disabled.
+	 */
+	const handleEnableRoturierModeChange = (e: Event) => {
+		const target = e.currentTarget as HTMLInputElement;
+		const enabled = !!target.checked;
+		setEnableRoturierMode(enabled);
+		if (!enabled) {
+			setRoturierCycleEnabled(false);
+			setPlayerStatusBoolean(1, 'roturier', false);
+		}
 	};
 
 	/**
@@ -791,7 +805,6 @@
 	</div>
 
 	<div class="w-full text-white flex flex-col">
-
 		<!-- ── Game Configuration ──────────────────────────────────────────── -->
 		<h2 class="text-sm font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
 			{$_('settings_section_game_config') || 'Game Configuration'}
@@ -1398,7 +1411,9 @@
 				draggable="false"
 			>
 				<span class="text-xl">🔗</span>
-				<span class="text-base font-medium">{$_('sync_mode_menu_button') || 'Connect Players (P2P Sync)'}</span>
+				<span class="text-base font-medium"
+					>{$_('sync_mode_menu_button') || 'Connect Players (P2P Sync)'}</span
+				>
 			</button>
 		</div>
 
@@ -1413,6 +1428,18 @@
 				>➖ {$_('allow_negative_life_global') || 'Allow negative life (global)'}</span
 			>
 			<ToggleSwitch checked={$appSettings.allowNegativeLife} on:change={handleGlobalAllowChange} />
+		</label>
+		<hr class="border-gray-800 mx-4" />
+
+		<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+			<span class="text-base font-medium inline-flex items-center gap-1.5">
+				<span aria-hidden="true">🌾</span>
+				{$_('enable_roturier_mode') || 'Enable Roturier mode'}
+			</span>
+			<ToggleSwitch
+				checked={$appSettings.enableRoturierMode}
+				on:change={handleEnableRoturierModeChange}
+			/>
 		</label>
 		<hr class="border-gray-800 mx-4" />
 
@@ -1516,7 +1543,7 @@
 			</div>
 		{/if}
 
-	<hr class="border-gray-800 mx-4" />
+		<hr class="border-gray-800 mx-4" />
 		<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<div class="flex-1 pr-4">
 				<div class="text-base font-medium">

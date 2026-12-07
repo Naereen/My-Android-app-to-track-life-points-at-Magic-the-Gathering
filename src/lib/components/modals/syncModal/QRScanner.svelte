@@ -32,9 +32,9 @@
 
 			if (status.camera !== 'granted') {
 				const request = await Camera.requestPermissions({
-					permissions: [ 'camera' ]
+					permissions: ['camera']
 				});
-				return (request.camera === 'granted');
+				return request.camera === 'granted';
 			}
 		}
 		// En navigateur web classique, la permission est demandée automatiquement par le navigateur lors de l'appel à getUserMedia()
@@ -84,7 +84,7 @@
 						facingMode: { ideal: 'environment' },
 						// The ideal resolution is 1080p, but we accept 720p as a minimum. The actual resolution will depend on the device's camera capabilities.
 						width: { min: 1000, ideal: 1920 },
-						height: { min: 700, ideal: 1080 },
+						height: { min: 700, ideal: 1080 }
 					}
 				},
 				videoElement,
