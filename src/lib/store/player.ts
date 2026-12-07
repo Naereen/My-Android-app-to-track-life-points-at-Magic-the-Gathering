@@ -1026,7 +1026,12 @@ export const setPlayerBackgroundImage = (
  * @param {boolean} value New flag value.
  * @returns {void}
  */
-export const setPlayerStatusBoolean = (playerId: number, key: string, value: boolean) => {
+export const setPlayerStatusBoolean = (
+	playerId: number,
+	key: string,
+	value: boolean,
+	options?: { showCycleAnimation?: boolean }
+) => {
 	const beforePlayers = get(players);
 	const targetBefore = beforePlayers.find((player) => player.id === playerId);
 	const previous = !!targetBefore?.statusEffects?.[key];
@@ -1098,7 +1103,7 @@ export const setPlayerStatusBoolean = (playerId: number, key: string, value: boo
 		setDayNightCycleEnabled(value);
 	}
 	if (key === 'roturier') {
-		setRoturierCycleEnabled(value);
+		setRoturierCycleEnabled(value, options?.showCycleAnimation ?? true);
 	}
 
 	if (snapshot && previous !== value) {

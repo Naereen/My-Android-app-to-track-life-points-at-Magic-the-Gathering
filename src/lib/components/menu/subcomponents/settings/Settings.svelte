@@ -335,9 +335,12 @@
 		const target = e.currentTarget as HTMLInputElement;
 		const enabled = !!target.checked;
 		setEnableRoturierMode(enabled);
-		if (!enabled) {
-			setRoturierCycleEnabled(false);
-			setPlayerStatusBoolean(1, 'roturier', false);
+		if (enabled) {
+			setRoturierCycleEnabled(true, false);
+			setPlayerStatusBoolean(1, 'roturier', true, { showCycleAnimation: false });
+		} else {
+			setRoturierCycleEnabled(false, false);
+			setPlayerStatusBoolean(1, 'roturier', false, { showCycleAnimation: false });
 		}
 	};
 

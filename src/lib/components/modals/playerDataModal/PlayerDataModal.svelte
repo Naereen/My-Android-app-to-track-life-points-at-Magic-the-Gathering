@@ -1636,7 +1636,8 @@
 													'roturier',
 													!(
 														$players[$playerModalData.playerId - 1].statusEffects?.roturier ?? false
-													)
+													),
+													{ showCycleAnimation: false }
 												)}
 										/>
 										<span aria-hidden="true">🌾</span>

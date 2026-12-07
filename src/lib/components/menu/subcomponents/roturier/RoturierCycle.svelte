@@ -48,5 +48,11 @@
 	title="Roturier"
 	class="px-2 py-1 rounded-3xl bg-gray-800 text-white min-w-[2.5rem] h-10 flex items-center justify-center"
 >
-	<span class="text-lg leading-none">{$appState.roturierPhase === 'recolte' ? '🌾' : '📚'}</span>
+	<span class="text-lg leading-none">
+		{$appState.roturierPhaseChanged
+			? $appState.roturierPhase === 'recolte'
+				? '🌾'
+				: '📚'
+			: '🌾/📚'}
+	</span>
 </button>

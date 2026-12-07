@@ -138,7 +138,8 @@ describe('game reset state', () => {
 			dayNightCycleEnabled: false,
 			dayNightPhase: 'day',
 			roturierCycleEnabled: false,
-			roturierPhase: 'recolte',
+			roturierPhase: 'culture',
+			roturierPhaseChanged: false,
 			currentTurn: -1,
 			turnCount: 0,
 			startingPlayerIndex: null
@@ -275,7 +276,7 @@ describe('game reset state', () => {
 
 		expect(get(appState).dayNightCycleEnabled).toBe(false);
 		expect(get(appState).roturierCycleEnabled).toBe(true);
-		expect(get(appState).roturierPhase).toBe('recolte');
+		expect(get(appState).roturierPhase).toBe('culture');
 	});
 
 	it('toggling each shared status boolean does not change the other cycle', () => {

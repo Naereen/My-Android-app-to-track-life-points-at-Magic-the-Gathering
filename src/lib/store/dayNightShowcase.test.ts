@@ -36,7 +36,8 @@ describe('day/night showcase overlay', () => {
 			dayNightCycleEnabled: false,
 			dayNightPhase: 'day',
 			roturierCycleEnabled: false,
-			roturierPhase: 'recolte',
+			roturierPhase: 'culture',
+			roturierPhaseChanged: false,
 			currentTurn: -1,
 			turnCount: 0,
 			startingPlayerIndex: null

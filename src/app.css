@@ -69,17 +69,17 @@
 		padding-bottom: max(64px, env(safe-area-inset-bottom, var(--safe-area-inset-bottom, 0px)));
 	}
 
-	@media (max-width: 640px) {
+	/* Keep the font size stable on smaller screens */
+	@media (max-width: 480px) {
 		html {
-			/* Smaller font size on small screens */
 			font-size: small;
 		}
 	}
 
-	@media (max-width: 480px) {
+	/* Larger font size on larger screens */
+	@media (min-width: 600px) {
 		html {
-			/* Keep the font size stable on smaller screens */
-			font-size: small;
+			font-size: normal;
 		}
 	}
 

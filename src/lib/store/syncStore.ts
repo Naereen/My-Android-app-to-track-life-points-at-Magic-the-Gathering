@@ -34,7 +34,8 @@ const SYNCED_APP_STATE_KEYS = [
 	'dayNightCycleEnabled',
 	'dayNightPhase',
 	'roturierCycleEnabled',
-	'roturierPhase'
+	'roturierPhase',
+	'roturierPhaseChanged'
 ] as const;
 
 /**

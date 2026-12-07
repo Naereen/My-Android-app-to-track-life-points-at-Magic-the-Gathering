@@ -340,7 +340,7 @@
 	"prevent_screen_sleep": "Toujours garder l'écran allumé",
 	"prevent_screen_sleep_help": "Empêche l'écran de s'éteindre tant que l'application est active",
 	"show_bounty_menu_button": "🎯 Afficher le mode « Primes »",
-	"bounty_mode_enabled": "🎯 Activer le mode « Primes »",
+	"bounty_mode_enabled": "🎯 Afficher le mode « Primes »",
 	"bounty_menu": "Primes",
 	"bounty_explanation": "Le mode Primes est une variante Commander décontractée issue de l'extension Les Hors-la-loi de Croisetonnerre. Mélangez au moins 6 cartes Prime uniques, face cachée. À partir du troisième tour, révélez-en une par tour. Réclamez-la pendant votre tour pour obtenir une récompense !",
 	"bounty_wiki_link": "Lire les règles du mode Primesvsur MTG Wiki",

@@ -142,7 +142,8 @@ const reverseEntry = (entry: GameHistoryEntry) => {
 				return {
 					...current,
 					roturierPhase:
-						typeof entry.payload.from === 'string' ? entry.payload.from : current.roturierPhase
+						typeof entry.payload.from === 'string' ? entry.payload.from : current.roturierPhase,
+					roturierPhaseChanged: true
 				};
 			}
 			return current;

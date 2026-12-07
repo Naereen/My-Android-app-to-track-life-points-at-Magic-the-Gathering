@@ -42,10 +42,11 @@ export const appState = persist('appState', {
 	dayNightCycleEnabled: false,
 	dayNightPhase: 'day' as 'day' | 'night',
 	roturierCycleEnabled: false,
-	roturierPhase: 'recolte' as RoturierPhase,
+	roturierPhase: 'culture' as RoturierPhase,
+	roturierPhaseChanged: false,
 	// index of the current player's turn (0-based). Default to -1, to indicate no turn yet.
 	currentTurn: -1,
-	// number of turns played. 0 = not started, otherwise 1..99
+	// number of turns played. 0 = not started, otherwise increments without a fixed upper bound
 	turnCount: 0,
 	// index of the starting player for the current round tracking
 	startingPlayerIndex: null as number | null
@@ -138,19 +139,27 @@ export const toggleDayNightPhase = () => {
 /**
  * Enables/disables the shared Roturier phase cycle.
  */
-export const setRoturierCycleEnabled = (enabled: boolean) => {
+export const setRoturierCycleEnabled = (enabled: boolean, showCycleAnimation = true) => {
 	const currentState = get(appState);
 	const nextPhase = enabled
-		? ((currentState.roturierPhase ?? 'recolte') as RoturierPhase)
-		: 'recolte';
+		? showCycleAnimation
+			? ((currentState.roturierPhase ?? 'recolte') as RoturierPhase)
+			: getRoturierPhaseForTurn(currentState.turnCount || 0)
+		: 'culture';
+	lastSyncedRoturierTurn = enabled ? currentState.turnCount || 0 : 0;
 
 	appState.update((data) => ({
 		...data,
 		roturierCycleEnabled: enabled,
-		roturierPhase: nextPhase
+		roturierPhase: nextPhase,
+		roturierPhaseChanged: enabled
+			? showCycleAnimation
+				? (data.roturierPhaseChanged ?? false)
+				: (currentState.turnCount || 0) >= 2
+			: false
 	}));
 
-	if (enabled && !currentState.roturierCycleEnabled) {
+	if (enabled && !currentState.roturierCycleEnabled && showCycleAnimation) {
 		showRoturierShowcase(nextPhase);
 	}
 	if (!enabled) hideRoturierShowcase();
@@ -164,6 +173,7 @@ export const toggleRoturierPhase = () => {
 		if (!data.roturierCycleEnabled) return data;
 		const nextPhase: RoturierPhase = data.roturierPhase === 'recolte' ? 'culture' : 'recolte';
 		showRoturierShowcase(nextPhase);
+		lastSyncedRoturierTurn = data.turnCount;
 		addGameHistoryEntry({
 			playerId: 0,
 			playerName: '',
@@ -174,7 +184,44 @@ export const toggleRoturierPhase = () => {
 				to: nextPhase
 			}
 		});
-		return { ...data, roturierPhase: nextPhase };
+		return { ...data, roturierPhase: nextPhase, roturierPhaseChanged: true };
+	});
+};
+
+export const getRoturierPhaseForTurn = (turnCount: number): RoturierPhase =>
+	turnCount <= 1 || turnCount % 2 === 1 ? 'culture' : 'recolte';
+
+let lastSyncedRoturierTurn = 0;
+
+/**
+ * Synchronizes the Roturier phase with game round/turn boundaries.
+ * Turn 1 is intentionally shown as Récolte without an animation.
+ */
+export const syncRoturierPhaseForTurn = (turnCount: number) => {
+	appState.update((data) => {
+		if (!data.roturierCycleEnabled || turnCount <= 0) return data;
+		if (lastSyncedRoturierTurn === turnCount) return data;
+		lastSyncedRoturierTurn = turnCount;
+
+		const nextPhase = getRoturierPhaseForTurn(turnCount);
+		if (turnCount === 1) {
+			return { ...data, roturierPhase: 'culture', roturierPhaseChanged: false };
+		}
+
+		showRoturierShowcase(nextPhase);
+		if (nextPhase !== data.roturierPhase) {
+			addGameHistoryEntry({
+				playerId: 0,
+				playerName: '',
+				kind: 'cycleChange',
+				payload: {
+					key: 'roturier',
+					from: data.roturierPhase,
+					to: nextPhase
+				}
+			});
+		}
+		return { ...data, roturierPhase: nextPhase, roturierPhaseChanged: true };
 	});
 };
 
@@ -209,7 +256,7 @@ export const setCurrentTurn = (
 		// If we moved back to the starting player, increment the turn counter
 		if (index === data.startingPlayerIndex && updateIsPositive) {
 			vibrate(50);
-			const nextCount = Math.max(0, Math.min(99, (data.turnCount || 0) + 1));
+			const nextCount = Math.max(0, (data.turnCount || 0) + 1);
 			newData.turnCount = nextCount;
 			return newData;
 		}
@@ -223,13 +270,15 @@ export const setCurrentTurn = (
 			!updateIsPositive
 		) {
 			vibrate(50);
-			const nextCount = Math.max(0, Math.min(99, (data.turnCount || 0) - 1));
+			const nextCount = Math.max(0, (data.turnCount || 0) - 1);
 			newData.turnCount = nextCount;
 			return newData;
 		}
 
 		return newData;
 	});
+
+	syncRoturierPhaseForTurn(get(appState).turnCount);
 
 	// Track cumulative time per player (independent of the turn timer setting)
 	try {
@@ -360,6 +409,7 @@ appState.update((data) => {
 		dayNightCycleEnabled: data.dayNightCycleEnabled ?? false,
 		dayNightPhase: data.dayNightPhase ?? 'day',
 		roturierCycleEnabled: data.roturierCycleEnabled ?? false,
-		roturierPhase: data.roturierPhase ?? 'recolte'
+		roturierPhase: data.roturierPhase ?? 'culture',
+		roturierPhaseChanged: data.roturierPhaseChanged ?? false
 	};
 });
