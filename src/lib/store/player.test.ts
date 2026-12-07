@@ -58,6 +58,7 @@ import {
 	detectWinnerIndex,
 	dismissFirstPlayerTouchSelection,
 	firstPlayerTouchSelection,
+	getNextStartingPlayerChoice,
 	manageLifeTotal,
 	players,
 	registerFirstPlayerSelectionTouch,
@@ -201,6 +202,12 @@ describe('game reset state', () => {
 			}))
 		);
 		expect(detectWinnerIndex(2)).toBeNull();
+	});
+
+	it('makes the loser start the next 2-player game', () => {
+		expect(getNextStartingPlayerChoice(0)).toBe(1);
+		expect(getNextStartingPlayerChoice(1)).toBe(0);
+		expect(getNextStartingPlayerChoice(null)).toBe(2);
 	});
 
 	it('disables day/night cycling when a game is reset', async () => {

@@ -1536,6 +1536,12 @@ export const detectWinnerIndex = (activePlayerCount: number): number | null => {
 	return survivors.length === 1 ? survivors[0].index : null;
 };
 
+export const getNextStartingPlayerChoice = (winnerIndex: number | null): number => {
+	if (winnerIndex === 0) return 1;
+	if (winnerIndex === 1) return 0;
+	return 2;
+};
+
 export const resetLifeTotals = async (alreadyConfirmed: boolean) => {
 	let resetProfiles = false;
 	let randomizeSeats = false;
@@ -1589,7 +1595,7 @@ export const resetLifeTotals = async (alreadyConfirmed: boolean) => {
 				(get(_)('reset_game_player2_starts') || '{player} starts').replace('{player}', player2Name),
 				get(_)('reset_game_random_start') || 'Random'
 			];
-			confirmOptions.radioDefaultValue = 2;
+			confirmOptions.radioDefaultValue = getNextStartingPlayerChoice(winnerIndex);
 		}
 
 		const currentPlayers = get(players).slice(0, playerCount);

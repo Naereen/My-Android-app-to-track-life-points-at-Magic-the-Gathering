@@ -33,6 +33,17 @@ describe('history modal browser-back handling', () => {
 		expect(source).toMatch(/class="[^"]*fixed[^"]*z-\[200\][^"]*bg-black\/70[^"]*"/);
 	});
 
+	it('renders winner selection before the next-start options', () => {
+		const source = readFileSync(
+			new URL('../components/modals/confirmModal/ConfirmModal.svelte', import.meta.url),
+			'utf8'
+		);
+
+		expect(source.indexOf('$confirmModalData.winnerRadioOptions')).toBeLessThan(
+			source.indexOf('$confirmModalData.radioOptions')
+		);
+	});
+
 	it('pushes a synthetic browser-history entry and closes the modal on back navigation', () => {
 		historyModalData.set({ isOpen: true, tab: 'life' });
 		pushHistoryModalHistoryEntry();

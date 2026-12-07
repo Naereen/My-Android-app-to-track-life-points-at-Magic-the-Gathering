@@ -459,7 +459,17 @@ Clicking on this (almost full-screen) display of that emblem should close the mo
 
 ## Dream/weird features, they'll never happen!
 
-### TODO: feat(stats): improve detection of winner/draw of games when resetting them, actively ask who was the winner if the detection fails, and display nice statistics over the past games in a dedicated view
+### TODO: bug: trying to fix the issue with the background (image/gradient) being not visible when a player is K.O.
+
+In any layout, the "K.O." player dark overlay should be clearly visible, with a strong "z-index" (below the dark gray overlay).
+
+Right now: when a player is K.O., its background (color gradient or color background) panel is NOT shown as grayed or darker. I want that feature.
+
+~~Instead, right now, a fully dark gray overlay is shown, and its background is no longer visible.~~ That was the old behavior.
+
+TODO: fix that, implement that feature!
+
+### DONE: feat(stats): improve detection of winner/draw of games when resetting them, actively ask who was the winner if the detection fails, and display nice statistics over the past games in a dedicated view
 
 [See issue #194](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/issues/194)
 

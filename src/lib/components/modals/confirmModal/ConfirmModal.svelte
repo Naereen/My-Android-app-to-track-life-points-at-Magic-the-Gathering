@@ -10,6 +10,7 @@
 	let radioValue: number = 0;
 	let winnerRadioValue: number = 0;
 	let previousIsOpen = false;
+	let previousWinnerRadioValue = -1;
 
 	// Reset checkbox and radio values only when modal transitions from closed to open
 	$: if ($confirmModalData.isOpen && !previousIsOpen) {
@@ -23,9 +24,25 @@
 		}
 		radioValue = $confirmModalData.radioDefaultValue ?? 0;
 		winnerRadioValue = $confirmModalData.winnerRadioDefaultValue ?? 0;
+		previousWinnerRadioValue = winnerRadioValue;
 		previousIsOpen = true;
 	} else if (!$confirmModalData.isOpen) {
 		previousIsOpen = false;
+		previousWinnerRadioValue = -1;
+	}
+
+	$: if (
+		$confirmModalData.isOpen &&
+		$confirmModalData.winnerRadioOptions &&
+		$confirmModalData.winnerRadioOptions.length > 0 &&
+		winnerRadioValue !== previousWinnerRadioValue
+	) {
+		previousWinnerRadioValue = winnerRadioValue;
+		if ($confirmModalData.radioOptions?.length === 3) {
+			if (winnerRadioValue === 0) radioValue = 1;
+			else if (winnerRadioValue === 1) radioValue = 0;
+			else radioValue = 2;
+		}
 	}
 
 	/**
@@ -97,25 +114,6 @@
 						</div>
 					{/if}
 				{/if}
-				{#if $confirmModalData.radioOptions && $confirmModalData.radioOptions.length > 0}
-					<div class="mb-4 flex flex-col items-start gap-2">
-						{#if $confirmModalData.radioGroupLabel}
-							<p class="text-sm font-semibold">{$confirmModalData.radioGroupLabel}</p>
-						{/if}
-						{#each $confirmModalData.radioOptions as option, i}
-							<div class="flex items-center gap-2">
-								<input
-									type="radio"
-									id={'confirm-radio-' + i}
-									name="confirm-radio-group"
-									value={i}
-									bind:group={radioValue}
-								/>
-								<label for={'confirm-radio-' + i} class="text-sm">{option}</label>
-							</div>
-						{/each}
-					</div>
-				{/if}
 				{#if $confirmModalData.winnerRadioOptions && $confirmModalData.winnerRadioOptions.length > 0}
 					<div class="mb-4 flex flex-col items-start gap-2">
 						{#if $confirmModalData.winnerRadioGroupLabel}
@@ -131,6 +129,25 @@
 									bind:group={winnerRadioValue}
 								/>
 								<label for={'confirm-winner-radio-' + i} class="text-sm">{option}</label>
+							</div>
+						{/each}
+					</div>
+				{/if}
+				{#if $confirmModalData.radioOptions && $confirmModalData.radioOptions.length > 0}
+					<div class="mb-4 flex flex-col items-start gap-2">
+						{#if $confirmModalData.radioGroupLabel}
+							<p class="text-sm font-semibold">{$confirmModalData.radioGroupLabel}</p>
+						{/if}
+						{#each $confirmModalData.radioOptions as option, i}
+							<div class="flex items-center gap-2">
+								<input
+									type="radio"
+									id={'confirm-radio-' + i}
+									name="confirm-radio-group"
+									value={i}
+									bind:group={radioValue}
+								/>
+								<label for={'confirm-radio-' + i} class="text-sm">{option}</label>
 							</div>
 						{/each}
 					</div>
