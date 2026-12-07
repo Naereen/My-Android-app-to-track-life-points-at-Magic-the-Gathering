@@ -1,5 +1,5 @@
 import { get, writable, type Writable } from 'svelte/store';
-import { appSettings } from './appSettings';
+import { appSettings, getPoisonLethalLimit } from './appSettings';
 import { _ } from 'svelte-i18n'; // i18n language toggle
 import { showConfirm, selectRandomPlayer } from '$lib/store/modal';
 import {
@@ -35,6 +35,18 @@ import { recordCompletedGame } from './savedGames';
 import { secureRandomInt, secureShuffle } from '$lib/utils/cryptoRandom';
 import { lifeTotalJsonReviver, MAX_LIFE_TOTAL } from '$lib/utils/lifeTotal';
 import { triggerFunMessage } from './funMessages';
+import {
+	recordAchievementElimination,
+	recordAchievementLifeGain,
+	recordAchievementPoisonKill,
+	recordAchievementMatchWinner,
+	recordAchievementPerfectDraw,
+	recordAchievementDamageDealt,
+	recordAchievementPoisonCounter,
+	recordAchievementCommanderDamage,
+	recordAchievementStatus,
+	resetAchievementTurnTracking
+} from './achievements';
 // import { chooseRandom, doSearch } from '$lib/components/modals/playerDataModal/PlayerDataModal';
 
 const playerBaseName = get(_)('player') || 'Player';
@@ -1107,6 +1119,7 @@ export const setPlayerStatusBoolean = (
 	}
 
 	if (snapshot && previous !== value) {
+		if (value) recordAchievementStatus(key);
 		addGameHistoryEntry({
 			playerId: snapshot.id,
 			playerName: snapshot.playerName,
@@ -1250,6 +1263,7 @@ export const setPlayerPoison = (playerId: number, amount: number, mergeKey?: str
 	const beforePlayers = get(players);
 	const targetBefore = beforePlayers.find((player) => player.id === playerId);
 	const previous = Number(targetBefore?.poison ?? 0);
+	const poisonLimit = getPoisonLethalLimit(get(appSettings).startingLifeTotal);
 	const snapshot = getPlayerSnapshot(playerId);
 	const autoMergeKey =
 		mergeKey ??
@@ -1283,6 +1297,10 @@ export const setPlayerPoison = (playerId: number, amount: number, mergeKey?: str
 
 		playGameplaySound(amount > previous ? 'statusUp' : 'statusDown');
 	}
+	if (amount >= poisonLimit && previous < poisonLimit) {
+		recordAchievementPoisonKill(playerId, get(appState).currentTurn);
+	}
+	recordAchievementPoisonCounter(amount);
 };
 
 export const setCommanderDamage = (
@@ -1372,6 +1390,7 @@ export const setCommanderDamage = (
 	if (options?.recordSnapshot !== false) {
 		recordSnapshot(get(players));
 	}
+	recordAchievementCommanderDamage(newAmount);
 };
 
 export const applyCommanderCombatDamage = (
@@ -1664,6 +1683,9 @@ export const resetLifeTotals = async (alreadyConfirmed: boolean) => {
 	}
 
 	const startingLifeTotal = get(appSettings).startingLifeTotal;
+	if (winnerIndex !== null) {
+		recordAchievementMatchWinner();
+	}
 	const shouldKeepGlobalTimerRunning =
 		isTwoPlayerMode && get(appSettings).globalGameTimerEnabled && startingPlayerChoice !== 2;
 
@@ -1672,6 +1694,9 @@ export const resetLifeTotals = async (alreadyConfirmed: boolean) => {
 	const currentTurnStats = get(turnTimeStats);
 	const currentAppState = get(appState);
 	if (currentLifeHistory.length >= 2) {
+		if (winnerIndex === null) {
+			recordAchievementPerfectDraw();
+		}
 		const firstSnapshot = currentLifeHistory[0];
 		const lastSnapshot = currentLifeHistory[currentLifeHistory.length - 1];
 		const startTs = firstSnapshot.timestamp;
@@ -1704,6 +1729,7 @@ export const resetLifeTotals = async (alreadyConfirmed: boolean) => {
 	clearGameHistory();
 	clearLifeHistory();
 	resetTurnTimeStats();
+	resetAchievementTurnTracking();
 	addGameHistoryEntry({
 		playerId: 0,
 		playerName: '',
@@ -1869,6 +1895,21 @@ export const setPlayerLifeTotal = (playerId: number, amount: number) => {
 
 	const newLifeTotal = get(players).find((player) => player.id === playerId)?.lifeTotal;
 	if (newLifeTotal !== undefined && newLifeTotal !== oldLifeTotal) {
+		if (amount > 0) {
+			recordAchievementLifeGain(
+				playerId,
+				amount,
+				get(appState).currentTurn,
+				oldLifeTotal,
+				newLifeTotal
+			);
+		} else {
+			recordAchievementDamageDealt(Math.abs(amount), get(appState).currentTurn);
+		}
+		const updatedTarget = get(players).find((player) => player.id === playerId);
+		if (updatedTarget && isEliminated(updatedTarget)) {
+			recordAchievementElimination(playerId, get(appState).currentTurn);
+		}
 		if (amount >= 10) triggerFunMessage('bigLifeGain', playerId);
 		if (amount <= -10) triggerFunMessage('bigLifeDamage', playerId);
 		addGameHistoryEntry({
@@ -1926,6 +1967,21 @@ export const setPlayerLifeAbsolute = (playerId: number, value: number) => {
 
 	// Show a temporary diff indicator similar to incremental changes
 	if (diff !== 0) {
+		if (diff > 0) {
+			recordAchievementLifeGain(
+				playerId,
+				diff,
+				get(appState).currentTurn,
+				player.lifeTotal,
+				newLifeTotal
+			);
+		} else {
+			recordAchievementDamageDealt(Math.abs(diff), get(appState).currentTurn);
+		}
+		const updatedTarget = get(players).find((player) => player.id === playerId);
+		if (updatedTarget && isEliminated(updatedTarget)) {
+			recordAchievementElimination(playerId, get(appState).currentTurn);
+		}
 		if (diff >= 10) triggerFunMessage('bigLifeGain', playerId);
 		if (diff <= -10) triggerFunMessage('bigLifeDamage', playerId);
 		addGameHistoryEntry({
@@ -2076,6 +2132,20 @@ export const manageLifeTotal = (
 
 	const targetAfter = get(players).find((player) => player.id === playerId);
 	if (targetAfter && targetAfter.lifeTotal !== targetBefore.lifeTotal) {
+		if (type === 'add') {
+			recordAchievementLifeGain(
+				playerId,
+				amount,
+				get(appState).currentTurn,
+				targetBefore.lifeTotal,
+				targetAfter.lifeTotal
+			);
+		} else if (type === 'subtract') {
+			recordAchievementDamageDealt(amount, get(appState).currentTurn);
+		}
+		if (isEliminated(targetAfter)) {
+			recordAchievementElimination(playerId, get(appState).currentTurn);
+		}
 		setTempLifeDiff(playerId, type, Math.abs(targetAfter.lifeTotal - targetBefore.lifeTotal));
 		queueLifeBurst(playerId, type, amount);
 

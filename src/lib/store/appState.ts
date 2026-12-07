@@ -8,6 +8,7 @@ import { addGameHistoryEntry } from './gameHistory';
 import { startTurnFor, endCurrentTurn } from './turnTimeStats';
 import { hideDayNightShowcase, showDayNightShowcase, type DayNightPhase } from './dayNightShowcase';
 import { hideRoturierShowcase, showRoturierShowcase, type RoturierPhase } from './roturierShowcase';
+import { beginAchievementTurn, recordAchievementTurnCount } from './achievements';
 
 export interface StreamGameState {
 	// `names`/`lifeTotals` are the canonical modern payload fields.
@@ -246,6 +247,7 @@ export const setCurrentTurn = (
 	updateIsPositive: boolean,
 	forceTimerReset = false
 ) => {
+	beginAchievementTurn(index);
 	appState.update((data) => {
 		const newData = { ...data, currentTurn: index } as any;
 
@@ -258,6 +260,7 @@ export const setCurrentTurn = (
 		if (data.startingPlayerIndex === null) {
 			newData.startingPlayerIndex = index;
 			newData.turnCount = 1;
+			recordAchievementTurnCount(1);
 			return newData;
 		}
 
@@ -266,6 +269,7 @@ export const setCurrentTurn = (
 			vibrate(50);
 			const nextCount = Math.max(0, (data.turnCount || 0) + 1);
 			newData.turnCount = nextCount;
+			recordAchievementTurnCount(nextCount);
 			return newData;
 		}
 

@@ -418,6 +418,10 @@ export const scryfallModalData = writable<ScryfallModalState>(initialScryfallMod
 export const openScryfallModal = () => scryfallModalData.set({ isOpen: true });
 export const closeScryfallModal = () => scryfallModalData.set({ isOpen: false });
 
+export const achievementsModalOpen = writable(false);
+export const openAchievementsModal = () => achievementsModalOpen.set(true);
+export const closeAchievementsModal = () => achievementsModalOpen.set(false);
+
 export const respondConfirm = (
 	value: boolean,
 	checkboxValue?: boolean | boolean[],

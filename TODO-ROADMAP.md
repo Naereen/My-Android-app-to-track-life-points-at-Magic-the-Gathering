@@ -459,6 +459,29 @@ Clicking on this (almost full-screen) display of that emblem should close the mo
 
 ## Dream/weird features, they'll never happen!
 
+### DONE: try to examine and understand, and possibly fix, the different errors in `npm run check`
+
+Apparently there is 5 errors right now, in the log of the `npm run check` command, that are not yet fixed. I need to examine them and understand what is causing them, and possibly fix them. This can be a very useful feature, as it allows to ensure that the app is working correctly and that there are no errors in the code, which can prevent bugs and crashes during gameplay.
+
+> What remains is a list of 75 warnings, that are not yet fixed.
+
+I need to examine them and understand what is causing them, and possibly fix them. All these warnings are related to the A11y (Accessibility) of the app, and they can be very useful to ensure that the app is accessible to all players, including those with disabilities. I need to examine them and understand what is causing them, and possibly fix them. This cannot be my priority.
+
+### TODO: feat: implement a short list of successes (like for games on Steam), to be discovered slowly and to be won one-by-one.
+
+Some examples could be: "you killed 3+ opponents in one turn", "you gained 40+ life in one turn", "Sneaky Snake: you poisoned to death your 3+ opponents!", and so on.
+
+When the success is obtained, a small animation with confetti 🎊 🎊 🎊 should be displayed on the screen for a few seconds.
+
+Afterwards, for each success, it will be possible to see a success badge along with its description, in a dedicated window view, that can be open from the main Settings view.
+
+These successes should be stored in the local storage of the app, so that they can be displayed even after the app is closed and reopened.
+
+When reseting a game/match, the successes should not be reset, as they are not related to a specific game/match, but to the overall usage of the app.
+However, they should of course be reseted a soon as the "local storage" gets cleared (this action has the translation key `reset_local_storage`).
+
+The successes already won should be visible in some menu, accessible from the main settings menu, and should be displayed with a small icon and a short description of the success.
+
 ### DONE: feat/bug: rework entirely the logic behind the single and two-images backgrounds, for both Minimap and Player Horizontal & Vertical
 
 Right now, the single-image and dual-images backgrounds are almost always displayed INCORRECTLY!
@@ -486,7 +509,6 @@ Here the images are clearly cropped and centered incorrectly!
 
 The small Minimap (before clicking on them) are also showing background images not cropped/centered appropriately:
 <img width="293" height="583" alt="image" src="https://github.com/user-attachments/assets/191675f5-a168-4ac2-be93-60b14dc0ee9c" />
-
 
 ### DONE: feat: display fun messages for some events, like "Ahah take that!" for 10+ damage in one event, "Die, you fool!" for Commander damage, etc.
 

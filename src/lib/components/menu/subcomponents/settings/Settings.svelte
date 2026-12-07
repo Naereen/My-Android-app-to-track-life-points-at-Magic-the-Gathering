@@ -48,7 +48,12 @@
 	import Arrow from '$lib/assets/icons/Arrow.svelte';
 	import { formatLifeTotalLabel } from '$lib/utils/lifeTotal';
 	import { resetLifeTotals, setPlayerStatusBoolean } from '$lib/store/player';
-	import { showConfirm, openScryfallModal, openSyncModal } from '$lib/store/modal';
+	import {
+		showConfirm,
+		openScryfallModal,
+		openSyncModal,
+		openAchievementsModal
+	} from '$lib/store/modal';
 	import {
 		setAllowNegativeLife,
 		setPreventScreenSleep,
@@ -86,7 +91,9 @@
 				'players',
 				'emblemState',
 				'vanguardState',
-				'gameHistory'
+				'gameHistory',
+				'achievements',
+				'achievementProgress'
 			].forEach((k) => localStorage.removeItem(k));
 		} catch (e) {
 			// ignore
@@ -1736,8 +1743,13 @@
 
 		<hr class="border-gray-700 mx-4 mt-2 mb-3" />
 
-		<!-- Reset local storage placed at the bottom so user can scroll to it -->
-		<div class="flex justify-center px-4 pb-8">
+		<div class="flex flex-col items-center gap-3 px-4 pb-8">
+			<button
+				class="bg-yellow-800 hover:bg-yellow-700 text-white px-6 py-2 rounded-full text-sm font-medium"
+				on:click={openAchievementsModal}
+			>
+				🏆 {$_('achievements')}
+			</button>
 			<button
 				class="bg-red-900 hover:bg-red-800 text-white px-6 py-2 rounded-full text-sm font-medium"
 				on:click={resetLocalStorage}

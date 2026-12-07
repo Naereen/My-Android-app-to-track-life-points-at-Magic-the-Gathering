@@ -41,6 +41,9 @@
 	import SyncModal from '$lib/components/modals/syncModal/SyncModal.svelte';
 	import { syncModalOpen } from '$lib/store/modal';
 	import FunMessageToast from '$lib/components/shared/funMessageToast/FunMessageToast.svelte';
+	import AchievementsModal from '$lib/components/modals/achievementsModal/AchievementsModal.svelte';
+	import AchievementNotification from '$lib/components/shared/achievementNotification/AchievementNotification.svelte';
+	import { achievementsModalOpen } from '$lib/store/modal';
 
 	$: innerWidth = 0;
 	import { onMount, onDestroy } from 'svelte';
@@ -326,8 +329,12 @@
 	{#if $syncModalOpen}
 		<SyncModal />
 	{/if}
+	{#if $achievementsModalOpen}
+		<AchievementsModal />
+	{/if}
 	<DayNightShowcase />
 	<RoturierShowcase />
+	<AchievementNotification />
 	<FirstPlayerTouchSelectionModal />
 	<FunMessageToast globalMode />
 </div>
