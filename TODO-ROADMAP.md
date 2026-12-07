@@ -459,7 +459,36 @@ Clicking on this (almost full-screen) display of that emblem should close the mo
 
 ## Dream/weird features, they'll never happen!
 
-### DONE: feat: 🗯️ display fun messages for some events, like "Ahah take that!" for 10+ damage in one event, "Die, you fool!" for Commander damage, etc.
+### TODO: feat/bug: rework entirely the logic behind the single and two-images backgrounds, for both Minimap and Player Horizontal & Vertical
+
+Right now, the single-image and dual-images backgrounds are almost always displayed INCORRECTLY!
+
+I'll include some screenshots:
+
+#### A first example
+Here for the player facing right (Kasmina), we first observe the main board state:
+<img width="581" height="805" alt="image" src="https://github.com/user-attachments/assets/bf80816c-9088-4120-bbc7-326b32a72448" />
+
+Then how its Minimap is displayed:
+<img width="492" height="648" alt="image" src="https://github.com/user-attachments/assets/9b03149a-95bb-4fdb-a7bd-56ec64d268bc" />
+We can easily understand the issue: the background image of each player is not always displayed correctly (right/left facing HorizontalPlayer are okay, bottom/top facing VerticalPlayer are not okay).
+
+#### A second example
+In this example, we changed the layout of the four-players pod from 1-by-2-by-1 to 2-by-2, and first of all we observe that the heads of each Planeswalkers (the background images) is missing:
+<img width="622" height="830" alt="image" src="https://github.com/user-attachments/assets/13c6824b-8c14-41dc-8553-bb8d210eef3d" />
+This helps to understand that the images are not cropped/centered correctly!
+
+With the same layout, but for a different size of screen (corresponding to a recent smartphone with a very narrow and tall screen):
+<img width="487" height="1057" alt="image" src="https://github.com/user-attachments/assets/8a39ca76-7fbe-40ba-a872-292815d4cdc1" />
+Here the images are clearly cropped and centered incorrectly!
+
+The small Minimap (before clicking on them) are also showing background images not cropped/centered appropriately:
+<img width="293" height="583" alt="image" src="https://github.com/user-attachments/assets/191675f5-a168-4ac2-be93-60b14dc0ee9c" />
+
+#### TODO: try to fix these issues in the CSS code (most likely, @app.css !) or @PlayerVertical.svelte and @PlayerVertical.svelte directly.
+
+
+### DONE: feat: display fun messages for some events, like "Ahah take that!" for 10+ damage in one event, "Die, you fool!" for Commander damage, etc.
 
 1. [x] Event catalog: major life gain, major life damage, commander damage changes, player K.O., and victory when only one player remains.
 2. [x] English and translated message lists, with ten short randomized variants per event.
