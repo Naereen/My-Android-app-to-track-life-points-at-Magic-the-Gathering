@@ -459,13 +459,14 @@ Clicking on this (almost full-screen) display of that emblem should close the mo
 
 ## Dream/weird features, they'll never happen!
 
-### TODO: feat/bug: rework entirely the logic behind the single and two-images backgrounds, for both Minimap and Player Horizontal & Vertical
+### DONE: feat/bug: rework entirely the logic behind the single and two-images backgrounds, for both Minimap and Player Horizontal & Vertical
 
 Right now, the single-image and dual-images backgrounds are almost always displayed INCORRECTLY!
 
 I'll include some screenshots:
 
 #### A first example
+
 Here for the player facing right (Kasmina), we first observe the main board state:
 <img width="581" height="805" alt="image" src="https://github.com/user-attachments/assets/bf80816c-9088-4120-bbc7-326b32a72448" />
 
@@ -474,6 +475,7 @@ Then how its Minimap is displayed:
 We can easily understand the issue: the background image of each player is not always displayed correctly (right/left facing HorizontalPlayer are okay, bottom/top facing VerticalPlayer are not okay).
 
 #### A second example
+
 In this example, we changed the layout of the four-players pod from 1-by-2-by-1 to 2-by-2, and first of all we observe that the heads of each Planeswalkers (the background images) is missing:
 <img width="622" height="830" alt="image" src="https://github.com/user-attachments/assets/13c6824b-8c14-41dc-8553-bb8d210eef3d" />
 This helps to understand that the images are not cropped/centered correctly!
@@ -484,8 +486,6 @@ Here the images are clearly cropped and centered incorrectly!
 
 The small Minimap (before clicking on them) are also showing background images not cropped/centered appropriately:
 <img width="293" height="583" alt="image" src="https://github.com/user-attachments/assets/191675f5-a168-4ac2-be93-60b14dc0ee9c" />
-
-#### TODO: try to fix these issues in the CSS code (most likely, @app.css !) or @PlayerVertical.svelte and @PlayerVertical.svelte directly.
 
 
 ### DONE: feat: display fun messages for some events, like "Ahah take that!" for 10+ damage in one event, "Die, you fool!" for Commander damage, etc.
@@ -504,8 +504,7 @@ The small Minimap (before clicking on them) are also showing background images n
 6. [x] Translated for every locale included in the app.
 7. [x] The fun message is displayed inside the affected player's background with the player's corresponding orientation (0°, 180°, +90°, or -90°). For example, in the two-players mode, I want the message to be displayed in the background of the player who received the damage (for instance the opponent), and not always in the background of the player facing the orientation of the phone (main player). This can be a fun and visually appealing feature, as it allows players to see the messages in their own backgrounds.
 
-8. [ ] The messages should not be fixed inside a player's panel, as soon as there are 5/6/7/8+ players: the player's panel is simply too small in such settings. In such cases, the "fun messages" should be displayed in the entirety of the screen, but with the proper rotation still.
-
+8. [x] The messages are fixed across the screen center for 3/4/5/6/7/8+ players, where player panels are too small. The centered message uses the affected player's seat rotation.
 
 ### DONE: feat: add a pulse or burning CSS overlay effect on a player's panel in the main UI, as soon as he/she is in a "dangerous near-death position".
 

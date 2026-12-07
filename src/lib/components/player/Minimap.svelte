@@ -299,6 +299,7 @@
 
 	$: seatOrientations = getSeatOrientations(numberOfPlayers, layout);
 
+	$: tileTextRotation = !fromPlayerDataModal && orientation === 'left' ? '180deg' : '0deg';
 	const isRotated90deg = orientation === 'right' || orientation === 'left';
 
 	$: minimapWidthRem = fromPlayerDataModal
@@ -520,6 +521,7 @@
 					{/if}
 					<div
 						class="relative z-10 flex h-full w-full items-center justify-center px-0.5 text-center text-[0.85rem] font-semibold leading-none text-white"
+						style={`transform: rotate(${tileTextRotation}); transform-origin: center;`}
 					>
 						{#if shouldShowMe(tile.targetIndex)}
 							<span class="text-[0.60rem]">
