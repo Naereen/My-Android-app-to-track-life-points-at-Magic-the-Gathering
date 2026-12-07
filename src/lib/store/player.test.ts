@@ -55,6 +55,7 @@ import { lifeHistory } from './lifeHistory';
 import {
 	applyCommanderCombatDamage,
 	assignRandomTreacheryForGame,
+	detectWinnerIndex,
 	dismissFirstPlayerTouchSelection,
 	firstPlayerTouchSelection,
 	manageLifeTotal,
@@ -181,6 +182,25 @@ describe('game reset state', () => {
 				isDead: false
 			}
 		]);
+	});
+
+	it('detects one surviving player and treats multiple survivors as a draw candidate', () => {
+		players.update((current) =>
+			current.map((player, index) => ({
+				...player,
+				lifeTotal: index === 0 ? 12 : 0
+			}))
+		);
+		expect(detectWinnerIndex(2)).toBe(0);
+
+		players.update((current) =>
+			current.map((player) => ({
+				...player,
+				lifeTotal: 20,
+				isDead: false
+			}))
+		);
+		expect(detectWinnerIndex(2)).toBeNull();
 	});
 
 	it('disables day/night cycling when a game is reset', async () => {

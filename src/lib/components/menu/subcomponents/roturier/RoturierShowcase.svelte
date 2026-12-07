@@ -35,14 +35,17 @@
 	const loadCardImage = async (phase: 'recolte' | 'culture') => {
 		if (loadedPhase === phase) return;
 		loadedPhase = phase;
-		const key = phase;
+		const key = phase === 'recolte' ? 'soa51' : 'blb246';
 		const cached = readCache(key);
 		if (cached) {
 			phaseImages = { ...phaseImages, [phase]: cached };
 			return;
 		}
 
-		const imageUrl = await fetchCardArtBySetCollector('soa', phase === 'recolte' ? '51' : '22');
+		const imageUrl =
+			phase === 'recolte'
+				? await fetchCardArtBySetCollector('soa', '51')
+				: await fetchCardArtBySetCollector('blb', '246');
 		if (imageUrl) {
 			writeCache(key, imageUrl);
 			phaseImages = { ...phaseImages, [phase]: imageUrl };

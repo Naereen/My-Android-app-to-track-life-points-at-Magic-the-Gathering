@@ -8,6 +8,7 @@
 
 	let checkboxValues: boolean[] = [];
 	let radioValue: number = 0;
+	let winnerRadioValue: number = 0;
 	let previousIsOpen = false;
 
 	// Reset checkbox and radio values only when modal transitions from closed to open
@@ -21,6 +22,7 @@
 			checkboxValues = [Array.isArray(def) ? (def[0] ?? false) : (def ?? false)];
 		}
 		radioValue = $confirmModalData.radioDefaultValue ?? 0;
+		winnerRadioValue = $confirmModalData.winnerRadioDefaultValue ?? 0;
 		previousIsOpen = true;
 	} else if (!$confirmModalData.isOpen) {
 		previousIsOpen = false;
@@ -42,14 +44,14 @@
 {#if $confirmModalData.isOpen}
 	<div
 		class="fixed inset-0 z-[200] flex items-center justify-center bg-black/70"
-		on:click={() => respondConfirm(false, getCheckboxValue(), radioValue)}
+		on:click={() => respondConfirm(false, getCheckboxValue(), radioValue, winnerRadioValue)}
 		role="button"
 		aria-label="close dialog"
 		tabindex="0"
 		on:keydown={(e) => {
 			if (e.key === 'Enter' || e.key === ' ') {
 				e.preventDefault();
-				respondConfirm(false, getCheckboxValue(), radioValue);
+				respondConfirm(false, getCheckboxValue(), radioValue, winnerRadioValue);
 			}
 		}}
 	>
@@ -60,14 +62,14 @@
 			tabindex="0"
 			on:keydown={(e) => {
 				if (e.key === 'Escape') {
-					respondConfirm(false, getCheckboxValue(), radioValue);
+					respondConfirm(false, getCheckboxValue(), radioValue, winnerRadioValue);
 				}
 			}}
 			class="bg-white max-w-[85%] w-11/12 max-h-120 rounded-[1rem] flex flex-col justify-center items-center text-black p-5 relative overflow-y-auto"
 		>
 			<button
 				class="absolute right-3 top-3"
-				on:click={() => respondConfirm(false, getCheckboxValue(), radioValue)}
+				on:click={() => respondConfirm(false, getCheckboxValue(), radioValue, winnerRadioValue)}
 				on:contextmenu|preventDefault
 				draggable="false"><X /></button
 			>
@@ -114,15 +116,34 @@
 						{/each}
 					</div>
 				{/if}
+				{#if $confirmModalData.winnerRadioOptions && $confirmModalData.winnerRadioOptions.length > 0}
+					<div class="mb-4 flex flex-col items-start gap-2">
+						{#if $confirmModalData.winnerRadioGroupLabel}
+							<p class="text-sm font-semibold">{$confirmModalData.winnerRadioGroupLabel}</p>
+						{/if}
+						{#each $confirmModalData.winnerRadioOptions as option, i}
+							<div class="flex items-center gap-2">
+								<input
+									type="radio"
+									id={'confirm-winner-radio-' + i}
+									name="confirm-winner-radio-group"
+									value={i}
+									bind:group={winnerRadioValue}
+								/>
+								<label for={'confirm-winner-radio-' + i} class="text-sm">{option}</label>
+							</div>
+						{/each}
+					</div>
+				{/if}
 				<div class="flex gap-4 justify-center">
 					<button
 						class="px-4 py-2 rounded-lg text-lg bg-gray-200"
-						on:click={() => respondConfirm(false, getCheckboxValue(), radioValue)}
+						on:click={() => respondConfirm(false, getCheckboxValue(), radioValue, winnerRadioValue)}
 						>{cancelText}</button
 					>
 					<button
 						class="px-4 py-2 rounded-lg text-lg bg-cyan-600 text-white"
-						on:click={() => respondConfirm(true, getCheckboxValue(), radioValue)}
+						on:click={() => respondConfirm(true, getCheckboxValue(), radioValue, winnerRadioValue)}
 						>{confirmText}</button
 					>
 				</div>

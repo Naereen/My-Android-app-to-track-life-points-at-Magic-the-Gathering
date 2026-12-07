@@ -45,6 +45,16 @@
 	// Outcome distribution
 	$: wins = games.filter((g) => g.winnerIndex !== null).length;
 	$: draws = games.filter((g) => g.winnerIndex === null).length;
+	$: playerWinMap = games.reduce<Record<string, number>>((acc, game) => {
+		if (game.winnerIndex !== null) {
+			const winnerName = game.playerStats[game.winnerIndex]?.name?.trim();
+			if (winnerName) acc[winnerName] = (acc[winnerName] ?? 0) + 1;
+		}
+		return acc;
+	}, {});
+	$: playerWins = Object.entries(playerWinMap)
+		.map(([name, wins]) => ({ name, wins }))
+		.sort((left, right) => right.wins - left.wins || left.name.localeCompare(right.name));
 
 	// Starting player advantage: for each position (0-based), count how many
 	// times that position won, out of all games where that position was the first player.
@@ -85,6 +95,7 @@
 	$: outcomeSectionLabel = String($_('history_stats_outcome_section') || 'Outcomes');
 	$: winsLabel = String($_('history_stats_wins') || 'Games with a winner');
 	$: drawsLabel = String($_('history_stats_draws') || 'Draws');
+	$: playerWinsSectionLabel = String($_('history_stats_player_wins_section') || 'Player wins');
 	$: turnOrderSectionLabel = String(
 		$_('history_stats_turn_order_section') || 'Turn order advantage'
 	);
@@ -248,6 +259,26 @@
 				</li>
 			</ul>
 		</section>
+
+		{#if playerWins.length > 0}
+			<section>
+				<h3 class="mb-2 text-sm font-semibold uppercase tracking-wide text-gray-400">
+					{playerWinsSectionLabel}
+				</h3>
+				<ul class="space-y-1">
+					{#each playerWins as row (row.name)}
+						<li class="flex items-center justify-between rounded-lg bg-gray-900/70 px-4 py-2.5">
+							<span class="text-sm text-gray-200">{row.name}</span>
+							<span class="font-mono text-sm text-gray-400"
+								>{row.wins}
+								{gamesCountSuffix(row.wins)}
+								<span class="ml-2 font-semibold text-white">{pct(row.wins, wins)}%</span></span
+							>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
 
 		<!-- Player count distribution -->
 		{#if playerCounts.length > 1}

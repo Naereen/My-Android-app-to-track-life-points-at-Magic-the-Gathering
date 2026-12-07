@@ -1523,6 +1523,19 @@ const resetTimers: { [key: number]: ReturnType<typeof setTimeout> } = {};
  * @param {boolean} alreadyConfirmed Skip confirmation modal when `true`.
  * @returns {Promise<void>}
  */
+export const detectWinnerIndex = (activePlayerCount: number): number | null => {
+	const survivors = get(players)
+		.slice(0, activePlayerCount)
+		.map((player, index) => ({ player, index }))
+		.filter(
+			({ player }) =>
+				player.isDead !== true &&
+				player.lifeTotal > 0 &&
+				(typeof player.poison !== 'number' || player.poison < 10)
+		);
+	return survivors.length === 1 ? survivors[0].index : null;
+};
+
 export const resetLifeTotals = async (alreadyConfirmed: boolean) => {
 	let resetProfiles = false;
 	let randomizeSeats = false;
@@ -1531,6 +1544,17 @@ export const resetLifeTotals = async (alreadyConfirmed: boolean) => {
 	let startingPlayerChoice: number = 2;
 	const playerCount = get(appSettings).playerCount;
 	const isTwoPlayerMode = playerCount === 2;
+	let winnerIndex = detectWinnerIndex(playerCount);
+	const latestLifeSnapshot = get(lifeHistory)[get(lifeHistory).length - 1];
+	if (winnerIndex === null && latestLifeSnapshot) {
+		const snapshotSurvivors = latestLifeSnapshot.players
+			.slice(0, playerCount)
+			.map((player, index) => ({ player, index }))
+			.filter(({ player }) => player.life > 0);
+		if (snapshotSurvivors.length === 1) {
+			winnerIndex = snapshotSurvivors[0].index;
+		}
+	}
 
 	if (!alreadyConfirmed) {
 		const confirmOptions: {
@@ -1539,6 +1563,9 @@ export const resetLifeTotals = async (alreadyConfirmed: boolean) => {
 			radioGroupLabel?: string;
 			radioOptions?: string[];
 			radioDefaultValue?: number;
+			winnerRadioGroupLabel?: string;
+			winnerRadioOptions?: string[];
+			winnerRadioDefaultValue?: number;
 		} = {
 			checkboxLabel: [
 				get(_)('reset_player_profiles_checkbox') || 'Also reset player profiles (colors)',
@@ -1564,6 +1591,20 @@ export const resetLifeTotals = async (alreadyConfirmed: boolean) => {
 			];
 			confirmOptions.radioDefaultValue = 2;
 		}
+
+		const currentPlayers = get(players).slice(0, playerCount);
+		confirmOptions.winnerRadioGroupLabel =
+			get(_)('reset_game_who_won') || 'Who won the previous game?';
+		confirmOptions.winnerRadioOptions = [
+			...currentPlayers.map((player) => {
+				const template = get(_)('reset_game_player_won');
+				return template && template !== 'reset_game_player_won'
+					? template.replace('{player}', player.playerName)
+					: `${player.playerName} won`;
+			}),
+			get(_)('reset_game_draw') || 'Draw'
+		];
+		confirmOptions.winnerRadioDefaultValue = winnerIndex ?? playerCount;
 
 		const result = await showConfirm(
 			get(_)('window_confirm_reset_game') || 'Are you sure you want to continue?',
@@ -1596,6 +1637,12 @@ export const resetLifeTotals = async (alreadyConfirmed: boolean) => {
 			if (isTwoPlayerMode && typeof result.radioValue === 'number') {
 				startingPlayerChoice = result.radioValue;
 			}
+			if (typeof result.winnerRadioValue === 'number') {
+				winnerIndex =
+					result.winnerRadioValue >= 0 && result.winnerRadioValue < playerCount
+						? result.winnerRadioValue
+						: null;
+			}
 		}
 	}
 
@@ -1619,8 +1666,6 @@ export const resetLifeTotals = async (alreadyConfirmed: boolean) => {
 			lifeAtEnd: lastSnapshot.players[idx]?.life ?? p.life,
 			turnSeconds: currentTurnStats.playerSeconds[idx] ?? 0
 		}));
-		const survivors = playerStats.filter((p) => p.lifeAtEnd > 0);
-		const winnerIndex = survivors.length === 1 ? playerStats.indexOf(survivors[0]) : null;
 		recordCompletedGame({
 			timestamp: endTs,
 			startTimestamp: startTs,

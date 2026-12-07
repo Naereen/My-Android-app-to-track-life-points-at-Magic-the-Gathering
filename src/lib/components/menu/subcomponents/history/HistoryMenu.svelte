@@ -68,6 +68,7 @@
 		if (statusKey === 'initiative') return String($_('initiative'));
 		if (statusKey === 'ascend') return String($_('ascend'));
 		if (statusKey === 'dayNight') return String($_('day_night'));
+		if (statusKey === 'roturier') return 'Roturier';
 		if (statusKey === 'ko') return String($_('ko'));
 		if (statusKey === 'energy') return String($_('energy'));
 		if (statusKey === 'experience') return String($_('experience'));
@@ -228,6 +229,12 @@
 		}
 
 		if (entry.kind === 'statusBoolean') {
+			if (entry.payload.key === 'roturier') {
+				return {
+					glyph: entry.payload.to ? '🌾' : '📚',
+					className: 'text-sky-300'
+				};
+			}
 			return {
 				component: statusBooleanIconMap[entry.payload.key as keyof typeof statusBooleanIconMap],
 				className: 'text-sky-300'

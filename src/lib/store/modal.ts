@@ -351,7 +351,12 @@ type ConfirmModalState = {
 		| ((
 				value:
 					| boolean
-					| { confirmed: boolean; checkboxValue?: boolean | boolean[]; radioValue?: number }
+					| {
+							confirmed: boolean;
+							checkboxValue?: boolean | boolean[];
+							radioValue?: number;
+							winnerRadioValue?: number;
+					  }
 		  ) => void)
 		| null;
 	checkboxLabel?: string | string[];
@@ -359,6 +364,9 @@ type ConfirmModalState = {
 	radioGroupLabel?: string;
 	radioOptions?: string[];
 	radioDefaultValue?: number;
+	winnerRadioGroupLabel?: string;
+	winnerRadioOptions?: string[];
+	winnerRadioDefaultValue?: number;
 };
 
 const initialConfirmModalState: ConfirmModalState = { isOpen: false, message: '', resolve: null };
@@ -373,10 +381,19 @@ export const showConfirm = (
 		radioGroupLabel?: string;
 		radioOptions?: string[];
 		radioDefaultValue?: number;
+		winnerRadioGroupLabel?: string;
+		winnerRadioOptions?: string[];
+		winnerRadioDefaultValue?: number;
 	}
 ) => {
 	return new Promise<
-		boolean | { confirmed: boolean; checkboxValue?: boolean | boolean[]; radioValue?: number }
+		| boolean
+		| {
+				confirmed: boolean;
+				checkboxValue?: boolean | boolean[];
+				radioValue?: number;
+				winnerRadioValue?: number;
+		  }
 	>((resolve) => {
 		confirmModalData.set({
 			isOpen: true,
@@ -386,7 +403,10 @@ export const showConfirm = (
 			checkboxDefaultValue: options?.checkboxDefaultValue ?? false,
 			radioGroupLabel: options?.radioGroupLabel,
 			radioOptions: options?.radioOptions,
-			radioDefaultValue: options?.radioDefaultValue ?? 0
+			radioDefaultValue: options?.radioDefaultValue ?? 0,
+			winnerRadioGroupLabel: options?.winnerRadioGroupLabel,
+			winnerRadioOptions: options?.winnerRadioOptions,
+			winnerRadioDefaultValue: options?.winnerRadioDefaultValue ?? 0
 		});
 	});
 };
@@ -401,13 +421,18 @@ export const closeScryfallModal = () => scryfallModalData.set({ isOpen: false })
 export const respondConfirm = (
 	value: boolean,
 	checkboxValue?: boolean | boolean[],
-	radioValue?: number
+	radioValue?: number,
+	winnerRadioValue?: number
 ) => {
 	const current = get(confirmModalData);
 	if (current && current.resolve) {
 		try {
-			if (current.checkboxLabel !== undefined || current.radioOptions !== undefined) {
-				current.resolve({ confirmed: value, checkboxValue, radioValue });
+			if (
+				current.checkboxLabel !== undefined ||
+				current.radioOptions !== undefined ||
+				current.winnerRadioOptions !== undefined
+			) {
+				current.resolve({ confirmed: value, checkboxValue, radioValue, winnerRadioValue });
 			} else {
 				current.resolve(value);
 			}

@@ -453,14 +453,27 @@ Clicking on this (almost full-screen) display of that emblem should close the mo
 
 - [x] Store in a log/stack/queue all the changes to each player's lifeTotal, the Commander damages, the poison and all the status effects modifications... So that this history can be displayed in the menu (in a new menu), if one player is unsure about the recent changes that concern their lifeTotal (or any other thing that is tracked through the app).
   - [x] The menu that displays this detailed log (or game history) should also be hidden by default, and enabled after a tweak on the settings.
-  - [x] See [issue #15](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/issues/15)
-  - [x] The menu that displays this detailed log (or game history) should also allow to "undo" the last change, or to go back to a specific point in the history, by clicking on the corresponding entry in the log. This can be a very useful feature, especially for players who are new to the game and may make mistakes when tracking their life total or other status effects, as it allows them to easily correct their mistakes without having to manually adjust the values again. See [issue #202](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/issues/202)
+  - [x] The menu that displays this detailed log (or game history) should also allow to "undo" the last change, or to go back to a specific point in the history, by clicking on the corresponding entry in the log. This can be a very useful feature, especially for players who are new to the game and may make mistakes when tracking their life total or other status effects, as it allows them to easily correct their mistakes without having to manually adjust the values again.
 
 ---
 
 ## Dream/weird features, they'll never happen!
 
-### Add support for the "Roturier" mode, in the settings
+### TODO: feat(stats): improve detection of winner/draw of games when resetting them, actively ask who was the winner if the detection fails, and display nice statistics over the past games in a dedicated view
+
+[See issue #194](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/issues/194)
+
+When recording the statistics spanning over multiple games, record the length/duration of the previous games, as well as the winner or the draw status of these games; and then display statistics over these in the statistics window:
+
+![Screenshot_20260813_094005_com_lifetap_MainActivity.jpg](https://github.com/user-attachments/assets/e702f39f-8415-4303-a137-40dc97ccc88d)
+
+When restarting a game, the confirmation window should ask who was the winner 🏆 of that previous game, by pre-selecting the last standing player if there is any, or if it was a draw if it is detected as such 🤝🤝🏻.
+
+![Screenshot_20260818_110554_com_lifetap_MainActivity.jpg](https://github.com/user-attachments/assets/4a59e541-57f9-43b3-9c4d-6133ca7894a4)
+
+![Screenshot_20260818_110658_com_lifetap_MainActivity.jpg](https://github.com/user-attachments/assets/c0ec10e7-b5e9-4078-a43d-3bf1446151c7)
+
+### DONE: Add support for the "Roturier" mode, in the settings
 
 - By default, the "Roturier" multi-player mode should be disabled. It can be enabled by a toggle in the main settings menu, before the "Acorn" and "Tickets" toggle menu for experimental/special features.
 
@@ -490,7 +503,7 @@ I want the fontsize of the life total in the main players' panels to be as large
 
 - [x] Displaying "1.02k" instead of the exact value of (e.g.) 1024 is kinda absurd. It should be displayed as "1.0k" instead, or "1k" if the value is exactly 1000. Same for 10240, it should be displayed as "10.2k" instead of "10.24k", and for 102400, it should be displayed as "102.4k" instead of "102.40k". For 1024000, it should be displayed as "1.02M" instead of "1.024M", and for 10240000, it should be displayed as "10.2M" instead of "10.24M". For 102400000, it should be displayed as "102M" instead of "102.4M". For 1024000000, it should be displayed as "1.02B" instead of "1.024B". For 10240000000, it should be displayed as "10.2B" instead of "10.24B". For 102400000000, it should be displayed as "102B" instead of "102.4B". For 1024000000000, it should be displayed as "1.02T" instead of "1.024T". For 10240000000000, it should be displayed as "10.2T" instead of "10.24T". For 102400000000000, it should be displayed as "102T" instead of "102.4T".
 
-### Stream view: client/server architecture for streaming the game state to a live stream (OBS then streaming to Twitch, YouTube, etc.)
+### TODO: Stream view: client/server architecture for streaming the game state to a live stream (OBS then streaming to Twitch, YouTube, etc.)
 
 - [ ] If there are only two players, the fontsize of the life total of the two players should be much larger! This can be useful for streaming, as it allows the viewers to easily see the life total of each player, even on small screens (e.g. mobile devices).
 
@@ -498,14 +511,14 @@ I want the fontsize of the life total in the main players' panels to be as large
   - [ ] This can be a very cool feature for streamers who want to share their duel games with their audience, as it allows them to easily display the game state in a visually appealing way, without having to use a separate overlay or software.
   - [ ] It can also be useful for players who want to record their games and share them later, as it allows them to have a nice visual representation of the game state in their recordings.
 
-### Other
+### Other statistics and analytics features, à la Mythic.Tools
 
 Nope, I don't plan on doing that!
 
-- [ ] Enhanced statistics and analytics, à la Mythic.Tools
-- [ ] Cloud sync and backup, à la Mythic.Tools
-- [ ] Multiplayer online mode (connect with friends over the internet), à la Mythic.Tools?
-- [ ] Customizable themes and UI options, à la Mythic.Tools
+- [ ] Enhanced statistics and analytics
+- [ ] Cloud sync and backup
+- [ ] Multiplayer online mode (connect with friends over the internet)?
+- [ ] Customizable themes and UI options
 
 ---
 
