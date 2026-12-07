@@ -7,6 +7,7 @@ import {
 	resetDayNightShowcase
 } from './dayNightShowcase';
 import { appState, setDayNightCycleEnabled, toggleDayNightPhase } from './appState';
+import { clearGameHistory, gameHistory } from './gameHistory';
 
 const storage = new Map<string, string>();
 
@@ -27,6 +28,7 @@ describe('day/night showcase overlay', () => {
 	beforeEach(() => {
 		vi.useFakeTimers();
 		localStorage.clear();
+		clearGameHistory();
 		resetDayNightShowcase();
 		appState.set({
 			isMenuOpen: false,
@@ -73,5 +75,22 @@ describe('day/night showcase overlay', () => {
 
 		expect(get(dayNightShowcase).visible).toBe(false);
 		expect(get(appState).dayNightPhase).toBe('day');
+	});
+
+	it('records Day to Night alternation in game history', () => {
+		setDayNightCycleEnabled(true);
+		clearGameHistory();
+		toggleDayNightPhase();
+
+		expect(get(gameHistory)).toContainEqual(
+			expect.objectContaining({
+				kind: 'cycleChange',
+				payload: {
+					key: 'dayNight',
+					from: 'day',
+					to: 'night'
+				}
+			})
+		);
 	});
 });

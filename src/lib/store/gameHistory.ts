@@ -13,6 +13,7 @@ export type GameHistoryEntryKind =
 	| 'resourceChange'
 	| 'resourceReset'
 	| 'turnChange'
+	| 'cycleChange'
 	| 'gameRestart'
 	| 'diceRoll';
 
@@ -25,8 +26,8 @@ export type GameHistoryEntry = {
 	mergeKey?: string;
 	payload: {
 		key?: string;
-		from?: number | boolean;
-		to?: number | boolean;
+		from?: number | boolean | string;
+		to?: number | boolean | string;
 		sourceIndex?: number;
 		diceSides?: number;
 		diceResult?: number | string;

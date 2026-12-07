@@ -129,6 +129,27 @@ const reverseEntry = (entry: GameHistoryEntry) => {
 		return;
 	}
 
+	if (entry.kind === 'cycleChange') {
+		appState.update((current) => {
+			if (entry.payload.key === 'dayNight') {
+				return {
+					...current,
+					dayNightPhase:
+						typeof entry.payload.from === 'string' ? entry.payload.from : current.dayNightPhase
+				};
+			}
+			if (entry.payload.key === 'roturier') {
+				return {
+					...current,
+					roturierPhase:
+						typeof entry.payload.from === 'string' ? entry.payload.from : current.roturierPhase
+				};
+			}
+			return current;
+		});
+		return;
+	}
+
 	if (entry.kind === 'gameRestart') {
 		restoreSnapshot(entry);
 	}

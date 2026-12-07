@@ -196,6 +196,31 @@
 			return `→ ${toPlayerName}, ${turnLabel} ${toTurn}`;
 		}
 
+		if (entry.kind === 'cycleChange') {
+			if (entry.payload.key === 'dayNight') {
+				const fromPhase =
+					entry.payload.from === 'night'
+						? String($_('night') || 'Night')
+						: String($_('day') || 'Day');
+				const toPhase =
+					entry.payload.to === 'night'
+						? String($_('night') || 'Night')
+						: String($_('day') || 'Day');
+				return `${String($_('day_night') || 'Day / Night')} : ${fromPhase} → ${toPhase}`;
+			}
+			if (entry.payload.key === 'roturier') {
+				const fromPhase =
+					entry.payload.from === 'culture'
+						? String($_('culture') || 'Culture')
+						: String($_('recolte') || 'Récolte');
+				const toPhase =
+					entry.payload.to === 'culture'
+						? String($_('culture') || 'Culture')
+						: String($_('recolte') || 'Récolte');
+				return `Roturier : ${fromPhase} → ${toPhase}`;
+			}
+		}
+
 		if (entry.kind === 'gameRestart') {
 			return String($_('history_game_restarted') || 'Game restarted');
 		}
@@ -255,6 +280,21 @@
 
 		if (entry.kind === 'turnChange') {
 			return { glyph: '🔂', className: 'text-purple-300' };
+		}
+
+		if (entry.kind === 'cycleChange') {
+			if (entry.payload.key === 'dayNight') {
+				return {
+					component: DayNight,
+					className: 'text-amber-300'
+				};
+			}
+			if (entry.payload.key === 'roturier') {
+				return {
+					glyph: entry.payload.to === 'culture' ? '📚' : '🌾',
+					className: 'text-sky-300'
+				};
+			}
 		}
 
 		if (entry.kind === 'resourceChange') {
@@ -396,7 +436,7 @@
 				disabled={$lifeHistory.length === 0}
 				class="px-3 py-1 rounded-full border border-fuchsia-500/50 text-fuchsia-200 text-xl bg-fuchsia-950/30 hover:bg-fuchsia-950/50 disabled:opacity-40 disabled:cursor-not-allowed"
 			>
-				{$_('history_life_chart_open_button') || 'Open life chart'}
+				📉 {$_('history_life_chart_open_button') || 'Open life chart'}
 			</button>
 			<button
 				on:click={showTurnTimeStats}

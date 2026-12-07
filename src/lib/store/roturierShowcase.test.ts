@@ -7,6 +7,7 @@ import {
 	roturierShowcaseDurationMs
 } from './roturierShowcase';
 import { appState, setRoturierCycleEnabled, toggleRoturierPhase } from './appState';
+import { clearGameHistory, gameHistory } from './gameHistory';
 
 const storage = new Map<string, string>();
 
@@ -21,6 +22,7 @@ describe('Roturier showcase', () => {
 	beforeEach(() => {
 		vi.useFakeTimers();
 		storage.clear();
+		clearGameHistory();
 		resetRoturierShowcase();
 		appState.set({
 			isMenuOpen: false,
@@ -64,5 +66,22 @@ describe('Roturier showcase', () => {
 
 		expect(get(roturierShowcase).visible).toBe(false);
 		expect(get(appState).roturierPhase).toBe('recolte');
+	});
+
+	it('records Recolte to Culture alternation in game history', () => {
+		setRoturierCycleEnabled(true);
+		clearGameHistory();
+		toggleRoturierPhase();
+
+		expect(get(gameHistory)).toContainEqual(
+			expect.objectContaining({
+				kind: 'cycleChange',
+				payload: {
+					key: 'roturier',
+					from: 'recolte',
+					to: 'culture'
+				}
+			})
+		);
 	});
 });

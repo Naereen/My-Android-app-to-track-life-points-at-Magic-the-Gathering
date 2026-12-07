@@ -118,6 +118,16 @@ export const toggleDayNightPhase = () => {
 		if (!data.dayNightCycleEnabled) return data;
 		const nextPhase: DayNightPhase = data.dayNightPhase === 'day' ? 'night' : 'day';
 		showDayNightShowcase(nextPhase);
+		addGameHistoryEntry({
+			playerId: 0,
+			playerName: '',
+			kind: 'cycleChange',
+			payload: {
+				key: 'dayNight',
+				from: data.dayNightPhase,
+				to: nextPhase
+			}
+		});
 		return {
 			...data,
 			dayNightPhase: nextPhase
@@ -154,6 +164,16 @@ export const toggleRoturierPhase = () => {
 		if (!data.roturierCycleEnabled) return data;
 		const nextPhase: RoturierPhase = data.roturierPhase === 'recolte' ? 'culture' : 'recolte';
 		showRoturierShowcase(nextPhase);
+		addGameHistoryEntry({
+			playerId: 0,
+			playerName: '',
+			kind: 'cycleChange',
+			payload: {
+				key: 'roturier',
+				from: data.roturierPhase,
+				to: nextPhase
+			}
+		});
 		return { ...data, roturierPhase: nextPhase };
 	});
 };
