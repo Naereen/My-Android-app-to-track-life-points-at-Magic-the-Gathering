@@ -93,6 +93,7 @@
 				'vanguardState',
 				'gameHistory',
 				'achievements',
+				'achievementUnlockDates',
 				'achievementProgress'
 			].forEach((k) => localStorage.removeItem(k));
 		} catch (e) {

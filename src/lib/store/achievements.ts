@@ -133,6 +133,10 @@ export const achievements: AchievementDefinition[] = [
 ];
 
 export const wonAchievements = persist<AchievementId[]>('achievements', []);
+export const achievementUnlockDates = persist<Record<AchievementId, string>>(
+	'achievementUnlockDates',
+	{} as Record<AchievementId, string>
+);
 export const achievementProgress = persist<Record<string, number>>('achievementProgress', {});
 export const achievementNotification = writable<AchievementId | null>(null);
 
@@ -151,6 +155,17 @@ if (Array.isArray(restoredAchievements)) {
 	if (validAchievements.length !== restoredAchievements.length) {
 		wonAchievements.set(validAchievements);
 	}
+	const restoredDates = get(achievementUnlockDates);
+	const migrationDate = new Date().toISOString();
+	let datesChanged = false;
+	const nextDates = { ...restoredDates };
+	for (const id of validAchievements) {
+		if (!nextDates[id]) {
+			nextDates[id] = migrationDate;
+			datesChanged = true;
+		}
+	}
+	if (datesChanged) achievementUnlockDates.set(nextDates);
 } else {
 	wonAchievements.set([]);
 }
@@ -159,8 +174,24 @@ export const unlockAchievement = (id: AchievementId): boolean => {
 	const won = get(wonAchievements);
 	if (won.includes(id)) return false;
 	wonAchievements.set([...won, id]);
+	achievementUnlockDates.update((dates) => ({
+		...dates,
+		[id]: new Date().toISOString()
+	}));
 	achievementNotification.set(id);
 	return true;
+};
+
+export const resetAchievement = (id: AchievementId): void => {
+	wonAchievements.update((won) => won.filter((achievementId) => achievementId !== id));
+	achievementUnlockDates.update((dates) => {
+		const nextDates = { ...dates };
+		delete nextDates[id];
+		return nextDates;
+	});
+	if (id === 'ten_match_wins') {
+		achievementProgress.update((progress) => ({ ...progress, matchWins: 0 }));
+	}
 };
 
 export const beginAchievementTurn = (turnIndex: number) => {
@@ -267,6 +298,7 @@ export const dismissAchievementNotification = () => {
 
 export const resetAchievements = () => {
 	wonAchievements.set([]);
+	achievementUnlockDates.set({} as Record<AchievementId, string>);
 	achievementProgress.set({});
 	achievementNotification.set(null);
 	resetAchievementTurnTracking();

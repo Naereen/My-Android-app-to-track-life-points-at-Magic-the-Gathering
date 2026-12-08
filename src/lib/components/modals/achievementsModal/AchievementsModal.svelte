@@ -3,11 +3,35 @@
 	import {
 		achievements,
 		wonAchievements,
+		achievementUnlockDates,
+		resetAchievement,
 		type AchievementDefinition
 	} from '$lib/store/achievements';
-	import { closeAchievementsModal } from '$lib/store/modal';
+	import { closeAchievementsModal, showConfirm } from '$lib/store/modal';
 
 	const isWon = (achievement: AchievementDefinition) => $wonAchievements.includes(achievement.id);
+
+	const formatUnlockDate = (achievement: AchievementDefinition) => {
+		const isoDate = $achievementUnlockDates[achievement.id];
+		if (!isoDate) return '';
+		const date = new Date(isoDate);
+		if (Number.isNaN(date.getTime())) return '';
+		return new Intl.DateTimeFormat(undefined, {
+			day: '2-digit',
+			month: '2-digit',
+			year: 'numeric',
+			hour: '2-digit',
+			minute: '2-digit'
+		}).format(date);
+	};
+
+	const resetOneAchievement = async (achievement: AchievementDefinition) => {
+		const title = String($_(achievement.titleKey));
+		const confirmed = await showConfirm(
+			String($_('achievement_reset_confirm')).replace('{achievement}', title)
+		);
+		if (confirmed === true) resetAchievement(achievement.id);
+	};
 </script>
 
 <div
@@ -48,7 +72,19 @@
 							<div>
 								<div class="font-bold text-yellow-300">{$_(achievement.titleKey)}</div>
 								<div class="text-sm text-gray-300">{$_(achievement.descriptionKey)}</div>
+								{#if formatUnlockDate(achievement)}
+									<div class="mt-1 text-xs text-gray-400">
+										{$_('achievement_obtained')}: {formatUnlockDate(achievement)}
+									</div>
+								{/if}
 							</div>
+							<button
+								type="button"
+								class="ml-auto shrink-0 rounded-full bg-red-900 px-3 py-2 text-xs font-medium text-white hover:bg-red-800"
+								on:click={() => resetOneAchievement(achievement)}
+							>
+								{$_('achievement_reset')}
+							</button>
 						</div>
 					{/each}
 				</div>

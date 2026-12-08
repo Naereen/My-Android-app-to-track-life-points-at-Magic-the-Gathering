@@ -23,7 +23,10 @@ import {
 	recordAchievementCommanderDamage,
 	recordAchievementStatus,
 	recordAchievementMatchWinner,
-	wonAchievements
+	resetAchievement,
+	unlockAchievement,
+	wonAchievements,
+	achievementUnlockDates
 } from './achievements';
 
 describe('achievements', () => {
@@ -78,5 +81,16 @@ describe('achievements', () => {
 	it('counts repeated match wins for a ten-win achievement', () => {
 		for (let win = 0; win < 10; win++) recordAchievementMatchWinner();
 		expect(get(wonAchievements)).toContain('ten_match_wins');
+	});
+
+	it('records an unlock timestamp and resets only that achievement', () => {
+		unlockAchievement('match_winner');
+		unlockAchievement('first_blood');
+		expect(get(achievementUnlockDates).match_winner).toBeTruthy();
+
+		resetAchievement('match_winner');
+		expect(get(wonAchievements)).not.toContain('match_winner');
+		expect(get(wonAchievements)).toContain('first_blood');
+		expect(get(achievementUnlockDates).match_winner).toBeUndefined();
 	});
 });
