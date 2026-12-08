@@ -790,7 +790,8 @@
 		{ code: 'nl', label: 'Nederlands', emoji: '🇳🇱' },
 		{ code: 'pl', label: 'Polski', emoji: '🇵🇱' },
 		{ code: 'tr', label: 'Türkçe', emoji: '🇹🇷' },
-		{ code: 'ko', label: '한국어', emoji: '🇰🇷' }
+		{ code: 'ko', label: '한국어', emoji: '🇰🇷' },
+		{ code: 'el', label: 'Ελληνικά', emoji: '🇬🇷' }
 	];
 
 	/**

@@ -17,6 +17,7 @@ register('nl', () => import('./locales/nl.json'));
 register('pl', () => import('./locales/pl.json'));
 register('tr', () => import('./locales/tr.json'));
 register('ko', () => import('./locales/ko.json'));
+register('el', () => import('./locales/el.json'));
 
 init({
 	fallbackLocale: 'fr', // Langue par défaut si la détection échoue
