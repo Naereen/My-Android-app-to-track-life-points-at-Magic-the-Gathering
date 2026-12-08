@@ -6,10 +6,14 @@ Serveur Node.js minimaliste pour relayer les updates de partie via SSE.
 
 Objectif :
 
-- Smartphone (contrôleur) envoie les updates en `POST /api/stream`
-- Overlay (PC OBS, navigateur) écoute en `GET /api/stream` via SSE
+- Smartphone (contrôleur) envoie les updates en `POST /api/stream` ;
+- Overlay (PC OBS, navigateur) écoute en `GET /api/stream` via SSE.
 
-Aucune dépendance externe, uniquement Node.js.
+Un mode sombre est disponible dans la page web d'overlay :
+
+![demo-screenshot-8players-dark.png](demo-screenshot-8players-dark.png)
+
+Ce serveur local de relay n'a aucune dépendance externe, uniquement `Node.js`.
 
 ## 1) Lancer le serveur relay
 
@@ -20,14 +24,14 @@ cd relay-server
 npm start
 ```
 
-Par défaut :
+Par défaut, les paramètres seront :
 
-- Host: `0.0.0.0`
-- Port: `8787`
-- URL LAN HTTP typique: `http://192.168.1.113:8787`
-- URL LAN HTTPS typique: `https://192.168.1.113:8787`
+- Host : `0.0.0.0`
+- Port : `8787`
+- URL LAN HTTP typique : `http://192.168.1.113:8787`
+- URL LAN HTTPS typique : `https://192.168.1.113:8787`
 
-Variables optionnelles:
+Variables optionnelles :
 
 ```bash
 HOST=0.0.0.0 PORT=8787 CORS_ALLOW_ORIGIN=* npm start
@@ -56,8 +60,8 @@ HTTPS_CERT_PATH="../node_modules/.vite/basic-ssl/_cert.pem" \
 HOST=0.0.0.0 PORT=8787 CORS_ALLOW_ORIGIN=* npm start
 ```
 
-This file is generated/cached by `@vitejs/plugin-basic-ssl` and is not a publicly
-trusted certificate. The browser must trust it or show a certificate exception,
+This file is generated/cached by `@vitejs/plugin-basic-ssl` and is **not a publicly trusted certificate**.
+The browser must trust it or show a certificate exception,
 and the certificate must match the hostname used by the relay URL. It is therefore
 only suitable for local development. It normally names `localhost` and loopback
 addresses, not a LAN IP such as `192.168.1.113`. For a LAN HTTPS relay, use
