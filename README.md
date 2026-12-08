@@ -362,20 +362,17 @@ Contributions are welcome! Feel free to:
 
 See the [TODO-ROADMAP.md](./TODO-ROADMAP.md) file for a list of planned features and improvements.
 
+### OBS / Streaming relay mode
+
+See [this directory: `relay-server/`](./relay-server/).
+
+----
+
 ## 📝 [License](./LICENSE)
 
-This project is open source and available for personal use: MIT Licensed.
+This project is open source and available for personal use: **MIT Licensed**.
 Current version is: **0.6.0**.
 
 ## 🙏 Acknowledgments
 
 Inspired by the [Lifetap](https://play.google.com/store/apps/details?id=com.lifetap) Android application.
-
-## Badges for fun
-
-[![ForTheBadge built-with-swag](http://ForTheBadge.com/images/badges/built-with-swag.svg)](https://GitHub.com/Naereen/)
-[![ForTheBadge uses-badges](http://ForTheBadge.com/images/badges/uses-badges.svg)](http://ForTheBadge.com)
-[![ForTheBadge uses-git](http://ForTheBadge.com/images/badges/uses-git.svg)](https://GitHub.com/)
-[![ForTheBadge uses-css](http://ForTheBadge.com/images/badges/uses-css.svg)](http://ForTheBadge.com)
-[![ForTheBadge uses-html](http://ForTheBadge.com/images/badges/uses-html.svg)](http://ForTheBadge.com)
-[![ForTheBadge uses-js](http://ForTheBadge.com/images/badges/uses-js.svg)](http://ForTheBadge.com)

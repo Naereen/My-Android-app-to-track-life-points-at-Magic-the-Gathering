@@ -1590,20 +1590,6 @@
 									<Storied />
 									{String($_('storied'))}</label
 								>
-								<label class="flex items-center gap-1"
-									><input
-										type="checkbox"
-										checked={$players[$playerModalData.playerId - 1].statusEffects?.ko ?? false}
-										on:change={() =>
-											setPlayerStatusBoolean(
-												$playerModalData.playerId,
-												'ko',
-												!($players[$playerModalData.playerId - 1].statusEffects?.ko ?? false)
-											)}
-									/>
-									<StatusSkull />
-									{String($_('ko'))}</label
-								>
 								<label
 									class="flex items-center gap-1"
 									title={$_('tooltip_status_day_night') ?? 'Activate Day / Night Cycle'}
@@ -1656,6 +1642,20 @@
 									/>
 									<span>{$_('partner_mode_label') ?? 'Mode Partner (Commandant)'}</span>
 								</label>
+								<label class="flex items-center gap-1"
+									><input
+										type="checkbox"
+										checked={$players[$playerModalData.playerId - 1].statusEffects?.ko ?? false}
+										on:change={() =>
+											setPlayerStatusBoolean(
+												$playerModalData.playerId,
+												'ko',
+												!($players[$playerModalData.playerId - 1].statusEffects?.ko ?? false)
+											)}
+									/>
+									<StatusSkull />
+									{String($_('ko'))}</label
+								>
 							</div>
 
 							<div class="w-full grid grid-cols-1 items-center text-center border-t pt-4">

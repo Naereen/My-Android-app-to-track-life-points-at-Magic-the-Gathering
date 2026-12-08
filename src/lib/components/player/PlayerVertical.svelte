@@ -48,7 +48,6 @@
 	import { vibrate } from '$lib/utils/haptics';
 	import { formatWithUnderlineSixNine } from '$lib/utils';
 	import { lifeTotalInput, parseLifeTotal } from '$lib/utils/lifeTotal';
-	import FunMessageToast from '$lib/components/shared/funMessageToast/FunMessageToast.svelte';
 	import PlayerBackground from './PlayerBackground.svelte';
 
 	export let doNotShowMinimap: boolean = false; // for testing purposes, to hide the minimap in the player component
@@ -402,7 +401,6 @@
 	on:pointercancel={handleFirstPlayerSelectionPointerUp}
 >
 	<PlayerBackground images={$players[index].backgroundImage} fallbackColor={bg} />
-	<FunMessageToast playerId={id} {orientation} />
 	<!-- Overlay au-dessus du background (non-interactif) -->
 	<div
 		class="bg-rotated-overlay"

@@ -95,8 +95,7 @@
 	};
 
 	unsubscribe = activeFunMessages.subscribe((messages) => {
-		const playerCount = get(appSettings).playerCount;
-		if (globalMode ? playerCount < 3 : playerCount >= 3) {
+		if (!globalMode) {
 			visible = false;
 			return;
 		}

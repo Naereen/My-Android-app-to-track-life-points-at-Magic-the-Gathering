@@ -48,7 +48,6 @@
 	import { vibrate } from '$lib/utils/haptics';
 	import { formatWithUnderlineSixNine } from '$lib/utils';
 	import { lifeTotalInput, parseLifeTotal } from '$lib/utils/lifeTotal';
-	import FunMessageToast from '$lib/components/shared/funMessageToast/FunMessageToast.svelte';
 	import PlayerBackground from './PlayerBackground.svelte';
 	import { backgroundRotationForOrientation } from './playerBackground';
 
@@ -428,7 +427,6 @@
 		rotation={backgroundRotationForOrientation(orientation)}
 		fallbackColor={bg}
 	/>
-	<FunMessageToast playerId={id} {orientation} />
 	<!-- Overlay au-dessus du background (non-interactif) -->
 	<div
 		class="bg-rotated-horizontal-overlay"
