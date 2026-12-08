@@ -219,7 +219,7 @@
 	"enable_ticket_mode": "Включить режим «Билет»?",
 	"enable_roturier_mode": "Включить режим «Roturier»",
 	"show_life_change_history": "Показывать историю изменений жизней",
-	"underline_six_and_nine": "Подчёркивать цифры 6 и 9",
+	"underline_six_and_nine": "Подчёркивать цифры 6, 8 и 9",
 	"starting_player_probabilities_title": "Вероятности выбора начинающего игрока",
 	"starting_player_probabilities_caption": "В приложении есть экспериментальная функция, которая позволяет задать свои вероятности выбора начинающего игрока. Внимание: это может считаться жульничеством без согласия соперников.",
 	"starting_player_probabilities_enable": "Включить свои вероятности выбора начинающего игрока",

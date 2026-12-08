@@ -28,18 +28,21 @@ export function optimize(src: string, widths = [640, 960, 1280], quality = 90) {
 }
 
 /**
- * Wraps each digit '6' and '9' in the string representation of a number
- * with an underline span, so that 6 and 9 are visually distinguishable.
+ * Wraps ambiguous digits in the string representation of a number
+ * with an underline span, so that 6, 8 and 9 are visually distinguishable.
  * @param {number | string} value The numeric value to format.
- * @returns {string} HTML string with 6/9 digits underlined.
+ * @returns {string} HTML string with ambiguous digits underlined.
  */
 export function formatWithUnderlineSixNine(value: number | string): string {
-	return String(value)
-		.split('')
-		.map((ch) =>
-			ch === '6' || ch === '9'
-				? `<span style="text-decoration:underline;text-underline-offset:0.1em;">${ch}</span>`
-				: ch
-		)
-		.join('');
+	const text = String(value);
+	let formatted = '';
+	for (let index = 0; index < text.length; index++) {
+		const ch = text[index];
+		if (ch === '6' || ch === '8' || ch === '9') {
+			formatted += `<span style="text-decoration:underline;text-underline-offset:0.1em;">${ch}</span>`;
+		} else {
+			formatted += ch;
+		}
+	}
+	return formatted;
 }

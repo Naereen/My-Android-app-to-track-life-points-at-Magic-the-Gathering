@@ -219,7 +219,7 @@
 	"enable_ticket_mode": "Ticketモードを有効にしますか？",
 	"enable_roturier_mode": "Roturierモードを有効にする",
 	"show_life_change_history": "ライフ変動履歴を表示",
-	"underline_six_and_nine": "6 と 9 に下線を付ける",
+	"underline_six_and_nine": "6、8、9 に下線を付ける",
 	"starting_player_probabilities_title": "先手プレイヤー確率",
 	"starting_player_probabilities_caption": "このアプリには、誰が先手になるかの確率をカスタマイズできる実験的な機能があります。対戦相手の同意なしに使うと不正と見なされる可能性があるので注意してください。",
 	"starting_player_probabilities_enable": "先手プレイヤーのカスタム確率を有効にする",

@@ -1498,7 +1498,7 @@
 
 		<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<span class="text-base font-medium"
-				>{$_('underline_six_and_nine') || 'Underline digits 6 and 9'}</span
+				>{$_('underline_six_and_nine') || 'Underline digits 6, 8 and 9'}</span
 			>
 			<ToggleSwitch
 				checked={$appSettings.underlineSixAndNine}

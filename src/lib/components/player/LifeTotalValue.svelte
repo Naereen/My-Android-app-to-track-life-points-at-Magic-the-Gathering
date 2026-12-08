@@ -24,7 +24,9 @@
 >
 	{#each formatted.number as digit}
 		<span
-			style:text-decoration={underline && (digit === '6' || digit === '9') ? 'underline' : 'none'}
+			style:text-decoration={underline && (digit === '6' || digit === '8' || digit === '9')
+				? 'underline'
+				: 'none'}
 			style:text-underline-offset="0.1em">{digit}</span
 		>
 	{/each}<span style="font-size: 0.6em">{formatted.suffix}</span>

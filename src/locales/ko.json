@@ -219,7 +219,7 @@
 	"enable_ticket_mode": "Ticket 모드를 활성화할까요?",
 	"enable_roturier_mode": "Roturier 모드 활성화",
 	"show_life_change_history": "생명점 변동 기록 표시",
-	"underline_six_and_nine": "숫자 6과 9에 밑줄 표시",
+	"underline_six_and_nine": "숫자 6, 8, 9에 밑줄 표시",
 	"starting_player_probabilities_title": "시작 플레이어 확률",
 	"starting_player_probabilities_caption": "이 앱에는 누가 먼저 시작할지에 대한 확률을 직접 설정할 수 있는 실험적 기능이 포함되어 있습니다. 상대의 동의 없이 사용하면 부정행위로 여겨질 수 있으니 주의하세요!",
 	"starting_player_probabilities_enable": "시작 플레이어의 사용자 지정 확률 사용",

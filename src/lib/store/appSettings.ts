@@ -90,7 +90,7 @@ interface AppSettings {
 	requireTouchBeforeRandomStart: boolean;
 	// per-seat starting chances in percent-like weights (seat 1..8)
 	startingPlayerProbabilities: number[];
-	// underline the digits 6 and 9 in life totals and life-change diffs for readability
+	// underline 6, 8 and 9 in life totals and life-change diffs for readability
 	underlineSixAndNine: boolean;
 }
 
@@ -155,7 +155,7 @@ export const appSettings: Writable<AppSettings> = persist('appSettings', {
 	funMessagesEnabled: true,
 	// show the life-change history stack near life total
 	showLifeChangeHistory: true,
-	// underline the digits 6 and 9 in life totals and life-change diffs for readability
+	// underline 6, 8 and 9 in life totals and life-change diffs for readability
 	underlineSixAndNine: true,
 	// app locale (default is 'fr' for French, but it will be overridden by the device locale if it's supported by the app)
 	locale: 'fr',
@@ -381,8 +381,8 @@ export const setShowLifeChangeHistory = (showLifeChangeHistory: boolean) => {
 };
 
 /**
- * Toggles underline decoration on digits 6 and 9 in life totals and diffs.
- * @param {boolean} underlineSixAndNine Whether 6/9 digits are underlined.
+ * Toggles underline decoration on digits 6, 8 and 9 in life totals and diffs.
+ * @param {boolean} underlineSixAndNine Whether 6/8/9 digits are underlined.
  * @returns {void}
  */
 export const setUnderlineSixAndNine = (underlineSixAndNine: boolean) => {
