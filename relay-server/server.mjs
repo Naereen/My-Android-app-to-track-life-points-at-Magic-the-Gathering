@@ -5,11 +5,15 @@
 //
 
 import http from 'node:http';
-import { generateUUID } from '$lib/utils/uuid';
+import https from 'node:https';
+import { readFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
 
 const PORT = Number(process.env.PORT || 8787);
 const HOST = process.env.HOST || '0.0.0.0';
 const CORS_ALLOW_ORIGIN = process.env.CORS_ALLOW_ORIGIN || '*';
+const HTTPS_KEY_PATH = process.env.HTTPS_KEY_PATH;
+const HTTPS_CERT_PATH = process.env.HTTPS_CERT_PATH;
 const PING_INTERVAL_MS = 15000;
 const MAX_BODY_SIZE = 1_000_000;
 
@@ -75,7 +79,7 @@ const sendToAllClients = (data) => {
  * @throws {Error} Propagates runtime errors from dependent browser, network, or store APIs.
  */
 const createServer = () => {
-	return http.createServer((req, res) => {
+	const requestHandler = (req, res) => {
 		const { method, url } = req;
 
 		if (!url) {
@@ -116,7 +120,7 @@ const createServer = () => {
 			res.write('retry: 3000\n\n');
 			writeSseData(res, latestState);
 
-			const clientId = generateUUID();
+			const clientId = randomUUID();
 			const pingInterval = setInterval(() => {
 				try {
 					res.write(': ping\n\n');
@@ -192,10 +196,25 @@ const createServer = () => {
 		setCorsHeaders(res);
 		res.writeHead(404, { 'Content-Type': 'application/json' });
 		res.end(JSON.stringify({ error: 'Not found' }));
-	});
+	};
+
+	if (HTTPS_KEY_PATH || HTTPS_CERT_PATH) {
+		if (!HTTPS_KEY_PATH || !HTTPS_CERT_PATH) {
+			throw new Error('HTTPS_KEY_PATH and HTTPS_CERT_PATH must be provided together');
+		}
+
+		const tlsOptions = {
+			key: readFileSync(HTTPS_KEY_PATH),
+			cert: readFileSync(HTTPS_CERT_PATH)
+		};
+		return https.createServer(tlsOptions, requestHandler);
+	}
+
+	return http.createServer(requestHandler);
 };
 
 const server = createServer();
 server.listen(PORT, HOST, () => {
-	console.log(`[relay] listening on http://${HOST}:${PORT}`);
+	const protocol = HTTPS_KEY_PATH && HTTPS_CERT_PATH ? 'https' : 'http';
+	console.log(`[relay] listening on ${protocol}://${HOST}:${PORT}`);
 });
