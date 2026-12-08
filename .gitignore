@@ -13,6 +13,7 @@ static/fonts/
 .DS_Store
 Thumbs.db
 *.log
+.*.swp
 
 # Env
 .env
