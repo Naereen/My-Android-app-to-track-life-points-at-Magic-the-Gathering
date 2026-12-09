@@ -46,7 +46,9 @@
 		class="flex max-h-[80vh] w-full max-w-md flex-col rounded-2xl bg-gray-900 text-white shadow-2xl"
 	>
 		<div class="flex items-center justify-between border-b border-gray-700 px-5 py-4">
-			<h2 class="text-xl font-bold">{$_('achievements')}</h2>
+			<h2 class="text-xl font-bold">
+				🏆 {$_('achievements')} ({$wonAchievements.length}/{achievements.length})
+			</h2>
 			<button
 				type="button"
 				class="rounded-full px-3 py-1 text-gray-300 hover:bg-gray-800"

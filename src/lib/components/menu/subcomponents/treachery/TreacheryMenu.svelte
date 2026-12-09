@@ -297,9 +297,16 @@
 {#if revealedPlayer}
 	<div
 		class="fixed inset-0 z-[120] bg-black/90 flex items-center justify-center p-4"
-		on:click={closeReveal}
+		role="presentation"
+		on:click={(event) => {
+			if (event.target === event.currentTarget) closeReveal();
+		}}
 	>
-		<div class="bg-[#1f2123] w-full max-w-xl rounded-2xl p-4 text-white" on:click|stopPropagation>
+		<div
+			class="bg-[#1f2123] w-full max-w-xl rounded-2xl p-4 text-white"
+			role="dialog"
+			aria-modal="true"
+		>
 			<div class="flex items-start justify-between gap-3">
 				<div>
 					<div class="text-xs uppercase tracking-wide text-gray-400">

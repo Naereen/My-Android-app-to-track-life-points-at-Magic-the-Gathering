@@ -1204,7 +1204,7 @@
 					<!-- {#if $appSettings.playerCount !== 2}
 						<span class="inline-flex items-center" title="Commander Damage">
 							<CommanderDamage playerIndex={$playerModalData.playerId - 1} />
-						</span>
+						</button>
 					{/if} -->
 					<button
 						on:click={closePlayerModal}
@@ -1390,8 +1390,8 @@
 						</div>
 						{#if doubleBackground && bgSelections.length > 0}
 							<div class="mt-3 flex gap-2 items-center">
-								<label class="font-semibold"
-									>{$_('selected_backgrounds') ?? 'Selected backgrounds:'}</label
+								<span class="font-semibold"
+									>{$_('selected_backgrounds') ?? 'Selected backgrounds:'}</span
 								>
 								{#each bgSelections as s, i}
 									<div class="w-20 h-28 border rounded overflow-hidden relative">
@@ -1441,11 +1441,10 @@
 						</div>
 						<!-- {/if} -->
 
-						<label
+						<button
+							type="button"
 							class="block mb-2 rounded-full border"
 							class:font-semibold={!searchOptionActive && !hasSearched}
-							role="button"
-							tabindex="0"
 							on:click={() => {
 								// show gradient controls, hide search/GIF options and clear previous search
 								searchOptionActive = false;
@@ -1453,16 +1452,7 @@
 								gifMode = false;
 								searchQuery = '';
 								searchResults = [];
-							}}
-							on:keydown={(e) => {
-								if (e.key === 'Enter' || e.key === ' ') {
-									searchOptionActive = false;
-									hasSearched = false;
-									gifMode = false;
-									searchQuery = '';
-									searchResults = [];
-								}
-							}}>{$_('player_background_color')}</label
+							}}>{$_('player_background_color')}</button
 						>
 
 						{#if !hasSearched && !searchOptionActive}
@@ -1484,12 +1474,6 @@
 										style="background: {colorToBg(c)}"
 										aria-label={c}
 									>
-										{#if !$players[$playerModalData.playerId - 1].color.includes(',') && $players[$playerModalData.playerId - 1].color === c}
-											<span
-												class="block w-full h-full rounded-square rounded-lg"
-												style="box-shadow: 0 0 0 2px rgba(0,0,0,0.2) inset"
-											></span>
-										{/if}
 										{#if selectedColors.indexOf(c) !== -1}
 											<span
 												class="absolute -top-2 -right-2 text-xs bg-black text-white rounded-full w-5 h-5 flex items-center justify-center"
@@ -1671,10 +1655,11 @@
 												>-</button
 											>
 										{/if}
-										<span
+										<button
+											type="button"
 											class="min-w-[2rem] px-2 py-1 bg-gray-100 rounded"
 											class:font-bold={getCommandTaxSourceValue($playerModalData.playerId, 0) > 0}
-											>{getCommandTaxSourceValue($playerModalData.playerId, 0)}</span
+											>{getCommandTaxSourceValue($playerModalData.playerId, 0)}</button
 										>
 										<button
 											class="px-2 py-1 bg-gray-200 rounded"
@@ -1795,7 +1780,8 @@
 											</div>
 										</div>
 									{:else}
-										<span
+										<button
+											type="button"
 											class="min-w-[2rem] px-2 py-1 bg-gray-100 rounded"
 											class:font-bold={($players[$playerModalData.playerId - 1].statusEffects
 												?.energy ?? 0) > 0}
@@ -1805,7 +1791,7 @@
 													$players[$playerModalData.playerId - 1].statusEffects?.energy ?? 0
 												)}
 											title={setLifeTotalSave}
-											>{$players[$playerModalData.playerId - 1].statusEffects?.energy ?? 0}</span
+											>{$players[$playerModalData.playerId - 1].statusEffects?.energy ?? 0}</button
 										>
 									{/if}
 									<button
@@ -1863,7 +1849,8 @@
 											</div>
 										</div>
 									{:else}
-										<span
+										<button
+											type="button"
 											class="min-w-[2rem] px-2 py-1 bg-gray-100 rounded"
 											class:font-bold={($players[$playerModalData.playerId - 1].statusEffects
 												?.experience ?? 0) > 0}
@@ -1874,7 +1861,7 @@
 												)}
 											title={setLifeTotalSave}
 											>{$players[$playerModalData.playerId - 1].statusEffects?.experience ??
-												0}</span
+												0}</button
 										>
 									{/if}
 									<button
@@ -1931,7 +1918,8 @@
 											</div>
 										</div>
 									{:else}
-										<span
+										<button
+											type="button"
 											class="min-w-[2rem] px-2 py-1 bg-gray-100 rounded"
 											class:font-bold={($players[$playerModalData.playerId - 1].statusEffects
 												?.rad ?? 0) > 0}
@@ -1941,7 +1929,7 @@
 													$players[$playerModalData.playerId - 1].statusEffects?.rad ?? 0
 												)}
 											title={setLifeTotalSave}
-											>{$players[$playerModalData.playerId - 1].statusEffects?.rad ?? 0}</span
+											>{$players[$playerModalData.playerId - 1].statusEffects?.rad ?? 0}</button
 										>
 									{/if}
 									<button
@@ -2000,7 +1988,8 @@
 												</div>
 											</div>
 										{:else}
-											<span
+											<button
+												type="button"
 												class="min-w-[2rem] px-2 py-1 bg-gray-100 rounded"
 												class:font-bold={($players[$playerModalData.playerId - 1].statusEffects
 													?.acorn ?? 0) > 0}
@@ -2010,7 +1999,7 @@
 														$players[$playerModalData.playerId - 1].statusEffects?.acorn ?? 0
 													)}
 												title={setLifeTotalSave}
-												>{$players[$playerModalData.playerId - 1].statusEffects?.acorn ?? 0}</span
+												>{$players[$playerModalData.playerId - 1].statusEffects?.acorn ?? 0}</button
 											>
 										{/if}
 										<button
@@ -2070,7 +2059,8 @@
 												</div>
 											</div>
 										{:else}
-											<span
+											<button
+												type="button"
 												class="min-w-[2rem] px-2 py-1 bg-gray-100 rounded"
 												class:font-bold={($players[$playerModalData.playerId - 1].statusEffects
 													?.ticket ?? 0) > 0}
@@ -2080,7 +2070,8 @@
 														$players[$playerModalData.playerId - 1].statusEffects?.ticket ?? 0
 													)}
 												title={setLifeTotalSave}
-												>{$players[$playerModalData.playerId - 1].statusEffects?.ticket ?? 0}</span
+												>{$players[$playerModalData.playerId - 1].statusEffects?.ticket ??
+													0}</button
 											>
 										{/if}
 										<button

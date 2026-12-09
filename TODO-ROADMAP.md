@@ -457,7 +457,7 @@ Clicking on this (almost full-screen) display of that emblem should close the mo
 
 ---
 
-## Dream/weird features, they'll never happen!
+## A bit of work in December 2026
 
 ### DONE: try to examine and understand, and possibly fix, the different errors in `npm run check`
 
@@ -467,7 +467,7 @@ Apparently there is 5 errors right now, in the log of the `npm run check` comman
 
 I need to examine them and understand what is causing them, and possibly fix them. All these warnings are related to the A11y (Accessibility) of the app, and they can be very useful to ensure that the app is accessible to all players, including those with disabilities. I need to examine them and understand what is causing them, and possibly fix them. This cannot be my priority.
 
-### TODO: feat: implement a short list of successes (like for games on Steam), to be discovered slowly and to be won one-by-one.
+### DONE: feat: implement a short list of successes (like for games on Steam), to be discovered slowly and to be won one-by-one.
 
 Some examples could be: "you killed 3+ opponents in one turn", "you gained 40+ life in one turn", "Sneaky Snake: you poisoned to death your 3+ opponents!", and so on.
 
@@ -590,6 +590,10 @@ I want the fontsize of the life total in the main players' panels to be as large
 
 - [x] Displaying "1.02k" instead of the exact value of (e.g.) 1024 is kinda absurd. It should be displayed as "1.0k" instead, or "1k" if the value is exactly 1000. Same for 10240, it should be displayed as "10.2k" instead of "10.24k", and for 102400, it should be displayed as "102.4k" instead of "102.40k". For 1024000, it should be displayed as "1.02M" instead of "1.024M", and for 10240000, it should be displayed as "10.2M" instead of "10.24M". For 102400000, it should be displayed as "102M" instead of "102.4M". For 1024000000, it should be displayed as "1.02B" instead of "1.024B". For 10240000000, it should be displayed as "10.2B" instead of "10.24B". For 102400000000, it should be displayed as "102B" instead of "102.4B". For 1024000000000, it should be displayed as "1.02T" instead of "1.024T". For 10240000000000, it should be displayed as "10.2T" instead of "10.24T". For 102400000000000, it should be displayed as "102T" instead of "102.4T".
 
+---
+
+## Dream/weird features, they'll never happen!
+
 ### TODO: Stream view: client/server architecture for streaming the game state to a live stream (OBS then streaming to Twitch, YouTube, etc.)
 
 - [ ] If there are only two players, the fontsize of the life total of the two players should be much larger! This can be useful for streaming, as it allows the viewers to easily see the life total of each player, even on small screens (e.g. mobile devices).
@@ -606,6 +610,90 @@ Nope, I don't plan on doing that!
 - [ ] Cloud sync and backup
 - [ ] Multiplayer online mode (connect with friends over the internet)?
 - [ ] Customizable themes and UI options
+
+---
+
+## Main directions of development from now on
+
+### Recommended priorities
+
+#### 1. Automated tests and type-check stability — **highest priority**
+
+The app has many interacting features: life, poison, commander damage, turns, timers, history, layouts, and persistence. That makes regressions likely, especially for a mobile graphical app.
+
+Start with Vitest coverage for:
+
+- life, poison, and commander-damage elimination rules;
+- turn advancement and skipping dead players;
+- undo/history restoration;
+- persistence and reset behavior;
+- 2-, 3-, 4-, 6-, and 8-player layouts;
+- partner and dual-background state.
+
+This is explicitly identified as an unresolved development need in `TODO-ROADMAP.md`. The project should also continue fixing actual `npm run check` errors, while treating accessibility warnings as a secondary cleanup track.
+
+#### 2. Finalize Commander partner mechanics and background cropping — **next critical gameplay work**
+
+These are two visible, format-specific areas that could affect normal Commander games:
+
+- partner damage sources, rotations, and minimap markers;
+- background cropping and alignment for every layout and screen size.
+
+They are documented as unfinished or partial in `TODO-ROADMAP.md` and `APP-DOCUMENTATION.md`.
+
+Add visual regression tests or at least reproducible viewport screenshots for the 3-, 4-, 6-, and 8-player layouts.
+
+#### 3. Release and distribution preparation
+
+Because the stated goal is to finish the app before 31 December 2026 and prepare for Google Play, next should be:
+
+- test signed APKs across more Android devices;
+- verify PWA update behavior;
+- regenerate the README screenshots;
+- improve the release/version workflow;
+- prepare Play Store metadata and beta assets.
+
+Android releases are already partly automated, but the roadmap still calls out regular device testing and Play Store publication in `TODO-ROADMAP.md`.
+
+#### 4. Make the existing streaming implementation reliable
+
+The relay feature exists, but the documentation explicitly describes it as partial and incomplete as an OBS workflow. Next work should focus on:
+
+- a clear documented client/server model;
+- a dedicated, stable OBS overlay route;
+- reconnection and deduplication behavior;
+- visual testing of stream rendering;
+- larger life text for two-player streaming views.
+
+The remaining streaming requirements are in `TODO-ROADMAP.md`.
+
+#### 5. Small multiplayer rule feature: multiplayer Scry
+
+The `scry 0/1/2/3` starting rule is one of the few clearly unfinished gameplay features that could provide immediate value.
+
+Implement it after the stability and layout work:
+
+- calculate starting Scry for each player;
+- add a compact central-menu control;
+- display it beside the relevant player;
+- add a polished notification.
+
+It is recorded in `TODO-ROADMAP.md`.
+
+### Do not prioritize yet
+
+I would postpone:
+
+- cloud synchronization;
+- internet multiplayer;
+- enhanced analytics/custom themes;
+- additional fan-made emblems or custom 4-Seasons artwork;
+- major new variants.
+
+The documentation explicitly identifies cloud sync and internet multiplayer as absent, while the project is still largely local-first (`APP-DOCUMENTATION.md`). The roadmap also considers some analytics and theme work secondary or explicitly says no.
+
+**Best immediate plan:** tests first, then finish partner/background rendering, then release-device and screenshot preparation.
+
 
 ---
 

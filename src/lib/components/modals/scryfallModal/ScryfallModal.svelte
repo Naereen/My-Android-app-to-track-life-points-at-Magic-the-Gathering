@@ -187,7 +187,9 @@
 		role="button"
 		tabindex="0"
 		aria-label={$_('close_modal') || 'Close'}
-		on:click={closeScryfallModal}
+		on:click={(event) => {
+			if (event.target === event.currentTarget) closeScryfallModal();
+		}}
 		on:keydown={handleBackdropKeydown}
 	>
 		<!-- Modal panel -->
@@ -196,11 +198,6 @@
 			style="max-height: 90vh;"
 			role="dialog"
 			aria-modal="true"
-			on:click|stopPropagation
-			on:keydown={(e) => {
-				if (e.key === 'Escape') closeScryfallModal();
-			}}
-			tabindex="0"
 		>
 			<!-- Close button -->
 			<button
@@ -459,7 +456,6 @@
 				src={fullscreenImageUrl}
 				alt="Card fullscreen"
 				class="max-h-[90vh] max-w-[90vw] rounded-xl object-contain"
-				on:click|stopPropagation
 			/>
 		</div>
 	{/if}

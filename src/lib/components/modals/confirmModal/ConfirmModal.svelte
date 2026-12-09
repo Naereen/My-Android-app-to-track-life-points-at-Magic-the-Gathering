@@ -89,7 +89,11 @@
 {#if $confirmModalData.isOpen}
 	<div
 		class="fixed inset-0 z-[200] flex items-center justify-center bg-black/75"
-		on:click={() => respondConfirm(false, getCheckboxValue(), radioValue, winnerRadioValue)}
+		on:click={(event) => {
+			if (event.target === event.currentTarget) {
+				respondConfirm(false, getCheckboxValue(), radioValue, winnerRadioValue);
+			}
+		}}
 		role="button"
 		aria-label="close dialog"
 		tabindex="0"
@@ -101,15 +105,8 @@
 		}}
 	>
 		<div
-			on:click|stopPropagation
 			role="dialog"
 			aria-modal="true"
-			tabindex="0"
-			on:keydown={(e) => {
-				if (e.key === 'Escape') {
-					respondConfirm(false, getCheckboxValue(), radioValue, winnerRadioValue);
-				}
-			}}
 			class={$confirmModalData.winnerRadioOptions
 				? 'relative flex max-h-[92dvh] w-full flex-col overflow-y-auto rounded-t-3xl bg-gray-950 text-white shadow-2xl sm:w-[min(92vw,680px)] sm:rounded-3xl'
 				: 'relative flex max-h-[92dvh] w-11/12 max-w-[85%] flex-col items-center justify-center rounded-2xl bg-white p-5 text-black sm:max-w-[680px]'}

@@ -297,6 +297,19 @@ describe('game reset state', () => {
 		expect(get(appState).roturierCycleEnabled).toBe(false);
 	});
 
+	it('can toggle a status without playing a gameplay sound', () => {
+		playGameplaySound.mockReset();
+
+		setPlayerStatusBoolean(1, 'roturier', true, {
+			showCycleAnimation: false,
+			playSound: false
+		});
+
+		expect(playGameplaySound).not.toHaveBeenCalled();
+		expect(get(appState).roturierCycleEnabled).toBe(false);
+		expect(get(players)[0].statusEffects?.roturier).toBe(true);
+	});
+
 	it('keeps large life totals through taps and commander damage', () => {
 		setPlayerLifeAbsolute(1, 100000);
 		manageLifeTotal('add', 1);

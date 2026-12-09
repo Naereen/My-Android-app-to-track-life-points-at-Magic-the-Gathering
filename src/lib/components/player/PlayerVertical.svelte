@@ -435,6 +435,9 @@
 				{#if $appSettings.turnTimerEnabled && index === $appState.currentTurn}
 					<div
 						class="absolute top-2 left-2 z-30 pointer-events-auto cursor-pointer"
+						role="button"
+						tabindex="0"
+						aria-label={$_('turn_timer')}
 						on:click={() => {
 							try {
 								// If the timer is finished (no remaining seconds), reset/start it for the current player
@@ -443,6 +446,12 @@
 								}
 							} catch (e) {
 								console.log(e);
+							}
+						}}
+						on:keydown={(event) => {
+							if (event.key === 'Enter' || event.key === ' ') {
+								event.preventDefault();
+								if ($turnTimer?.remaining <= 0) turnTimer.resetForCurrent();
 							}
 						}}
 					>
@@ -667,6 +676,12 @@
 									on:click={() => openPlayerModal(id, 'status_effects')}
 									role="button"
 									tabindex="0"
+									on:keydown={(event) => {
+										if (event.key === 'Enter' || event.key === ' ') {
+											event.preventDefault();
+											openPlayerModal(id, 'status_effects');
+										}
+									}}
 								>
 									<CommandTax />
 									<span class="leading-none">{commandTaxDisplay}</span>
@@ -679,6 +694,12 @@
 									on:click={() => openPlayerModal(id, 'status_effects')}
 									role="button"
 									tabindex="0"
+									on:keydown={(event) => {
+										if (event.key === 'Enter' || event.key === ' ') {
+											event.preventDefault();
+											openPlayerModal(id, 'status_effects');
+										}
+									}}
 								>
 									<PoisonIcon />
 									<span class="leading-none">{poisonCount}</span>
@@ -691,6 +712,12 @@
 									on:click={() => openPlayerModal(id, 'status_effects')}
 									role="button"
 									tabindex="0"
+									on:keydown={(event) => {
+										if (event.key === 'Enter' || event.key === ' ') {
+											event.preventDefault();
+											openPlayerModal(id, 'status_effects');
+										}
+									}}
 								>
 									<Energy />
 									<span class="leading-none">{energyCount}</span>
@@ -703,6 +730,12 @@
 									on:click={() => openPlayerModal(id, 'status_effects')}
 									role="button"
 									tabindex="0"
+									on:keydown={(event) => {
+										if (event.key === 'Enter' || event.key === ' ') {
+											event.preventDefault();
+											openPlayerModal(id, 'status_effects');
+										}
+									}}
 								>
 									<Experience />
 									<span class="leading-none">{experienceCount}</span>
@@ -715,6 +748,12 @@
 									on:click={() => openPlayerModal(id, 'status_effects')}
 									role="button"
 									tabindex="0"
+									on:keydown={(event) => {
+										if (event.key === 'Enter' || event.key === ' ') {
+											event.preventDefault();
+											openPlayerModal(id, 'status_effects');
+										}
+									}}
 								>
 									<Rad />
 									<span class="leading-none">{radCount}</span>
@@ -727,6 +766,12 @@
 									on:click={() => openPlayerModal(id, 'status_effects')}
 									role="button"
 									tabindex="0"
+									on:keydown={(event) => {
+										if (event.key === 'Enter' || event.key === ' ') {
+											event.preventDefault();
+											openPlayerModal(id, 'status_effects');
+										}
+									}}
 								>
 									<Acorn />
 									<span class="leading-none">{visibleAcornCount}</span>
@@ -739,6 +784,12 @@
 									on:click={() => openPlayerModal(id, 'status_effects')}
 									role="button"
 									tabindex="0"
+									on:keydown={(event) => {
+										if (event.key === 'Enter' || event.key === ' ') {
+											event.preventDefault();
+											openPlayerModal(id, 'status_effects');
+										}
+									}}
 								>
 									<Ticket />
 									<span class="leading-none">{visibleTicketCount}</span>
@@ -751,6 +802,12 @@
 									on:click={() => openPlayerModal(id, 'status_effects')}
 									role="button"
 									tabindex="0"
+									on:keydown={(event) => {
+										if (event.key === 'Enter' || event.key === ' ') {
+											event.preventDefault();
+											openPlayerModal(id, 'status_effects');
+										}
+									}}
 								>
 									<TheRingerBearer isMax={ringBearerCount === 4} />
 									<span class="leading-none">{ringBearerCount}</span>
@@ -763,6 +820,12 @@
 									on:click={() => openPlayerModal(id, 'status_effects')}
 									role="button"
 									tabindex="0"
+									on:keydown={(event) => {
+										if (event.key === 'Enter' || event.key === ' ') {
+											event.preventDefault();
+											openPlayerModal(id, 'status_effects');
+										}
+									}}
 								>
 									<StartYourEngineSpeed isMax={startYourEngineSpeedCount === 4} />
 									<span class="leading-none">{startYourEngineSpeedCount}</span>
@@ -778,6 +841,12 @@
 											on:click={() => openPlayerModal(id, 'commander')}
 											role="button"
 											tabindex="0"
+											on:keydown={(event) => {
+												if (event.key === 'Enter' || event.key === ' ') {
+													event.preventDefault();
+													openPlayerModal(id, 'commander');
+												}
+											}}
 										>
 											<!-- <CommanderDamage playerIndex={i} color="white" /> -->
 											<span>{dmg}</span>

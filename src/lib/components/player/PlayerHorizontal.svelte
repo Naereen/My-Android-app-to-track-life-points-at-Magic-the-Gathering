@@ -465,6 +465,9 @@
 							class:left-2={orientation === 'left'}
 							class:right-2={orientation === 'right'}
 							class:top-2={orientation === 'right'}
+							role="button"
+							tabindex="0"
+							aria-label={$_('turn_timer')}
 							on:click={() => {
 								try {
 									if ($turnTimer?.remaining <= 0) {
@@ -472,6 +475,12 @@
 									}
 								} catch (e) {
 									console.log(e);
+								}
+							}}
+							on:keydown={(event) => {
+								if (event.key === 'Enter' || event.key === ' ') {
+									event.preventDefault();
+									if ($turnTimer?.remaining <= 0) turnTimer.resetForCurrent();
 								}
 							}}
 							style="transform: rotate({statusRotation}); transform-origin: center; display: inline-flex;"
@@ -790,6 +799,12 @@
 								on:click={() => openPlayerModal(id, 'status_effects')}
 								role="button"
 								tabindex="0"
+								on:keydown={(event) => {
+									if (event.key === 'Enter' || event.key === ' ') {
+										event.preventDefault();
+										openPlayerModal(id, 'status_effects');
+									}
+								}}
 							>
 								<span
 									style="transform: rotate({statusTextRotation}); display: inline-flex;"
@@ -810,6 +825,12 @@
 								on:click={() => openPlayerModal(id, 'status_effects')}
 								role="button"
 								tabindex="0"
+								on:keydown={(event) => {
+									if (event.key === 'Enter' || event.key === ' ') {
+										event.preventDefault();
+										openPlayerModal(id, 'status_effects');
+									}
+								}}
 							>
 								<span
 									style="transform: rotate({statusTextRotation}); display: inline-flex;"
@@ -830,6 +851,12 @@
 								on:click={() => openPlayerModal(id, 'status_effects')}
 								role="button"
 								tabindex="0"
+								on:keydown={(event) => {
+									if (event.key === 'Enter' || event.key === ' ') {
+										event.preventDefault();
+										openPlayerModal(id, 'status_effects');
+									}
+								}}
 							>
 								<span
 									style="transform: rotate({statusTextRotation}); display: inline-flex;"
@@ -850,6 +877,12 @@
 								on:click={() => openPlayerModal(id, 'status_effects')}
 								role="button"
 								tabindex="0"
+								on:keydown={(event) => {
+									if (event.key === 'Enter' || event.key === ' ') {
+										event.preventDefault();
+										openPlayerModal(id, 'status_effects');
+									}
+								}}
 							>
 								<span
 									style="transform: rotate({statusTextRotation}); display: inline-flex;"
@@ -870,6 +903,12 @@
 								on:click={() => openPlayerModal(id, 'status_effects')}
 								role="button"
 								tabindex="0"
+								on:keydown={(event) => {
+									if (event.key === 'Enter' || event.key === ' ') {
+										event.preventDefault();
+										openPlayerModal(id, 'status_effects');
+									}
+								}}
 							>
 								<span
 									style="transform: rotate({statusTextRotation}); display: inline-flex;"
@@ -890,6 +929,12 @@
 								on:click={() => openPlayerModal(id, 'status_effects')}
 								role="button"
 								tabindex="0"
+								on:keydown={(event) => {
+									if (event.key === 'Enter' || event.key === ' ') {
+										event.preventDefault();
+										openPlayerModal(id, 'status_effects');
+									}
+								}}
 							>
 								<span
 									style="transform: rotate({statusTextRotation}); display: inline-flex;"
@@ -910,6 +955,12 @@
 								on:click={() => openPlayerModal(id, 'status_effects')}
 								role="button"
 								tabindex="0"
+								on:keydown={(event) => {
+									if (event.key === 'Enter' || event.key === ' ') {
+										event.preventDefault();
+										openPlayerModal(id, 'status_effects');
+									}
+								}}
 							>
 								<span
 									style="transform: rotate({statusTextRotation}); display: inline-flex;"
@@ -930,6 +981,12 @@
 								on:click={() => openPlayerModal(id, 'status_effects')}
 								role="button"
 								tabindex="0"
+								on:keydown={(event) => {
+									if (event.key === 'Enter' || event.key === ' ') {
+										event.preventDefault();
+										openPlayerModal(id, 'status_effects');
+									}
+								}}
 							>
 								<span
 									style="transform: rotate({statusTextRotation}); display: inline-flex;"
@@ -950,6 +1007,12 @@
 								on:click={() => openPlayerModal(id, 'status_effects')}
 								role="button"
 								tabindex="0"
+								on:keydown={(event) => {
+									if (event.key === 'Enter' || event.key === ' ') {
+										event.preventDefault();
+										openPlayerModal(id, 'status_effects');
+									}
+								}}
 							>
 								<span
 									style="transform: rotate({statusTextRotation}); display: inline-flex;"
@@ -973,6 +1036,12 @@
 										on:click={() => openPlayerModal(id, 'commander')}
 										role="button"
 										tabindex="0"
+										on:keydown={(event) => {
+											if (event.key === 'Enter' || event.key === ' ') {
+												event.preventDefault();
+												openPlayerModal(id, 'commander');
+											}
+										}}
 									>
 										{#if isRightFacingPlayer}
 											<span

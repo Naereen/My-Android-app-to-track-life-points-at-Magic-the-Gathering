@@ -79,6 +79,7 @@ if (restoredLastType !== null && !isPersistedReplayableRandomizerType(restoredLa
  */
 const rollPlanarDie = () => {
 	const roll = rollDie(6);
+	// Canonical planar die distribution: 4 blank, 1 planeswalk, 1 chaos
 	if (roll <= 4) return 0;
 	if (roll === 5) return 1;
 	return 2;

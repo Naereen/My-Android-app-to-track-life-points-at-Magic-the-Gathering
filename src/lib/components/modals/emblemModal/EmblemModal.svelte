@@ -355,6 +355,15 @@
 						bind:this={dungeonBoardEl}
 						class="relative w-full flex justify-center items-center overflow-hidden flex-1"
 						on:click={handleAdvanceFace}
+						role="button"
+						tabindex="0"
+						aria-label="Advance emblem face"
+						on:keydown={(event) => {
+							if (event.key === 'Enter' || event.key === ' ') {
+								event.preventDefault();
+								handleAdvanceFace();
+							}
+						}}
 					>
 						<div class="relative inline-block max-h-[60vh]">
 							<img

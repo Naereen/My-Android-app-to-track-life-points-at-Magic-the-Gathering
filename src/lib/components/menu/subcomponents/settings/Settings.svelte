@@ -66,6 +66,7 @@
 	import { players } from '$lib/store/player';
 	import { _ } from 'svelte-i18n';
 	import ToggleSwitch from '$lib/components/shared/toggleSwitch/ToggleSwitch.svelte';
+	import { achievements, wonAchievements } from '$lib/store/achievements';
 
 	type RelayHealthStatus = 'idle' | 'testing' | 'ok' | 'ko';
 
@@ -345,10 +346,16 @@
 		setEnableRoturierMode(enabled);
 		if (enabled) {
 			setRoturierCycleEnabled(true, false);
-			setPlayerStatusBoolean(1, 'roturier', true, { showCycleAnimation: false });
+			setPlayerStatusBoolean(1, 'roturier', true, {
+				showCycleAnimation: false,
+				playSound: false
+			});
 		} else {
 			setRoturierCycleEnabled(false, false);
-			setPlayerStatusBoolean(1, 'roturier', false, { showCycleAnimation: false });
+			setPlayerStatusBoolean(1, 'roturier', false, {
+				showCycleAnimation: false,
+				playSound: false
+			});
 		}
 	};
 
@@ -829,6 +836,28 @@
 	</div>
 
 	<div class="w-full text-white flex flex-col">
+		<div class="px-4 py-3 text-center text-gray-300 space-y-1">
+			<div class="text-sm">
+				<button
+					class="bg-yellow-800 hover:bg-yellow-700 text-white px-6 py-2 rounded-full text-sm font-medium"
+					on:click={openAchievementsModal}
+				>
+					🏆 {$_('achievements')} ({$wonAchievements.length}/{achievements.length})
+				</button>
+				<br />
+				<a
+					class="text-blue-400 underline text-sm"
+					href="https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/blob/main/APP-DOCUMENTATION.md"
+					target="_blank"
+					rel="noreferrer"
+				>
+					{$_('about_documentation')}
+				</a>
+			</div>
+		</div>
+	</div>
+
+	<div class="w-full text-white flex flex-col">
 		<!-- ── Game Configuration ──────────────────────────────────────────── -->
 		<h2 class="text-sm font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
 			{$_('settings_section_game_config') || 'Game Configuration'}
@@ -1083,7 +1112,7 @@
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
 
-		<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<span class="text-base font-medium"
 				>🔆 {$_('prevent_screen_sleep') || 'Prevent screen sleep'}</span
 			>
@@ -1091,33 +1120,33 @@
 				checked={$appSettings.preventScreenSleep}
 				on:change={handlePreventSleepChange}
 			/>
-		</label>
+		</div>
 		<hr class="border-gray-800 mx-4" />
 
-		<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<span class="text-base font-medium"
 				>🗯️ {$_('fun_messages_enabled') || 'Fun game messages'}</span
 			>
 			<ToggleSwitch checked={$appSettings.funMessagesEnabled} on:change={handleFunMessagesChange} />
-		</label>
+		</div>
 		<hr class="border-gray-800 mx-4" />
 
-		<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<span class="text-base font-medium">{$_('haptic_feedback') || 'Enable haptic feedback'}</span>
 			<ToggleSwitch checked={$appSettings.hapticsEnabled} on:change={handleHapticsChange} />
-		</label>
+		</div>
 		<hr class="border-gray-800 mx-4" />
 
-		<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<span class="text-base font-medium">{$_('sound_effects') || 'Sound effects'}</span>
 			<ToggleSwitch
 				checked={$appSettings.soundEffectsEnabled}
 				on:change={handleSoundEffectsChange}
 			/>
-		</label>
+		</div>
 		<hr class="border-gray-800 mx-4" />
 
-		<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<span class="text-base font-medium"
 				>📜 {$_('show_life_change_history') || 'Show life change history'}</span
 			>
@@ -1125,7 +1154,7 @@
 				checked={$appSettings.showLifeChangeHistory}
 				on:change={handleShowLifeChangeHistoryChange}
 			/>
-		</label>
+		</div>
 		<hr class="border-gray-800 mx-4" />
 
 		<!-- ── Main Optional Buttons ───────────────────────────────────────── -->
@@ -1134,7 +1163,7 @@
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
 
-		<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<span class="text-base font-medium"
 				>🔂 {$_('show_next_player_button') || 'Show next-player button'}</span
 			>
@@ -1142,10 +1171,10 @@
 				checked={$appSettings.showNextPlayerButton}
 				on:change={handleShowNextButtonChange}
 			/>
-		</label>
+		</div>
 		<hr class="border-gray-800 mx-4" />
 
-		<label
+		<div
 			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
 			class:opacity-40={!$appSettings.showNextPlayerButton}
 		>
@@ -1157,10 +1186,10 @@
 				disabled={!$appSettings.showNextPlayerButton}
 				on:change={handleEnableGlowChange}
 			/>
-		</label>
+		</div>
 		<hr class="border-gray-800 mx-4" />
 
-		<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<span class="text-base font-medium"
 				>⚡ {$_('show_resources_button') || 'Show resources button'}</span
 			>
@@ -1168,10 +1197,10 @@
 				checked={$appSettings.showResourcesButton}
 				on:change={handleShowResourcesButtonChange}
 			/>
-		</label>
+		</div>
 		<hr class="border-gray-800 mx-4" />
 
-		<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<span class="text-base font-medium"
 				>{$_('show_randomizer_button') || 'Show randomizer button'}</span
 			>
@@ -1179,18 +1208,18 @@
 				checked={$appSettings.showRandomizerButton}
 				on:change={handleShowRandomizerButtonChange}
 			/>
-		</label>
+		</div>
 		<hr class="border-gray-800 mx-4" />
 
-		<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<span class="text-base font-medium"
 				>🗺️ {$_('show_emblem_menu_button') || 'Show emblem & dungeon button'}</span
 			>
 			<ToggleSwitch checked={$appSettings.showEmblemMenu} on:change={handleShowEmblemMenuChange} />
-		</label>
+		</div>
 		<hr class="border-gray-800 mx-4" />
 
-		<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<span class="text-base font-medium"
 				>📊 {$_('show_game_history_menu_button') || 'Show game history button'}</span
 			>
@@ -1198,7 +1227,7 @@
 				checked={$appSettings.showGameHistoryMenu}
 				on:change={handleShowGameHistoryMenuChange}
 			/>
-		</label>
+		</div>
 
 		<!-- ── EDH Variants ────────────────────────────────────────────────── -->
 		<h2 class="text-sm font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
@@ -1206,7 +1235,7 @@
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
 
-		<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<span class="text-base font-medium"
 				>🛡️ {$_('show_vanguard_menu_button') || 'Show Vanguard menu'}</span
 			>
@@ -1214,11 +1243,11 @@
 				checked={$appSettings.showVanguardMenu}
 				on:change={handleShowVanguardMenuChange}
 			/>
-		</label>
+		</div>
 
 		{#if $appSettings.showVanguardMenu}
 			<hr class="border-gray-800 mx-4" />
-			<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+			<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 				<div>
 					<div class="text-base font-medium">
 						{$_('vanguard_mode_enabled') || 'Enable Vanguard on new game'}
@@ -1228,11 +1257,11 @@
 					checked={$appSettings.vanguardModeEnabled}
 					on:change={handleVanguardModeEnabledChange}
 				/>
-			</label>
+			</div>
 
 			{#if $appSettings.vanguardModeEnabled}
 				<hr class="border-gray-800 mx-4" />
-				<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+				<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 					<div>
 						<div class="text-base font-medium">
 							{$_('vanguard_draft_three') || 'Draft 3 Vanguard cards then keep one'}
@@ -1242,13 +1271,13 @@
 						checked={$appSettings.vanguardDraftThree}
 						on:change={handleVanguardDraftThreeChange}
 					/>
-				</label>
+				</div>
 			{/if}
 		{/if}
 
 		<hr class="border-gray-800 mx-4" />
 
-		<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<span class="text-base font-medium"
 				>🎭 {$_('show_treachery_menu_button') || 'Show Treachery menu'}</span
 			>
@@ -1256,11 +1285,11 @@
 				checked={$appSettings.showTreacheryMenu}
 				on:change={handleShowTreacheryMenuChange}
 			/>
-		</label>
+		</div>
 
 		{#if $appSettings.showTreacheryMenu}
 			<hr class="border-gray-800 mx-4" />
-			<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+			<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 				<div>
 					<div class="text-base font-medium">
 						{$_('treachery_mode_enabled') || 'Enable Treachery on new game'}
@@ -1270,11 +1299,11 @@
 					checked={$appSettings.treacheryModeEnabled}
 					on:change={handleTreacheryModeEnabledChange}
 				/>
-			</label>
+			</div>
 
 			{#if $appSettings.treacheryModeEnabled}
 				<hr class="border-gray-800 mx-4" />
-				<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+				<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 					<div>
 						<div class="text-base font-medium">
 							{$_('shogun_variant_enabled') || 'Enable Shogun variant (simpler)'}
@@ -1284,22 +1313,22 @@
 						checked={$appSettings.shogunVariantEnabled}
 						on:change={handleShogunVariantEnabledChange}
 					/>
-				</label>
+				</div>
 			{/if}
 		{/if}
 
 		<hr class="border-gray-800 mx-4" />
 
-		<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<span class="text-base font-medium">{$_('bounty_mode_enabled') || 'Enable Bounty mode'}</span>
 			<ToggleSwitch
 				checked={$appSettings.bountyModeEnabled || $appSettings.showBountyMenu}
 				on:change={handleBountyModeEnabledChange}
 			/>
-		</label>
+		</div>
 		<hr class="border-gray-800 mx-4" />
 
-		<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<span class="text-base font-medium"
 				>{$_('show_planechase_menu_button') || 'Show Planechase menu'}</span
 			>
@@ -1307,10 +1336,10 @@
 				checked={$appSettings.showPlanechaseMenu}
 				on:change={handleShowPlanechaseMenuChange}
 			/>
-		</label>
+		</div>
 		<hr class="border-gray-800 mx-4" />
 
-		<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<span class="text-base font-medium"
 				>{$_('show_archenemy_menu_button') || 'Show Archenemy menu'}</span
 			>
@@ -1318,7 +1347,7 @@
 				checked={$appSettings.showArchenemyMenu}
 				on:change={handleShowArchenemyMenuChange}
 			/>
-		</label>
+		</div>
 
 		<!-- ── Timers ──────────────────────────────────────────────────────── -->
 		<h2 class="text-sm font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
@@ -1326,7 +1355,7 @@
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
 
-		<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<div class="flex-1 pr-4">
 				<div class="text-base font-medium">
 					⏱️ {$_('global_game_timer_enabled') || 'Enable global game timer'}
@@ -1340,7 +1369,7 @@
 				checked={$appSettings.globalGameTimerEnabled}
 				on:change={handleGlobalGameTimerEnabledChange}
 			/>
-		</label>
+		</div>
 
 		{#if $appSettings.globalGameTimerEnabled}
 			<hr class="border-gray-800 mx-4" />
@@ -1362,7 +1391,7 @@
 
 		<hr class="border-gray-800 mx-4" />
 
-		<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<div class="flex-1 pr-4">
 				<div class="text-base font-medium">
 					⏳ {$_('turn_timer_enabled') || 'Enable per-turn timer'}
@@ -1375,7 +1404,7 @@
 				checked={$appSettings.turnTimerEnabled}
 				on:change={handleTurnTimerEnabledChange}
 			/>
-		</label>
+		</div>
 
 		{#if $appSettings.turnTimerEnabled}
 			<hr class="border-gray-800 mx-4" />
@@ -1394,7 +1423,7 @@
 				/>
 			</div>
 			<hr class="border-gray-800 mx-4" />
-			<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+			<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 				<span class="text-base font-medium"
 					>🔔 {$_('turn_timer_sound') || 'Play sound on timeout'}</span
 				>
@@ -1402,7 +1431,7 @@
 					checked={$appSettings.turnTimerSound}
 					on:change={handleTurnTimerSoundChange}
 				/>
-			</label>
+			</div>
 		{/if}
 
 		<!-- ── Card Search ─────────────────────────────────────────────────── -->
@@ -1455,15 +1484,15 @@
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
 
-		<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<span class="text-base font-medium"
 				>➖ {$_('allow_negative_life_global') || 'Allow negative life (global)'}</span
 			>
 			<ToggleSwitch checked={$appSettings.allowNegativeLife} on:change={handleGlobalAllowChange} />
-		</label>
+		</div>
 		<hr class="border-gray-800 mx-4" />
 
-		<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<span class="text-base font-medium inline-flex items-center gap-1.5">
 				<span aria-hidden="true">🌾</span>
 				{$_('enable_roturier_mode') || 'Enable Roturier mode'}
@@ -1472,10 +1501,10 @@
 				checked={$appSettings.enableRoturierMode}
 				on:change={handleEnableRoturierModeChange}
 			/>
-		</label>
+		</div>
 		<hr class="border-gray-800 mx-4" />
 
-		<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<span class="text-base font-medium inline-flex items-center gap-1.5">
 				<Acorn />
 				{$_('enable_acorn_mode') || 'Enable Acorn counter'}
@@ -1484,10 +1513,10 @@
 				checked={$appSettings.enableAcornMode}
 				on:change={handleEnableAcornModeChange}
 			/>
-		</label>
+		</div>
 		<hr class="border-gray-800 mx-4" />
 
-		<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<span class="text-base font-medium inline-flex items-center gap-1.5">
 				<Ticket />
 				{$_('enable_ticket_mode') || 'Enable Ticket counter'}
@@ -1496,9 +1525,9 @@
 				checked={$appSettings.enableTicketMode}
 				on:change={handleEnableTicketModeChange}
 			/>
-		</label>
+		</div>
 
-		<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<span class="text-base font-medium"
 				>{$_('underline_six_and_nine') || 'Underline digits 6, 8 and 9'}</span
 			>
@@ -1506,7 +1535,7 @@
 				checked={$appSettings.underlineSixAndNine}
 				on:change={handleUnderlineSixAndNineChange}
 			/>
-		</label>
+		</div>
 
 		<!-- ── Starting Player Probabilities ──────────────────────────────── -->
 		<h2 class="text-sm font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
@@ -1514,7 +1543,7 @@
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
 
-		<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<div class="flex-1 pr-4">
 				<div class="text-base font-medium">
 					🎰 {$_('starting_player_probabilities_enable') || 'Custom starting probabilities'}
@@ -1528,7 +1557,7 @@
 				checked={$appSettings.useWeightedStartingPlayer}
 				on:change={handleUseWeightedStartingPlayerChange}
 			/>
-		</label>
+		</div>
 		{#if $appSettings.useWeightedStartingPlayer}
 			<div class="px-4 pb-3">
 				<div class="text-xs text-gray-400 mb-3">
@@ -1576,7 +1605,7 @@
 		{/if}
 
 		<hr class="border-gray-800 mx-4" />
-		<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<div class="flex-1 pr-4">
 				<div class="text-base font-medium">
 					👇🏻 {$_('touch_before_random_start')}
@@ -1586,7 +1615,7 @@
 				checked={$appSettings.requireTouchBeforeRandomStart}
 				on:change={handleRequireTouchBeforeRandomStartChange}
 			/>
-		</label>
+		</div>
 
 		<!-- ── Stream Mode ─────────────────────────────────────────────────── -->
 		<h2 class="text-sm font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
@@ -1606,12 +1635,12 @@
 			</a>
 		</div>
 
-		<label class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<span class="text-base font-medium"
 				>📡 {$_('stream_mode_enable') || 'Enable stream mode'}</span
 			>
 			<ToggleSwitch checked={$appSettings.isStreamMode} on:change={handleStreamModeChange} />
-		</label>
+		</div>
 
 		{#if $appSettings.isStreamMode}
 			<div class="px-4 pb-4">
@@ -1710,9 +1739,16 @@
 					class="text-blue-400 underline text-sm"
 					href="https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/blob/main/APP-DOCUMENTATION.md"
 					target="_blank"
-					rel="noreferrer">
-						{$_('about_documentation')}
+					rel="noreferrer"
+				>
+					{$_('about_documentation')}
 				</a>
+				<button
+					class="bg-yellow-800 hover:bg-yellow-700 text-white px-6 py-2 rounded-full text-sm font-medium"
+					on:click={openAchievementsModal}
+				>
+					🏆 {$_('achievements')} ({$wonAchievements.length}/{achievements.length})
+				</button>
 			</div>
 			<div class="text-sm">
 				{$_('about_version')} : {import.meta.env.VITE_APP_VERSION || '0.6.1'}
@@ -1755,12 +1791,6 @@
 		<hr class="border-gray-700 mx-4 mt-2 mb-3" />
 
 		<div class="flex flex-col items-center gap-3 px-4 pb-8">
-			<button
-				class="bg-yellow-800 hover:bg-yellow-700 text-white px-6 py-2 rounded-full text-sm font-medium"
-				on:click={openAchievementsModal}
-			>
-				🏆 {$_('achievements')}
-			</button>
 			<button
 				class="bg-red-900 hover:bg-red-800 text-white px-6 py-2 rounded-full text-sm font-medium"
 				on:click={resetLocalStorage}

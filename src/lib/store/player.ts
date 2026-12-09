@@ -1042,7 +1042,7 @@ export const setPlayerStatusBoolean = (
 	playerId: number,
 	key: string,
 	value: boolean,
-	options?: { showCycleAnimation?: boolean }
+	options?: { showCycleAnimation?: boolean; playSound?: boolean }
 ) => {
 	const beforePlayers = get(players);
 	const targetBefore = beforePlayers.find((player) => player.id === playerId);
@@ -1115,7 +1115,9 @@ export const setPlayerStatusBoolean = (
 		setDayNightCycleEnabled(value);
 	}
 	if (key === 'roturier') {
-		setRoturierCycleEnabled(value, options?.showCycleAnimation ?? true);
+		if (options?.playSound !== false) {
+			setRoturierCycleEnabled(value, options?.showCycleAnimation ?? true);
+		}
 	}
 
 	if (snapshot && previous !== value) {
@@ -1131,8 +1133,10 @@ export const setPlayerStatusBoolean = (
 			}
 		});
 
-		const isPositive = key === 'ko' ? !value : value;
-		playGameplaySound(isPositive ? 'statusUp' : 'statusDown');
+		if (options?.playSound !== false) {
+			const isPositive = key === 'ko' ? !value : value;
+			playGameplaySound(isPositive ? 'statusUp' : 'statusDown');
+		}
 	}
 };
 
