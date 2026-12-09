@@ -19,7 +19,7 @@ export type GameplaySoundType =
 	| 'timerTimeout'
 	| 'matchTimeout';
 
-type Tone = {
+export type Tone = {
 	frequency: number;
 	duration: number;
 	wave: OscillatorType;
@@ -32,6 +32,8 @@ type Tone = {
 	attack?: number;
 	release?: number;
 };
+
+export type RandomizedTone = Tone;
 
 type PlaySoundOptions = {
 	ignoreSoundEffectsSetting?: boolean;
@@ -255,6 +257,49 @@ const SOUND_PATTERNS: Record<GameplaySoundType, Tone[]> = {
 
 let audioContext: AudioContext | null = null;
 
+const randomBetween = (minimum: number, maximum: number) =>
+	minimum + Math.random() * (maximum - minimum);
+
+/**
+ * Applies a subtle, per-play variation while preserving the recognizable identity of a cue.
+ * Exported for focused tests and to keep randomization behavior in one auditable place.
+ */
+export const randomizeTone = (tone: Tone): RandomizedTone => {
+	const pitchMultiplier = randomBetween(0.975, 1.025);
+	const durationMultiplier = randomBetween(0.96, 1.04);
+	const gainMultiplier = randomBetween(0.94, 1.06);
+	const filterMultiplier = randomBetween(0.92, 1.08);
+	const detuneVariation = randomBetween(-5, 5);
+
+	return {
+		...tone,
+		frequency: Math.max(40, tone.frequency * pitchMultiplier),
+		toFrequency:
+			tone.toFrequency === undefined
+				? undefined
+				: Math.max(40, tone.toFrequency * pitchMultiplier),
+		duration: Math.max(0.01, tone.duration * durationMultiplier),
+		gain: Math.max(0.0001, tone.gain * gainMultiplier),
+		filterStartHz:
+			tone.filterStartHz === undefined
+				? undefined
+				: Math.max(160, tone.filterStartHz * filterMultiplier),
+		filterEndHz:
+			tone.filterEndHz === undefined
+				? undefined
+				: Math.max(120, tone.filterEndHz * filterMultiplier),
+		detuneCents: (tone.detuneCents ?? 0) + detuneVariation,
+		attack:
+			tone.attack === undefined
+				? undefined
+				: Math.max(0.005, tone.attack * randomBetween(0.9, 1.1)),
+		release:
+			tone.release === undefined
+				? undefined
+				: Math.max(0.01, tone.release * randomBetween(0.92, 1.08))
+	};
+};
+
 /**
  * Checks runtime support and user preference before creating or using WebAudio.
  * @returns {boolean} `true` when sound effects are enabled and an audio context implementation exists.
@@ -302,6 +347,7 @@ export const primeGameplayAudio = (options?: PlaySoundOptions) => {
  * @returns {void}
  */
 const playTone = (ctx: AudioContext, tone: Tone, startAt: number) => {
+	tone = randomizeTone(tone);
 	const oscillator = ctx.createOscillator();
 	const supportingOscillator = ctx.createOscillator();
 	const gainNode = ctx.createGain();
@@ -373,7 +419,7 @@ export const playGameplaySound = (sound: GameplaySoundType, options?: PlaySoundO
 		// Schedule each tone slightly after the previous one so the melody feels intentional
 		// instead of like a raw, overlapping oscillator burst.
 		playTone(ctx, tone, cursor);
-		cursor += tone.duration + (tone.gap ?? 0);
+		cursor += tone.duration + (tone.gap ?? 0) + randomBetween(-0.003, 0.003);
 	}
 };
 

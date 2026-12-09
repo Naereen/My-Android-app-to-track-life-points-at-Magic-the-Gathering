@@ -81,6 +81,9 @@ describe('game reset state', () => {
 		dismissFirstPlayerTouchSelection();
 		localStorage.clear();
 		fetchMock.mockReset();
+		playGameplaySound.mockReset();
+		playLifeLongStepSound.mockReset();
+		playLifeTapBurstSound.mockReset();
 		clearGameHistory();
 		lifeHistory.set([]);
 		savedGames.set([]);
@@ -301,6 +304,19 @@ describe('game reset state', () => {
 		expect(get(players)[0].lifeTotal).toBe(99999);
 		setCommanderDamage(1, 2, 3);
 		expect(get(players)[0].lifeTotal).toBe(99998);
+	});
+
+	it('plays directional life sounds for manual absolute life edits', () => {
+		setPlayerLifeAbsolute(1, 17);
+		expect(playLifeTapBurstSound).toHaveBeenCalledWith(3, 'damage');
+
+		playLifeTapBurstSound.mockReset();
+		setPlayerLifeAbsolute(1, 24);
+		expect(playLifeTapBurstSound).toHaveBeenCalledWith(7, 'heal');
+
+		playLifeTapBurstSound.mockReset();
+		setPlayerLifeAbsolute(1, 24);
+		expect(playLifeTapBurstSound).not.toHaveBeenCalled();
 	});
 
 	it('keeps infinity unchanged by taps and commander damage until manually reset', () => {

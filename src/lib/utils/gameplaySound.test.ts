@@ -1,0 +1,68 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { randomizeTone, type Tone } from './gameplaySound';
+
+describe('gameplay sound randomization', () => {
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
+	it('randomizes frequency, timing, gain, filtering, and detune while preserving tone identity', () => {
+		vi.spyOn(Math, 'random').mockReturnValue(0);
+
+		const original: Tone = {
+			frequency: 600,
+			toFrequency: 900,
+			duration: 0.1,
+			wave: 'triangle',
+			gain: 0.02,
+			filterStartHz: 2000,
+			filterEndHz: 800,
+			detuneCents: 4,
+			attack: 0.01,
+			release: 0.08
+		};
+
+		const randomized = randomizeTone(original);
+
+		expect(randomized.wave).toBe(original.wave);
+		expect(randomized.frequency).toBeLessThan(original.frequency);
+		expect(randomized.toFrequency).toBeLessThan(original.toFrequency!);
+		expect(randomized.duration).toBeLessThan(original.duration);
+		expect(randomized.gain).toBeLessThan(original.gain);
+		expect(randomized.filterStartHz).toBeLessThan(original.filterStartHz!);
+		expect(randomized.filterEndHz).toBeLessThan(original.filterEndHz!);
+		expect(randomized.detuneCents).toBeLessThan(original.detuneCents!);
+		expect(randomized.attack).toBeLessThan(original.attack!);
+		expect(randomized.release).toBeLessThan(original.release!);
+		expect(original.frequency).toBe(600);
+	});
+
+	it('keeps randomized values inside conservative bounds', () => {
+		vi.spyOn(Math, 'random').mockReturnValue(1);
+
+		const original: Tone = {
+			frequency: 1000,
+			toFrequency: 800,
+			duration: 0.2,
+			wave: 'square',
+			gain: 0.03,
+			filterStartHz: 3000,
+			filterEndHz: 1500,
+			detuneCents: -4,
+			attack: 0.02,
+			release: 0.1
+		};
+
+		const randomized = randomizeTone(original);
+
+		expect(randomized.frequency).toBeGreaterThan(original.frequency);
+		expect(randomized.toFrequency).toBeGreaterThan(original.toFrequency!);
+		expect(randomized.duration).toBeGreaterThan(original.duration);
+		expect(randomized.gain).toBeGreaterThan(original.gain);
+		expect(randomized.filterStartHz).toBeGreaterThan(original.filterStartHz!);
+		expect(randomized.filterEndHz).toBeGreaterThan(original.filterEndHz!);
+		expect(randomized.detuneCents).toBeGreaterThan(original.detuneCents!);
+		expect(randomized.attack).toBeGreaterThan(original.attack!);
+		expect(randomized.release).toBeGreaterThan(original.release!);
+	});
+});

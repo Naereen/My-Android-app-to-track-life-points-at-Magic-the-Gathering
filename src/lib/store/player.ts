@@ -1995,6 +1995,7 @@ export const setPlayerLifeAbsolute = (playerId: number, value: number) => {
 		});
 
 		if (Number.isFinite(diff)) {
+			playLifeTapBurstSound(Math.abs(diff), diff > 0 ? 'heal' : 'damage');
 			setTempLifeDiff(playerId, diff > 0 ? 'add' : 'subtract', Math.abs(diff));
 		}
 
