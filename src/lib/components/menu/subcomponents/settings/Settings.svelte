@@ -35,6 +35,7 @@
 		setShowArchenemyMenu
 	} from '$lib/store/appSettings';
 	import { setFunMessagesEnabled } from '$lib/store/appSettings';
+	import { getDocumentationUrl } from '$lib/utils/documentation';
 	import {
 		setTurnTimerEnabled,
 		setTurnTimerDuration,
@@ -802,6 +803,8 @@
 		{ code: 'el', label: 'Ελληνικά', emoji: '🇬🇷' }
 	];
 
+	$: documentationUrl = getDocumentationUrl($appSettings.locale);
+
 	/**
 	 * Persists locale selection and triggers runtime i18n language switch.
 	 * @param {string} code - Parameter used by handleChangeLocale.
@@ -847,7 +850,7 @@
 				<br />
 				<a
 					class="text-blue-400 underline text-sm"
-					href="https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/blob/main/APP-DOCUMENTATION.md"
+					href={documentationUrl}
 					target="_blank"
 					rel="noreferrer"
 				>
@@ -1737,7 +1740,7 @@
 			<div class="text-sm">
 				<a
 					class="text-blue-400 underline text-sm"
-					href="https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/blob/main/APP-DOCUMENTATION.md"
+					href={documentationUrl}
 					target="_blank"
 					rel="noreferrer"
 				>

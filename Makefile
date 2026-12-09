@@ -35,10 +35,10 @@ dev:
 	npm run dev -- --host
 
 check:
-	npm run check
+	npm run check -- --run
 
 test:
-	npm run test
+	npm run test -- --run
 
 send:	send_zamok
 send_zamok:
