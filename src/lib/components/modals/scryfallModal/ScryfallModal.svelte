@@ -272,7 +272,7 @@
 											{#if card.prices.usd}${card.prices.usd}
 											{/if}{#if card.prices.usd && card.prices.eur}
 												|
-											{/if}{#if card.prices.eur}€{card.prices.eur}{/if}
+											{/if}{#if card.prices.eur}{card.prices.eur} €{/if}
 										</span>
 										{#if card.prices.usd_foil || card.prices.eur_foil}
 											<span class="ml-1 text-gray-400">
@@ -280,7 +280,7 @@
 												{#if card.prices.usd_foil}${card.prices.usd_foil}
 												{/if}{#if card.prices.usd_foil && card.prices.eur_foil}
 													|
-												{/if}{#if card.prices.eur_foil}€{card.prices.eur_foil}{/if}
+												{/if}{#if card.prices.eur_foil}{card.prices.eur_foil} €{/if}
 											</span>
 										{/if}
 									</div>
