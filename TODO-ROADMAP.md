@@ -630,7 +630,9 @@ Start with Vitest coverage for:
 - 2-, 3-, 4-, 6-, and 8-player layouts;
 - partner and dual-background state.
 
-This is explicitly identified as an unresolved development need in `TODO-ROADMAP.md`. The project should also continue fixing actual `npm run check` errors, while treating accessibility warnings as a secondary cleanup track.
+This is explicitly identified as an unresolved development need in `TODO-ROADMAP.md`.
+
+The project should also continue fixing actual `npm run check` errors, while treating accessibility warnings as a secondary cleanup track.
 
 #### 2. Finalize Commander partner mechanics and background cropping — **next critical gameplay work**
 

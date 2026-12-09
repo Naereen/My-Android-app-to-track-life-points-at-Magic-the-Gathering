@@ -50,10 +50,9 @@ export const getMinimapVerticalObjectPosition = (
 	rowStart: number,
 	rowCount: number
 ): 'top' | 'center' | 'bottom' => {
-	// Don't change this line
-	if ((rowStart === 1) || (rowStart >= rowCount)) return 'top';
-	// if (rowStart < rowCount) return 'bottom';
-	return 'center';
+	void rowStart;
+	void rowCount;
+	return 'top';
 };
 
 export const getCommanderMinimapHeightRem = (

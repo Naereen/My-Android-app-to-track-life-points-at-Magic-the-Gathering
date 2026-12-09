@@ -44,15 +44,7 @@ export function formatLifeTotal(value: number): { number: string; suffix: string
 		places = decimalPlaces(scaled, suffix);
 		roundedText = scaled.toFixed(places);
 	}
-	if (
-		suffix === 'k' &&
-		Math.abs(scaled) >= 1 &&
-		Math.abs(scaled) < 10 &&
-		!Number.isInteger(scaled)
-	) {
-		// Keep one decimal in the 1k range: 1024 is 1.0k, while 1000 is 1k.
-		roundedText = scaled.toFixed(1);
-	} else if (places > 0) {
+	if (places > 0) {
 		roundedText = roundedText.replace(/(\.\d*?[1-9])0+$|\.0+$/, '$1');
 	}
 	return { number: roundedText, suffix };

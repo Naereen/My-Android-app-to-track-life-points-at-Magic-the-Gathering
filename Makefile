@@ -34,6 +34,12 @@ install-capacitor-apk:
 dev:
 	npm run dev -- --host
 
+check:
+	npm run check
+
+test:
+	npm run test
+
 send:	send_zamok
 send_zamok:
 	CP --exclude=.git ./build/ ${Szam}publis/My-Android-app-to-track-life-points-at-Magic-the-Gathering/

@@ -1,0 +1,156 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { get } from 'svelte/store';
+
+const gameplaySound = vi.hoisted(() => vi.fn());
+
+vi.mock('$lib/utils/gameplaySound', () => ({
+	playGameplaySound: gameplaySound,
+	playLifeLongStepSound: vi.fn(),
+	playLifeTapBurstSound: vi.fn()
+}));
+
+vi.mock('$lib/utils/haptics', () => ({ vibrate: vi.fn() }));
+
+vi.mock('svelte-i18n', () => {
+	const store = {
+		subscribe: (run: (value: unknown) => void) => {
+			run((key: string) => key);
+			return () => undefined;
+		}
+	};
+	return {
+		_: store,
+		locale: store,
+		register: vi.fn(),
+		init: vi.fn(),
+		getLocaleFromNavigator: () => 'en'
+	};
+});
+
+import { appSettings } from './appSettings';
+import { appState, nextTurn, prevTurn } from './appState';
+import {
+	setCommanderDamage,
+	setPlayerPartnerMode,
+	isPartnerModeEnabledForPlayer,
+	setPlayerLifeAbsolute,
+	setPlayerPoison,
+	setPlayerStatusBoolean,
+	players
+} from './player';
+import { clearGameHistory } from './gameHistory';
+
+const makePlayer = (id: number, lifeTotal = 40): App.Player.Data =>
+	({
+		id,
+		lifeTotal,
+		playerName: `Player ${id}`,
+		color: 'white',
+		backgroundImage: null,
+		backgroundArtist: null,
+		backgroundSet: null,
+		tempLifeDiff: 0,
+		poison: 0,
+		statusEffects: {},
+		vanguard: null,
+		vanguardChoices: [],
+		treacheryRole: null,
+		treacheryCard: null,
+		treacherySeen: false,
+		allowNegativeLife: false,
+		isFirst: false,
+		highlighted: false,
+		isDead: false
+	}) as App.Player.Data;
+
+describe('game elimination rules', () => {
+	beforeEach(() => {
+		clearGameHistory();
+		appSettings.update((settings) => ({
+			...settings,
+			playerCount: 4,
+			startingLifeTotal: 40,
+			allowNegativeLife: false,
+			turnTimerEnabled: false
+		}));
+		appState.set({
+			isMenuOpen: false,
+			activeMenu: '',
+			dayNightCycleEnabled: false,
+			dayNightPhase: 'day',
+			roturierCycleEnabled: false,
+			roturierPhase: 'culture',
+			roturierPhaseChanged: false,
+			currentTurn: 0,
+			turnCount: 1,
+			startingPlayerIndex: 0
+		});
+		players.set([makePlayer(1), makePlayer(2), makePlayer(3), makePlayer(4)]);
+	});
+
+	it('eliminates a player with zero life and skips it during forward turns', () => {
+		setPlayerLifeAbsolute(2, 0);
+
+		nextTurn();
+
+		expect(get(appState).currentTurn).toBe(2);
+		expect(get(players)[1].isDead).toBe(false);
+	});
+
+	it('skips poison-eliminated players', () => {
+		setPlayerPoison(2, 10);
+
+		nextTurn();
+
+		expect(get(appState).currentTurn).toBe(2);
+	});
+
+	it('skips players explicitly marked K.O.', () => {
+		setPlayerStatusBoolean(2, 'ko', true);
+
+		nextTurn();
+
+		expect(get(appState).currentTurn).toBe(2);
+	});
+
+	it('skips reverse as well as forward over eliminated players', () => {
+		setPlayerPoison(4, 10);
+		appState.update((state) => ({ ...state, currentTurn: 0 }));
+
+		prevTurn();
+
+		expect(get(appState).currentTurn).toBe(2);
+	});
+
+	it('treats 21 commander damage from one source as lethal', () => {
+		setCommanderDamage(2, 1, 21);
+
+		nextTurn();
+
+		expect(get(appState).currentTurn).toBe(2);
+	});
+
+	it('sets no current player when every seat is eliminated', () => {
+		setPlayerPoison(1, 10);
+		setPlayerPoison(2, 10);
+		setPlayerPoison(3, 10);
+		setPlayerPoison(4, 10);
+
+		nextTurn();
+
+		expect(get(appState).currentTurn).toBe(-1);
+	});
+
+	it('tracks partner damage separately and merges it when partner mode is disabled', () => {
+		setPlayerPartnerMode(1, true);
+		expect(isPartnerModeEnabledForPlayer(1)).toBe(true);
+
+		setCommanderDamage(2, 1, 3, 1);
+		expect(get(players)[1].statusEffects?.commanderDamageBySource?.[0]).toEqual([0, 3]);
+
+		setPlayerPartnerMode(1, false);
+		expect(isPartnerModeEnabledForPlayer(1)).toBe(false);
+		expect(get(players)[1].statusEffects?.commanderDamageBySource?.[0]).toEqual([0, 0]);
+		expect(get(players)[1].lifeTotal).toBe(40);
+	});
+});

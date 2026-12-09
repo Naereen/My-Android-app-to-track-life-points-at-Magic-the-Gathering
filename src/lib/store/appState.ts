@@ -318,6 +318,22 @@ export const setCurrentTurn = (
  * Skips KO/eliminated players according to life/poison/status rules.
  * @returns {void}
  */
+const isTurnCandidateEliminated = (candidate: App.Player.Data, poisonLethalLimit: number) => {
+	const commanderDamageBySource = candidate.statusEffects?.commanderDamageBySource;
+	const hasLethalCommanderDamage = Array.isArray(commanderDamageBySource)
+		? commanderDamageBySource.some((pair) => (pair?.[0] ?? 0) + (pair?.[1] ?? 0) >= 21)
+		: (candidate.statusEffects?.commanderDamage ?? []).some((amount) => (amount ?? 0) >= 21);
+
+	return (
+		(candidate.lifeTotal <= 0 &&
+			!(get(appSettings).allowNegativeLife || candidate.allowNegativeLife)) ||
+		(candidate.poison ?? 0) >= poisonLethalLimit ||
+		candidate.statusEffects?.ko === true ||
+		candidate.isDead === true ||
+		hasLethalCommanderDamage
+	);
+};
+
 export const nextTurn = () => {
 	vibrate(10);
 	const totalPlayers = get(appSettings).playerCount || 4;
@@ -332,13 +348,7 @@ export const nextTurn = () => {
 	// Limit search to totalPlayers steps to avoid infinite loop
 	while (attempts < totalPlayers) {
 		const candidate = playersList[nextIndex];
-		const isDead = candidate
-			? (candidate.lifeTotal <= 0 &&
-					!(get(appSettings).allowNegativeLife || candidate.allowNegativeLife)) ||
-				(candidate.poison ?? 0) >= poisonLethalLimit ||
-				candidate.statusEffects?.ko === true ||
-				candidate.isDead === true
-			: true;
+		const isDead = candidate ? isTurnCandidateEliminated(candidate, poisonLethalLimit) : true;
 		// If the candidate is alive, set as current turn.
 		if (candidate && !isDead) {
 			setCurrentTurn(nextIndex, true);
@@ -382,13 +392,7 @@ export const prevTurn = () => {
 	// Limit search to totalPlayers steps to avoid infinite loop
 	while (attempts < totalPlayers) {
 		const candidate = playersList[nextIndex];
-		const isDead = candidate
-			? (candidate.lifeTotal <= 0 &&
-					!(get(appSettings).allowNegativeLife || candidate.allowNegativeLife)) ||
-				(candidate.poison ?? 0) >= poisonLethalLimit ||
-				candidate.statusEffects?.ko === true ||
-				candidate.isDead === true
-			: true;
+		const isDead = candidate ? isTurnCandidateEliminated(candidate, poisonLethalLimit) : true;
 		// If the candidate is alive, set as current turn.
 		if (candidate && !isDead) {
 			setCurrentTurn(nextIndex, false);
