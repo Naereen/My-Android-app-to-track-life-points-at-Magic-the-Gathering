@@ -15,7 +15,7 @@ It is built with a awesome and recent web front-end stack: [SvelteKit](https://s
 [![Maintenance](https://img.shields.io/badge/Maintained%3F-yes-green.svg)](https://GitHub.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/graphs/commit-activity)
 [![Ask Me Anything !](https://img.shields.io/badge/Ask%20me-anything-1abc9c.svg)](https://GitHub.com/Naereen/ama)
 
-<img src="screenshots/screenshot-demo-5.png" alt="Demo of the webpage (5/4)" width="300"/>
+<img src="screenshots/screenshot-demo-8.png" alt="Demo of the webpage (8/8)" width="300"/>
 
 You can find it live here: <https://naereen.github.io/My-Android-app-to-track-life-points-at-Magic-the-Gathering/>.
 It is updated after every commit I make on the codebase, so you can see the latest changes and improvements there.
@@ -26,6 +26,10 @@ It is updated after every commit I make on the codebase, so you can see the late
 
 See [the documentation here](./APP-DOCUMENTATION.md), for all the details about the app, its features, and how to use it.
 
+The documentation is partly translate to all the languages that the app supports, and you can find the links below:
+
+[🇬🇧 In English](./APP-DOCUMENTATION.md) | [🇫🇷 In French](./APP-DOCUMENTATION.fr.md) | [🇪🇸 In Spanish](./APP-DOCUMENTATION.es.md) | [🇩🇪 In German](./APP-DOCUMENTATION.de.md) | [🇮🇹 In Italian](./APP-DOCUMENTATION.it.md) | [🇵🇹 In Portuguese](./APP-DOCUMENTATION.pt.md) | [🇯🇵 In Japanese](./APP-DOCUMENTATION.ja.md) | [🇷🇺 In Russian](./APP-DOCUMENTATION.ru.md) | [🇨🇳 In Chinese](./APP-DOCUMENTATION.zh-CN.md) |[🇳🇱 In Dutch](./APP-DOCUMENTATION.nl.md) | [🇵🇱 In Polish](./APP-DOCUMENTATION.pl.md) | [🇹🇷 In Turkish](./APP-DOCUMENTATION.tr.md) | [🇰🇷 In Korean](./APP-DOCUMENTATION.ko.md) | [🇬🇷 In Greek](./APP-DOCUMENTATION.ko.md) |
+
 ## 📹 Video demonstrations
 
 <img src="screenshots/screenshot-video-1.gif" alt="Video (GIF) demo of the Naereen's MTG Life Tracker app (1/2)" width="300"/> <img src="screenshots/screenshot-video-2.gif" alt="Video (GIF) demo of the Naereen's MTG Life Tracker app (2/2)" width="300"/>
@@ -34,11 +38,11 @@ See [the documentation here](./APP-DOCUMENTATION.md), for all the details about 
 
 ## 📸 Screenshots
 
-<img src="screenshots/screenshot-demo-6.png" alt="Demo of the webpage (6/4)" width="300"/> <img src="screenshots/screenshot-demo-7.png" alt="Demo of the webpage (7/4)" width="300"/>
+<img src="screenshots/screenshot-demo-6.png" alt="Demo of the webpage (6/8)" width="300"/> <img src="screenshots/screenshot-demo-7.png" alt="Demo of the webpage (7/8)" width="300"/>
 
 Older screenshots:
 
-<img src="screenshots/screenshot-demo-2.png" alt="Demo of the webpage (2/4)" width="300"/> <img src="screenshots/screenshot-demo-3.png" alt="Demo of the webpage (3/4)" width="300"/> <img src="screenshots/screenshot-demo-4.png" alt="Demo of the webpage (4/4)" width="300"/>
+<img src="screenshots/screenshot-demo-2.png" alt="Demo of the webpage (2/8)" width="300"/> <img src="screenshots/screenshot-demo-3.png" alt="Demo of the webpage (3/8)" width="300"/> <img src="screenshots/screenshot-demo-4.png" alt="Demo of the webpage (4/8)" width="300"/>
 
 ---
 
