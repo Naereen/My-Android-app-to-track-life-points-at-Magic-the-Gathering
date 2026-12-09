@@ -9,7 +9,9 @@
 	} from '$lib/store/achievements';
 	import { closeAchievementsModal, showConfirm } from '$lib/store/modal';
 
-	const isWon = (achievement: AchievementDefinition) => $wonAchievements.includes(achievement.id);
+	$: wonAchievementIds = new Set($wonAchievements);
+
+	const isWon = (achievement: AchievementDefinition) => wonAchievementIds.has(achievement.id);
 
 	const formatUnlockDate = (achievement: AchievementDefinition) => {
 		const isoDate = $achievementUnlockDates[achievement.id];

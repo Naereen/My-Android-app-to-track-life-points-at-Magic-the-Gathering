@@ -183,7 +183,10 @@ export const unlockAchievement = (id: AchievementId): boolean => {
 };
 
 export const resetAchievement = (id: AchievementId): void => {
-	wonAchievements.update((won) => won.filter((achievementId) => achievementId !== id));
+	const remainingAchievements = get(wonAchievements).filter(
+		(achievementId) => achievementId !== id
+	);
+	wonAchievements.set(remainingAchievements);
 	achievementUnlockDates.update((dates) => {
 		const nextDates = { ...dates };
 		delete nextDates[id];
