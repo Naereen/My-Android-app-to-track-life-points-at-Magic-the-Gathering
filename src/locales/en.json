@@ -50,6 +50,7 @@
 	"confirm_modal": "Confirm?",
 	"cancel_modal": "Cancel",
 	"about_title": "About",
+	"about_documentation": "Detailed documentation (in English), on GitHub",
 	"about_version": "Version",
 	"about_author": "Author",
 	"about_license": "License",

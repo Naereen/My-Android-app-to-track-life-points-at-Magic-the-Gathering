@@ -18,6 +18,39 @@ Typical uses include:
 
 The app saves match and preference data in browser local storage. Reloading the page should not reset the current game, although clearing browser storage or using the reset-local-storage action removes saved data.
 
+### Quick reference
+
+| Goal | Main interaction |
+| --- | --- |
+| Change life | Use a player's `+`/`-` controls or double-tap/double-click the life total |
+| Change commander damage | Open the player's Commander tab |
+| Advance a turn | Press the Next control in the central menu |
+| Go back one turn | Long-press the Next control |
+| Change poison or a status | Open the player's data dialog |
+| Change the physical seat order | Drag a player panel to another seat |
+| Change app-wide settings | Open Settings in the central menu |
+| Recover a mistake | Use the Game History menu |
+
+---
+
+## Contents
+
+- [Getting Started](#2-getting-started)
+- [Core Match Features](#3-core-match-features)
+- [Player Configuration Dialog](#4-player-configuration-dialog)
+- [Layouts and Seating](#5-layouts-and-seating)
+- [Central Menu](#6-central-menu)
+- [Advanced Match Modes](#7-advanced-match-modes)
+- [Settings](#8-settings)
+- [Game History and Statistics](#9-game-history-and-statistics)
+- [Feedback and Visual Effects](#10-feedback-and-visual-effects)
+- [Mobile, PWA, and Android](#11-mobile-pwa-and-android)
+- [Persistence and Data](#12-persistence-and-data)
+- [Development and Deployment](#13-development-and-deployment)
+- [Troubleshooting](#14-troubleshooting)
+- [Feature Status and Roadmap](#15-feature-status-and-roadmap)
+- [Existing Screenshots](#16-existing-screenshots)
+
 ---
 
 ## 2. Getting Started
@@ -61,7 +94,7 @@ A player can become eliminated by:
 - life falling to zero or below;
 - poison reaching its lethal threshold;
 - manually selecting the K.O. status;
-- losing the required commander damage threshold or another enforced game rule.
+- receiving 21 or more commander damage from a single opponent in Commander modes.
 
 The player remains visible but receives an elimination state and skull or K.O. treatment. By default, a player with 10 poison counters is eliminated. For 30-life Two-Headed Giant-style play, the poison threshold is 15.
 
@@ -71,7 +104,7 @@ Toggling the K.O. status or correcting life or poison can restore the player.
 
 ## 3. Core Match Features
 
-## 3.1 Life total tracking
+### 3.1 Life total tracking
 
 Life controls are the primary interaction in every layout. The implementation tracks both the displayed life and a short-term change indicator, so recent gains or losses remain visible without opening the history.
 
@@ -79,7 +112,7 @@ The compact life-change history can show up to eight recent rows. Older rows scr
 
 For long or repeated touches, the app uses an increment/decrement implementation designed to avoid accidental duplicate updates.
 
-## 3.2 Poison counters
+### 3.2 Poison counters
 
 Each player has an independent poison counter. The poison control is available in the player panel or player status dialog.
 
@@ -90,7 +123,7 @@ Each player has an independent poison counter. The poison control is available i
 
 The exact lethal threshold is determined from the selected starting-life baseline.
 
-## 3.3 Commander damage
+### 3.3 Commander damage
 
 For multiplayer EDH games, players can track commander damage received from each opponent. Commander damage is managed by source, so receiving 6 damage from player A and 3 from player B produces two separate values.
 
@@ -105,14 +138,15 @@ The player configuration dialog includes a Commander tab with a visual minimap o
 Changing an opponent-source counter may also update the receiving player's life total. This mirrors the normal interaction of commander combat damage.
 
 2-player games omit the EDH commander panel because it is not useful in a standard duel.
+In Commander modes, 21 or more damage from one opponent is treated as an elimination threshold.
 
-## 3.4 Mana and Storm
+### 3.4 Mana and Storm
 
-The central Resources/Mana menu tracks all five Magic mana colors plus optional resource counters. Changes can be made per player or through a shared status menu depending on the active view.
+The central Resources/Mana menu tracks all five Magic mana colors, waste/colorless mana, and the shared Storm counter. Mana and Storm counters are shared match resources rather than one independent counter per player.
 
-The Storm counter records the shared or per-player Storm value. Resource changes are included in game history so recent changes are reviewable and reversible.
+Resource changes are included in game history so recent changes are reviewable and reversible.
 
-## 3.5 Status effects
+### 3.5 Status effects
 
 The player status section provides both numeric and boolean counters.
 
@@ -143,7 +177,7 @@ Monarch and Initiative are unique table states: assigning them to one player rem
 
 The Ring Bearer and Speed counters range from 0 to 4. The icon changes from uncommon to rare styling at the maximum.
 
-## 3.6 Turn tracking
+### 3.6 Turn tracking
 
 The app keeps the current-turn player and the number of turns played.
 
@@ -165,7 +199,7 @@ The app can randomly select a starting player.
 - a 3-player-or-larger game can require all active players to touch their panels before the choice is revealed, to make a little tension and display an animation before the game actually starts;
 - the random selection can be animated in the randomizer dialog.
 
-## 3.7 Turn timer
+### 3.7 Turn timer
 
 The optional per-turn timer defaults to two minutes and can be configured in Settings.
 
@@ -179,9 +213,9 @@ The optional per-turn timer defaults to two minutes and can be configured in Set
 
 The timer preference is independent of the global elapsed-game timer.
 
-## 3.8 Global game timer
+### 3.8 Global game timer
 
-The central bar can display the elapsed match time. The default is 90 minutes for multiplayer matches and 50 minutes for 2-player matches.
+The central bar shows a countdown of the configured match duration and can continue into overtime after it reaches zero. The default is 90 minutes for multiplayer matches and 50 minutes for 2-player matches.
 
 The global timer can be enabled or disabled without affecting the per-turn timer.
 
@@ -231,12 +265,12 @@ The layout is selected in Settings and can change the table representation witho
 | Player count | Available layouts |
 | --- | --- |
 | 2 | Two-player duel layout |
-| 3 | Classic or inverted |
+| 3 | Classic (`2 / 1`) or inverted (`1 / 2`) |
 | 4 | 2 x 2 matrix or 1 / 2 / 1 stacked |
 | 5 | Five-seat layout |
-| 6 | 3 x 2 or alternate `|::|` layout |
+| 6 | 3 x 2 or alternate `1 / 2 / 2 / 1` layout |
 | 7 | Seven-seat layout |
-| 8 | Classic or sides layout |
+| 8 | Classic (`1 / 2 / 2 / 2 / 1`) or sides (`4 | 4`) |
 
 The layouts include orientation-specific player panels:
 
@@ -360,7 +394,7 @@ The menu shows the current phase, and changing it displays a short card-themed s
 
 ## 7. Advanced Match Modes
 
-## 7.1 Two-Headed Giant
+### 7.1 Two-Headed Giant
 
 The app can use a 30-life Two-Headed Giant-style setup. In this mode:
 
@@ -368,7 +402,7 @@ The app can use a 30-life Two-Headed Giant-style setup. In this mode:
 - 2-player layout rules can be applied;
 - commander damage is evaluated according to the active format settings.
 
-## 7.2 Hidden role variants
+### 7.2 Hidden role variants
 
 Vanguard, Treachery, and Shogun variants are intentionally isolated from basic life tracking:
 
@@ -377,7 +411,7 @@ Vanguard, Treachery, and Shogun variants are intentionally isolated from basic l
 - private role content can be hidden until revealed;
 - assigned roles persist until reset or a new game starts.
 
-## 7.3 Synchronized relay/streaming view
+### 7.3 Synchronized relay/streaming view
 
 The app contains a relay synchronization implementation. See [the relay server documentation](./relay-server/README.md) for details.
 In stream mode, a controller can send a reduced game snapshot to a configured LAN relay:
@@ -581,7 +615,7 @@ The app provides a web manifest and service worker/PWA support. Installation ava
 
 The PWA can be installed from supported Chromium-based browsers on desktop or Android.
 
-iOS/iPadOS PWA support depends on Safari/browser capabilities and may differ from Android.
+iOS/iPadOS PWA installation should be considered browser-dependent and is not verified for every Safari release or device configuration.
 
 ### 11.3 Android APK
 
@@ -591,7 +625,7 @@ The app has edge-to-edge, status-bar, camera, keyboard, haptic, and wake-lock in
 
 ### 11.4 Offline behavior
 
-The web app and PWA may use cached assets. Live Scryfall card and KLIPY GIF searches require an Internet connection. A downloaded or previously cached background may remain available for a player after the network is unavailable.
+The web app and PWA may use cached application assets. Live Scryfall card searches and KLIPY GIF searches require an Internet connection. Availability of an already loaded remote background while offline depends on the browser cache and is not guaranteed.
 
 ---
 
@@ -698,6 +732,14 @@ PWA installation depends on HTTPS, a supported browser, and the web manifest/ser
 
 ## 15. Feature Status and Roadmap
 
+The roadmap uses unfinished and experimental items alongside fully implemented features. The labels below describe the status of major areas rather than the implementation confidence of every sub-feature.
+
+| Status | Meaning |
+| --- | --- |
+| Implemented | Present in the application and persisted or usable in normal gameplay |
+| Partial | A core implementation exists, but the workflow or overlay is still being refined |
+| Unfinished | Listed in the roadmap and not yet a complete supported feature |
+
 Most basic and advanced gameplay features are implemented. The project roadmap continues to track smaller UX refinements and future experiments.
 
 Implemented areas include:
@@ -717,13 +759,13 @@ Implemented areas include:
 
 Planned or unfinished areas include:
 
-- fully refined Scryfall background cropping on every layout;
-- scry notifications for multiplayer first-turn rules;
-- 4 Seasons emblem support;
-- a complete live streaming overlay workflow;
-- cloud sync;
-- internet multiplayer;
-- additional analytics beyond the current match statistics.
+- **Partial:** fully refined Scryfall background cropping on every layout;
+- **Unfinished:** scry notifications for multiplayer first-turn rules;
+- **Unfinished:** 4 Seasons emblem support;
+- **Partial:** live LAN relay and stream overlay workflow;
+- **Unfinished:** cloud sync;
+- **Unfinished:** internet multiplayer;
+- **Unfinished:** additional analytics beyond the current match statistics.
 
 See [TODO-ROADMAP.md](./TODO-ROADMAP.md) for implementation history and future ideas.
 

@@ -1706,10 +1706,19 @@
 
 		<div class="px-4 py-3 text-center text-gray-300 space-y-1">
 			<div class="text-sm">
-				{$_('about_version')}: {import.meta.env.VITE_APP_VERSION || '0.6.0'}
+				<a
+					class="text-blue-400 underline text-sm"
+					href="https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/blob/main/APP-DOCUMENTATION.md"
+					target="_blank"
+					rel="noreferrer">
+						{$_('about_documentation')}
+				</a>
 			</div>
 			<div class="text-sm">
-				{$_('about_author')}:
+				{$_('about_version')} : {import.meta.env.VITE_APP_VERSION || '0.6.1'}
+			</div>
+			<div class="text-sm">
+				{$_('about_author')} :
 				<a
 					class="text-blue-400 underline"
 					href="https://github.com/Naereen"
@@ -1718,7 +1727,7 @@
 				>
 			</div>
 			<div class="text-sm">
-				{$_('about_license')}:
+				{$_('about_license')} :
 				<a
 					class="text-blue-400 underline"
 					href="https://naereen.mit-license.org"
