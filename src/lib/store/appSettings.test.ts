@@ -2,6 +2,7 @@ import { beforeEach, describe, it, expect } from 'vitest';
 import { get } from 'svelte/store';
 import {
 	appSettings,
+	getDangerFlameCount,
 	getDangerLifeThreshold,
 	getDangerPoisonThreshold,
 	getDefaultGlobalGameTimerDuration,
@@ -95,6 +96,24 @@ describe('danger thresholds', () => {
 		expect(isPlayerInDanger(9, 8, 20)).toBe(true);
 		expect(isPlayerInDanger(10, 0, 40)).toBe(true);
 		expect(isPlayerInDanger(11, 7, 40)).toBe(false);
+	});
+
+	it('scales flames with life danger and clamps negative life', () => {
+		expect(getDangerFlameCount(11, 0, 40)).toBe(0);
+		expect(getDangerFlameCount(10, 0, 40)).toBe(2);
+		expect(getDangerFlameCount(5, 0, 40)).toBe(8);
+		expect(getDangerFlameCount(1, 0, 40)).toBe(12);
+		expect(getDangerFlameCount(-10, 0, 40)).toBe(12);
+		expect(getDangerFlameCount(8, 0, 20)).toBe(2);
+		expect(getDangerFlameCount(1, 0, 20)).toBe(12);
+	});
+
+	it('scales poison danger and uses the more severe threat', () => {
+		expect(getDangerFlameCount(40, 8, 40)).toBe(2);
+		expect(getDangerFlameCount(40, 9, 40)).toBe(12);
+		expect(getDangerFlameCount(1, 8, 40)).toBe(12);
+		expect(getDangerFlameCount(30, 13, 30)).toBe(7);
+		expect(getDangerFlameCount(30, 14, 30)).toBe(12);
 	});
 });
 

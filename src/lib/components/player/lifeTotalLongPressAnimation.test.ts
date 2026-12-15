@@ -39,13 +39,37 @@ describe('long-press life total animation wiring', () => {
 		expect(css).toContain('4s cubic-bezier');
 		expect(css).toContain('contain: paint');
 		expect(css).toContain('.bg-rotated > *:not(.bg-rotated-overlay)');
-		expect(css).toContain('.bg-rotated-horizontal > *:not(.bg-rotated-horizontal-overlay)');
+		expect(css).toMatch(
+			/\.bg-rotated-horizontal\s*>\s*\*:not\(\.bg-rotated-horizontal-overlay\):not\(\.player-background\):not\(\.danger-flames\)/
+		);
+		expect(css).toContain(
+			'.bg-rotated > *:not(.bg-rotated-overlay):not(.player-background):not(.danger-flames)'
+		);
 		expect(vertical).toContain('class:danger={isInDanger && !isDead}');
 		expect(horizontal).toContain('class:danger={isInDanger && !isDead}');
 		expect(vertical).toContain('aria-hidden="true"');
 		expect(horizontal).toContain('aria-hidden="true"');
 		expect(vertical).not.toContain('class:opacity-75={$players[index].highlighted}');
 		expect(horizontal).not.toContain('class:opacity-75={$players[index].highlighted}');
+	});
+
+	it('adds the CSS flame animation to both dangerous player layouts', () => {
+		const flames = readRepoFile('src/lib/components/player/DangerFlames.svelte');
+		const vertical = readRepoFile('src/lib/components/player/PlayerVertical.svelte');
+		const horizontal = readRepoFile('src/lib/components/player/PlayerHorizontal.svelte');
+
+		expect(flames).toContain('@keyframes danger-flame-rise');
+		expect(flames).toContain('prefers-reduced-motion: reduce');
+		expect(flames).toContain('aria-hidden="true"');
+		expect(vertical).toContain('<DangerFlames');
+		expect(horizontal).toContain('rotation={backgroundRotationForOrientation(orientation)}');
+		for (const layout of [vertical, horizontal]) {
+			expect(layout).toContain('lifeTotal={$players[index].lifeTotal}');
+			expect(layout).toContain('poison={$players[index].poison ?? 0}');
+			expect(layout).toContain('startingLifeTotal={$appSettings.startingLifeTotal}');
+		}
+		expect(vertical).toContain('{#if isInDanger && !isDead}');
+		expect(horizontal).toContain('{#if isInDanger && !isDead}');
 	});
 
 	it('defines the vibration animation class and keyframes in global CSS', () => {

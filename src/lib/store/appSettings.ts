@@ -276,6 +276,25 @@ export const isPlayerInDanger = (
 };
 
 /**
+ * Scales the danger flames from two at the warning threshold to twelve near defeat.
+ */
+export const getDangerFlameCount = (
+	lifeTotal: number,
+	poison: number,
+	startingLifeTotal: number
+): number => {
+	if (!isPlayerInDanger(lifeTotal, poison, startingLifeTotal)) return 0;
+
+	const lifeThreshold = getDangerLifeThreshold(startingLifeTotal);
+	const poisonLimit = getPoisonLethalLimit(startingLifeTotal);
+	const poisonThreshold = getDangerPoisonThreshold(poisonLimit);
+	const lifeDanger = (lifeThreshold - lifeTotal) / Math.max(1, lifeThreshold - 1);
+	const poisonDanger = (poison - poisonThreshold) / Math.max(1, poisonLimit - 1 - poisonThreshold);
+	const severity = Math.max(0, Math.min(1, Math.max(lifeDanger, poisonDanger)));
+	return 2 + Math.round(10 * severity);
+};
+
+/**
  * Applies a new player count and synchronizes dependent defaults.
  * Recomputes starting life, weighted probabilities, life-history visibility and default global timer.
  * @param {number} playerCount Number of active seats.

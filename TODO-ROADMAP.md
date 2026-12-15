@@ -592,6 +592,12 @@ I want the fontsize of the life total in the main players' panels to be as large
 
 ---
 
+### DONE: a better animation for the players "in danger"
+
+See [Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering#207](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/issues/207).
+I want to implement an additionnal animation for a player in danger.
+I'm especially keen of the « flames » animation of the *Mythic Tools* application, that is a very nice animation for a player in danger. I want to implement something similar.
+
 ## Dream/weird features, they'll never happen!
 
 ### TODO: Stream view: client/server architecture for streaming the game state to a live stream (OBS then streaming to Twitch, YouTube, etc.)

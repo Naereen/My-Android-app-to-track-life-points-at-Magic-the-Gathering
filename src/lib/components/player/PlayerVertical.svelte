@@ -49,6 +49,7 @@
 	import { formatWithUnderlineSixNine } from '$lib/utils';
 	import { lifeTotalInput, parseLifeTotal } from '$lib/utils/lifeTotal';
 	import PlayerBackground from './PlayerBackground.svelte';
+	import DangerFlames from './DangerFlames.svelte';
 
 	export let doNotShowMinimap: boolean = false; // for testing purposes, to hide the minimap in the player component
 	export let orientation: App.Player.Orientation = 'up';
@@ -79,6 +80,7 @@
 		$players[index].poison ?? 0,
 		$appSettings.startingLifeTotal
 	);
+	const showSkulIfDead = false;
 	$: isDead =
 		($players[index].lifeTotal <= 0 &&
 			!($appSettings.allowNegativeLife || $players[index].allowNegativeLife)) ||
@@ -409,6 +411,13 @@
 		class:dead={isDead}
 		aria-hidden="true"
 	></div>
+	{#if isInDanger && !isDead}
+		<DangerFlames
+			lifeTotal={$players[index].lifeTotal}
+			poison={$players[index].poison ?? 0}
+			startingLifeTotal={$appSettings.startingLifeTotal}
+		/>
+	{/if}
 
 	{#if shouldShowFirstPlayerTouchCircle}
 		<div
@@ -580,7 +589,7 @@
 							</div>
 						{/if}
 						<div class="relative flex items-center justify-center">
-							{#if isDead}
+							{#if isDead && showSkulIfDead}
 								<div
 									class="z-10 text-black"
 									style="width: {$appSettings.playerCount >= 5
