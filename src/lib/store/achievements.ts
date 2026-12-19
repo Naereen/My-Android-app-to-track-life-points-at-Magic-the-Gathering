@@ -140,7 +140,7 @@ export const achievementUnlockDates = persist<Record<AchievementId, string>>(
 export const achievementProgress = persist<Record<string, number>>('achievementProgress', {});
 export const achievementNotification = writable<AchievementId | null>(null);
 
-let turnLifeGain = 0;
+let turnLifeGain = new Map<number, number>();
 let turnEliminations = new Set<number>();
 let turnPoisonKills = new Set<number>();
 let turnDamageDealt = 0;
@@ -199,7 +199,7 @@ export const resetAchievement = (id: AchievementId): void => {
 
 export const beginAchievementTurn = (turnIndex: number) => {
 	void turnIndex;
-	turnLifeGain = 0;
+	turnLifeGain = new Map<number, number>();
 	turnEliminations = new Set<number>();
 	turnPoisonKills = new Set<number>();
 	turnDamageDealt = 0;
@@ -217,8 +217,9 @@ export const recordAchievementLifeGain = (
 	beforeLife?: number,
 	afterLife?: number
 ) => {
-	if (amount <= 0 || playerId - 1 !== currentTurnIndex) return;
-	turnLifeGain += amount;
+	if (amount <= 0 || currentTurnIndex < 0) return;
+	const playerLifeGain = (turnLifeGain.get(playerId) ?? 0) + amount;
+	turnLifeGain.set(playerId, playerLifeGain);
 	if (typeof beforeLife === 'number' && typeof afterLife === 'number') {
 		if (beforeLife <= 10 && afterLife - beforeLife >= 30) {
 			unlockAchievement('phoenix_rising');
@@ -227,7 +228,7 @@ export const recordAchievementLifeGain = (
 			unlockAchievement('century_club');
 		}
 	}
-	if (turnLifeGain >= 40) {
+	if (playerLifeGain >= 40) {
 		unlockAchievement('life_well_lived');
 	}
 };

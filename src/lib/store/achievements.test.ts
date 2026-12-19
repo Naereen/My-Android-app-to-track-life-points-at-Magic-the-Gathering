@@ -44,6 +44,40 @@ describe('achievements', () => {
 		expect(get(wonAchievements)).toContain('life_well_lived');
 	});
 
+	it('counts each player’s life gain separately, including on another player’s turn', () => {
+		recordAchievementLifeGain(1, 25, 0);
+		recordAchievementLifeGain(2, 25, 0);
+		expect(get(wonAchievements)).not.toContain('life_well_lived');
+
+		recordAchievementLifeGain(2, 15, 0);
+		expect(get(wonAchievements)).toContain('life_well_lived');
+	});
+
+	it('resets every player’s accumulated life gain at a turn boundary', () => {
+		recordAchievementLifeGain(2, 25, 0);
+		beginAchievementTurn(1);
+		recordAchievementLifeGain(2, 15, 1);
+		expect(get(wonAchievements)).not.toContain('life_well_lived');
+
+		recordAchievementLifeGain(2, 25, 1);
+		expect(get(wonAchievements)).toContain('life_well_lived');
+	});
+
+	it('unlocks single-gain and life-total achievements for non-active players', () => {
+		recordAchievementLifeGain(2, 30, 0, 10, 40);
+		expect(get(wonAchievements)).toContain('phoenix_rising');
+		recordAchievementLifeGain(3, 1, 0, 99, 100);
+		expect(get(wonAchievements)).toContain('century_club');
+	});
+
+	it('does not count life gain when no turn is active', () => {
+		recordAchievementLifeGain(2, 40, -1, 10, 50);
+		beginAchievementTurn(0);
+		recordAchievementLifeGain(2, 1, 0);
+		expect(get(wonAchievements)).not.toContain('life_well_lived');
+		expect(get(wonAchievements)).not.toContain('phoenix_rising');
+	});
+
 	it('counts unique eliminations and poison kills', () => {
 		recordAchievementElimination(2, 0);
 		recordAchievementElimination(3, 0);
