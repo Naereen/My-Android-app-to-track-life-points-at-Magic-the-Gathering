@@ -8,6 +8,7 @@
 	export let images: PlayerBackgroundImage = null;
 	export let rotation = 0;
 	export let fallbackColor = 'transparent';
+	export let objectPositionX: 'left' | 'center' | 'right' = 'center';
 	export let objectPositionY: 'top' | 'center' | 'bottom' = 'center';
 
 	let containerWidth = 0;
@@ -40,7 +41,7 @@
 						alt=""
 						draggable="false"
 						decoding="async"
-						style={`object-position: center ${objectPositionY};`}
+						style={`object-position: ${objectPositionX} ${objectPositionY};`}
 					/>
 				</div>
 			{/each}

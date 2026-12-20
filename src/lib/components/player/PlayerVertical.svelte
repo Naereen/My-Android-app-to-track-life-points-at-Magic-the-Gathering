@@ -674,7 +674,7 @@
 							class:max-w-[17rem]={shouldWrapStatusEffects}
 						>
 							{#if numberOfPlayers >= 3 && doNotShowMinimap === false}
-								<div class="mr-2">
+								<div class="ml-2 mr-2">
 									<Minimap playerIndex={index} {orientation} {layout} fromPlayerDataModal={false} />
 								</div>
 							{/if}

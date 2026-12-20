@@ -2221,7 +2221,8 @@
 										fromPlayerDataModal={true}
 										orientation={getSeatOrientations(
 											$appSettings.playerCount,
-											commanderMinimapLayout
+											commanderMinimapLayout,
+											$appSettings.threePlayerLayout
 										)[$playerModalData.playerId - 1]}
 										layout={commanderMinimapLayout}
 										backgroundClass="bg-transparent"

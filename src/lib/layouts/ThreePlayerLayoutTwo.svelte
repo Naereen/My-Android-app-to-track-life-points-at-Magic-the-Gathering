@@ -10,7 +10,7 @@
      the lower pair horizontal, which is useful when the table is read from the opposite side. -->
 
 <div class="flex flex-col h-full justify-between" data-dnd-layout>
-	<div class="flex items-start bg-black sticky top-0 pt-2" class:h-[43%]={!$appState.isMenuOpen}>
+	<div class="flex items-start bg-black sticky top-0 pt-2" class:h-[48%]={!$appState.isMenuOpen}>
 		<DraggablePlayerSlot className="w-full h-full" seatId={2}>
 			<PlayerVertical orientation={'down'} id={2} />
 		</DraggablePlayerSlot>
@@ -21,7 +21,7 @@
 	{#if !$appState.isMenuOpen}
 		<div
 			class="w-full flex justify-between gap-2 bg-black sticky bottom-0"
-			class:h-[57%]={!$appState.isMenuOpen}
+			class:h-[52%]={!$appState.isMenuOpen}
 			class:pb-2={$appState.isMenuOpen}
 		>
 			<div class="w-1/2">
