@@ -25,6 +25,12 @@ export const getMinimapParentRotation = (
 	if (fromPlayerDataModal || viewerOrientation === 'up' || viewerOrientation === 'down') {
 		return backgroundRotationForOrientation(viewerOrientation);
 	}
+	if (viewerOrientation === 'left') {
+		return 90;
+	}
+	if (viewerOrientation === 'right') {
+		return -90;
+	}
 	return 0;
 };
 
@@ -39,11 +45,30 @@ export const getBackgroundCanvasSize = (
 		: { width: containerWidth, height: containerHeight };
 };
 
-export const getBackgroundImages = (background: PlayerBackgroundImage): string[] => {
+export const getBackgroundImages = (
+		background: PlayerBackgroundImage,
+		playerOrientation: 'up' | 'right' | 'down' | 'left' = 'up',
+		minimapOrientation: 'up' | 'right' | 'down' | 'left' = 'up',
+		fromPlayerHorizontal: boolean = false,
+		fromMinimap: boolean = false,
+		fromPlayerDataModal: boolean = false
+	): string[] => {
 	const images = Array.isArray(background) ? background : background ? [background] : [];
-	return images
+	var returnedImages = images
 		.filter((image): image is string => typeof image === 'string' && image.length > 0)
 		.slice(0, 2);
+
+	// now, inverse the order of this array, if needed, to preserve the order of the images in the minimap, depending on the orientation of the player and the minimap
+	if (fromMinimap && !fromPlayerDataModal) {
+		if (fromPlayerHorizontal && (playerOrientation === 'left' || playerOrientation === 'right')) {
+			returnedImages = returnedImages.reverse();
+		}
+		else if (minimapOrientation === 'right') {
+			returnedImages = returnedImages.reverse();
+		}
+	}
+
+	return returnedImages;
 };
 
 export const getMinimapVerticalObjectPosition = (

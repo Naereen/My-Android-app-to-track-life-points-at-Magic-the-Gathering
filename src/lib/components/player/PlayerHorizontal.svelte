@@ -10,7 +10,7 @@
 	import Storied from '$lib/assets/icons/Storied.svelte';
 	import Acorn from '$lib/assets/icons/Acorn.svelte';
 	import Ticket from '$lib/assets/icons/Ticket.svelte';
-	import Paws from '$lib/assets/icons/Paws.svelte';
+	// import Paws from '$lib/assets/icons/Paws.svelte';
 	import PoisonIcon from '$lib/assets/icons/Poison.svelte';
 	import Energy from '$lib/assets/icons/Energy.svelte';
 	import Experience from '$lib/assets/icons/Experience.svelte';
@@ -776,8 +776,8 @@
 							</div>
 						</div>
 					</div>
-
-					<div class="grow w-1/3 vert"></div>
+					<!-- Push a bit on top (left/right) -->
+					<div class="grow w-2/5 vert"></div>
 				</div>
 				<!-- Minimap & Status effects bar -->
 				<div
@@ -799,7 +799,7 @@
 					>
 						{#if numberOfPlayers >= 3 && doNotShowMinimap === false}
 							<div class:mr-1={orientation === 'right'} class:ml-1={orientation === 'left'}>
-								<Minimap playerIndex={index} {orientation} {layout} fromPlayerDataModal={false} />
+								<Minimap playerIndex={index} {orientation} {layout} fromPlayerDataModal={false} fromPlayerHorizontal={true} />
 							</div>
 						{/if}
 						{#if commandTaxCount > 0}

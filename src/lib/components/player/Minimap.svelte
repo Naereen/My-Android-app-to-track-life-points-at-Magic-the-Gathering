@@ -1,35 +1,3 @@
-<script context="module" lang="ts">
-	type SeatOrientation = App.Player.Orientation;
-
-	export const getSeatOrientations = (
-		playerCount: number,
-		currentLayout: 'two-by-two' | 'one-two-one' | ''
-	): SeatOrientation[] => {
-		switch (playerCount) {
-			case 2:
-				return ['up', 'down'];
-			case 3:
-				return ['up', 'right', 'left'];
-			case 4:
-				return currentLayout === 'two-by-two'
-					? ['right', 'right', 'left', 'left']
-					: ['up', 'right', 'down', 'left'];
-			case 5:
-				return ['up', 'right', 'right', 'left', 'left'];
-			case 6:
-				return currentLayout === 'one-two-one'
-					? ['up', 'right', 'right', 'down', 'left', 'left']
-					: ['right', 'right', 'right', 'left', 'left', 'left'];
-			case 7:
-				return ['up', 'right', 'right', 'right', 'left', 'left', 'left'];
-			case 8:
-				return ['up', 'right', 'right', 'right', 'down', 'left', 'left', 'left'];
-			default:
-				return ['up', 'down'];
-		}
-	};
-</script>
-
 <script lang="ts">
 	import {
 		getCommanderDamageBySourceForPlayer,
@@ -61,6 +29,7 @@
 	export let seatLongPressMs = 1000;
 	export let fromPlayerDataModal = false;
 	export let commanderDamageIndicator: 'total' | 'sum' | 'max' | 'sum-with-max' = 'sum';
+	export let fromPlayerHorizontal = false;
 
 	$: numberOfPlayers = $appSettings.playerCount;
 	$: meString = String($_('me')); // Keep translated "me" label reactive on locale changes.
@@ -291,7 +260,7 @@
 
 	$: canonicalMatrix = getCanonicalSeatMatrix(numberOfPlayers, layout);
 	$: minimapMatrix =
-		numberOfPlayers === 3 && !fromPlayerDataModal
+		(numberOfPlayers === 3) && !fromPlayerDataModal
 			? getThreePlayerViewerMatrix(playerIndex)
 			: rotateForViewer(canonicalMatrix, orientation, fromPlayerDataModal);
 	$: minimapRowCount = minimapMatrix.length;
@@ -313,10 +282,9 @@
 	$: minimapGridStyle = `grid-template-rows: repeat(${minimapRowCount}, minmax(0, 1fr)); grid-template-columns: repeat(${minimapColCount}, minmax(0, 1fr));`;
 	$: minimapContainerClass = `pointer-events-auto overflow-hidden rounded-md border border-black/70 p-0.5 ${backgroundClass}`;
 
-	$: minimapParentRotation = getMinimapParentRotation(orientation, fromPlayerDataModal);
 	$: getTileBackgroundRotation = (targetIndex: number): number => {
 		const seatOrientation = seatOrientations[targetIndex] ?? 'up';
-		return getRelativeBackgroundRotation(seatOrientation, minimapParentRotation);
+		return getRelativeBackgroundRotation(seatOrientation, getMinimapParentRotation(orientation, fromPlayerDataModal));
 	};
 
 	$: getTileVisualBackgroundRotation = (targetIndex: number): number =>
@@ -479,6 +447,41 @@
 	};
 </script>
 
+<script context="module" lang="ts">
+	type SeatOrientation = App.Player.Orientation;
+
+	export const getSeatOrientations = (
+		playerCount: number = 4,
+		currentLayout: 'two-by-two' | 'one-two-one' | '' = 'two-by-two',
+		threePlayerLayout: 'classic' | 'inverted' = 'classic'
+	): SeatOrientation[] => {
+		switch (playerCount) {
+			case 2:
+				return ['up', 'down'];
+			case 3:
+				return (threePlayerLayout === 'inverted')
+					? ['right', 'down', 'left']
+					: ['up', 'right', 'left'];
+			case 4:
+				return currentLayout === 'two-by-two'
+					? ['right', 'right', 'left', 'left']
+					: ['up', 'right', 'down', 'left'];
+			case 5:
+				return ['up', 'right', 'right', 'left', 'left'];
+			case 6:
+				return currentLayout === 'one-two-one'
+					? ['up', 'right', 'right', 'down', 'left', 'left']
+					: ['right', 'right', 'right', 'left', 'left', 'left'];
+			case 7:
+				return ['up', 'right', 'right', 'right', 'left', 'left', 'left'];
+			case 8:
+				return ['up', 'right', 'right', 'right', 'down', 'left', 'left', 'left'];
+			default:
+				return ['up', 'down'];
+		}
+	};
+</script>
+
 <div
 	class={minimapContainerClass}
 	style={minimapStyle}
@@ -510,6 +513,11 @@
 					<PlayerBackground
 						images={$players[tile.targetIndex]?.backgroundImage}
 						rotation={getTileBackgroundRotation(tile.targetIndex)}
+						playerOrientation={seatOrientations[tile.targetIndex] ?? 'up'}
+						minimapOrientation={orientation}
+						fromPlayerHorizontal={fromPlayerHorizontal}
+						fromMinimap={true}
+						fromPlayerDataModal={fromPlayerDataModal}
 						fallbackColor={colorToBg($players[tile.targetIndex]?.color ?? 'white')}
 						objectPositionY={fromPlayerDataModal
 							? getMinimapVerticalObjectPosition(tile.rowStart, minimapRowCount)

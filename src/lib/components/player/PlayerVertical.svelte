@@ -10,7 +10,7 @@
 	import Storied from '$lib/assets/icons/Storied.svelte';
 	import Acorn from '$lib/assets/icons/Acorn.svelte';
 	import Ticket from '$lib/assets/icons/Ticket.svelte';
-	import Paws from '$lib/assets/icons/Paws.svelte';
+	// import Paws from '$lib/assets/icons/Paws.svelte';
 	import PoisonIcon from '$lib/assets/icons/Poison.svelte';
 	import Energy from '$lib/assets/icons/Energy.svelte';
 	import Experience from '$lib/assets/icons/Experience.svelte';
@@ -402,7 +402,10 @@
 	on:pointerup={handleFirstPlayerSelectionPointerUp}
 	on:pointercancel={handleFirstPlayerSelectionPointerUp}
 >
-	<PlayerBackground images={$players[index].backgroundImage} fallbackColor={bg} />
+	<PlayerBackground
+		images={$players[index].backgroundImage}
+		fallbackColor={bg}
+	/>
 	<!-- Overlay au-dessus du background (non-interactif) -->
 	<div
 		class="bg-rotated-overlay"
@@ -532,7 +535,6 @@
 									<div class="flex justify-center items-center mr-1">
 										<CommanderDamage playerIndex={index} color="white" />
 									</div>
-
 								{/if}
 								-->
 								{#if $players[index].isFirst}
@@ -675,7 +677,7 @@
 						>
 							{#if numberOfPlayers >= 3 && doNotShowMinimap === false}
 								<div class="ml-2 mr-2">
-									<Minimap playerIndex={index} {orientation} {layout} fromPlayerDataModal={false} />
+									<Minimap playerIndex={index} {orientation} {layout} fromPlayerDataModal={false} fromPlayerHorizontal={false} />
 								</div>
 							{/if}
 							{#if commandTaxCount > 0}

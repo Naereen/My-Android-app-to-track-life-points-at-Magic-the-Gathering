@@ -10,14 +10,79 @@
 	export let fallbackColor = 'transparent';
 	export let objectPositionX: 'left' | 'center' | 'right' = 'center';
 	export let objectPositionY: 'top' | 'center' | 'bottom' = 'center';
+	export let playerOrientation: 'up' | 'down' | 'left' | 'right' = 'up';
+	export let minimapOrientation: 'up' | 'down' | 'left' | 'right' = 'up';
+	export let fromPlayerHorizontal = false;
+	export let fromMinimap = false;
+	export let fromPlayerDataModal = false;
 
 	let containerWidth = 0;
 	let containerHeight = 0;
 
-	$: renderedImages = getBackgroundImages(images);
+	$: renderedImages = getBackgroundImages(images, playerOrientation, minimapOrientation, fromPlayerHorizontal, fromMinimap, fromPlayerDataModal);
 	$: canvasSize = getBackgroundCanvasSize(containerWidth, containerHeight, rotation);
 	$: canvasWidth = canvasSize.width > 0 ? `${canvasSize.width}px` : '100%';
 	$: canvasHeight = canvasSize.height > 0 ? `${canvasSize.height}px` : '100%';
+
+	const getPlayerBackgoundDivRotation = () => {
+		if (!fromMinimap || fromPlayerDataModal) {
+			return 0;
+		}
+
+		if (fromPlayerHorizontal && playerOrientation === 'right') {
+			if (minimapOrientation === 'right') {
+				return 0;
+			}
+			else if (minimapOrientation === 'left') {
+				return 180;
+			}
+			else if (minimapOrientation === 'up') {
+				return 90;
+			}
+			else if (minimapOrientation === 'down') {
+				return -0;
+			}
+		}
+
+		if (fromPlayerHorizontal && playerOrientation === 'left') {
+			if (minimapOrientation === 'right') {
+				return 0;
+			}
+			else if (minimapOrientation === 'left') {
+				return 180;
+			}
+			else if (minimapOrientation === 'up') {
+				return -90;
+			}
+			else if (minimapOrientation === 'down') {
+				return 90;
+			}
+		}
+		return 0;
+	};
+
+	const getRenderedImagesStyle = () => {
+		if (!fromMinimap || fromPlayerDataModal) {
+			return "rotate(0deg)";
+		}
+		if (playerOrientation === 'up' || playerOrientation === 'down') {
+			return "rotate(0deg)";
+		}
+		if (fromPlayerHorizontal && playerOrientation === 'left') {
+			if (minimapOrientation === 'right' || minimapOrientation === 'left') {
+				return "rotate(-90deg) scale(1.75)";
+			}
+		}
+		if (fromPlayerHorizontal && playerOrientation === 'right') {
+			if (minimapOrientation === 'right' || minimapOrientation === 'left') {
+				return "rotate(-90deg) scale(2.15)";
+			}
+		}
+		return "rotate(0deg)";
+	};
+
+	$: playerBackgroundDivRotation = getPlayerBackgoundDivRotation();
+	$: renderedImagesStyle = getRenderedImagesStyle();
 </script>
 
 <div
@@ -26,9 +91,10 @@
 	bind:clientHeight={containerHeight}
 	style:background={fallbackColor}
 	aria-hidden="true"
+	style:transform={`rotate(${playerBackgroundDivRotation}deg)`}
 >
 	{#if renderedImages.length > 0}
-		<div
+	<div
 			class="player-background__canvas"
 			style:width={canvasWidth}
 			style:height={canvasHeight}
@@ -42,6 +108,7 @@
 						draggable="false"
 						decoding="async"
 						style={`object-position: ${objectPositionX} ${objectPositionY};`}
+						style:transform={`${renderedImagesStyle}`}
 					/>
 				</div>
 			{/each}
