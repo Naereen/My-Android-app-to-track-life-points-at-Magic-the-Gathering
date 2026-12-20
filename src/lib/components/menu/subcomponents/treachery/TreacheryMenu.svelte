@@ -180,7 +180,7 @@
 
 <div
 	class="w-full overflow-y-scroll h-full"
-	style="max-height: {innerHeight - 120}px; -webkit-overflow-scrolling: touch;"
+	style="max-height: {innerHeight - 60}px; -webkit-overflow-scrolling: touch; scrollbar-width: thin;"
 >
 	<div class="flex flex-col">
 		<div

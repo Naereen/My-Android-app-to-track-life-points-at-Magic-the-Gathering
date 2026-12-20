@@ -957,7 +957,9 @@
 		<!-- Layout picker (shown only when relevant) -->
 		{#if $appSettings.playerCount === 3}
 			<div class="px-4 pb-3">
-				<div class="text-sm text-gray-400 mb-2">{$_('choose_3players_layout')}</div>
+				<div class="flex gap-3 justify-center">
+					<div class="text-sm text-gray-400 mb-2">{$_('choose_3players_layout')}</div>
+				</div>
 				<div class="flex gap-3 justify-center">
 					<button
 						class="w-32 h-24 p-2 rounded-lg border-2 flex flex-col items-center justify-center"
@@ -987,15 +989,17 @@
 								<div class="bg-gray-600 w-1/2 rounded-sm" />
 							</div>
 						</div>
-						<div class="mt-1 text-xs text-gray-300">1 / 2 (exp.)</div>
+						<div class="mt-1 text-xs text-gray-300">1 / 2</div>
 					</button>
 				</div>
 			</div>
 		{/if}
 
 		{#if $appSettings.playerCount === 4}
-			<div class="px-4 pb-3">
-				<div class="text-sm text-gray-400 mb-2">{$_('choose_4players_layout')}</div>
+		<div class="px-4 pb-3">
+				<div class="flex gap-3 justify-center">
+					<div class="text-sm text-gray-400 mb-2">{$_('choose_4players_layout')}</div>
+				</div>
 				<div class="flex gap-3 justify-center">
 					<button
 						class="w-32 h-24 p-2 rounded-lg border-2 flex flex-col items-center justify-center"
@@ -1033,7 +1037,9 @@
 
 		{#if $appSettings.playerCount === 6}
 			<div class="px-4 pb-3">
-				<div class="text-sm text-gray-400 mb-2">{$_('choose_6players_layout')}</div>
+				<div class="flex gap-3 justify-center">
+					<div class="text-sm text-gray-400 mb-2">{$_('choose_6players_layout')}</div>
+				</div>
 				<div class="flex gap-3 justify-center">
 					<button
 						class="w-32 h-24 p-2 rounded-lg border-2 flex flex-col items-center justify-center"
@@ -1068,7 +1074,9 @@
 
 		{#if $appSettings.playerCount === 8}
 			<div class="px-4 pb-3">
-				<div class="text-sm text-gray-400 mb-2">{$_('choose_8players_layout')}</div>
+				<div class="flex gap-3 justify-center">
+					<div class="text-sm text-gray-400 mb-2">{$_('choose_8players_layout')}</div>
+				</div>
 				<div class="flex gap-3 justify-center">
 					<button
 						class="w-32 h-24 p-2 rounded-lg border-2 flex flex-col items-center justify-center"

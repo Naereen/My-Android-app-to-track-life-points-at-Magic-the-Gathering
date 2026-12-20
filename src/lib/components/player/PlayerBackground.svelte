@@ -70,7 +70,7 @@
 		}
 		if (fromPlayerHorizontal && playerOrientation === 'left') {
 			if (minimapOrientation === 'right' || minimapOrientation === 'left') {
-				return "rotate(-90deg) scale(1.75)";
+				return "rotate(-90deg) scale(2.15)";
 			}
 		}
 		if (fromPlayerHorizontal && playerOrientation === 'right') {

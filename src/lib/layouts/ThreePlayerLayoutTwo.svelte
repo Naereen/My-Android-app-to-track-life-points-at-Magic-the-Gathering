@@ -18,22 +18,20 @@
 	<div class="flex-grow">
 		<Menu />
 	</div>
-	{#if !$appState.isMenuOpen}
-		<div
-			class="w-full flex justify-between gap-2 bg-black sticky bottom-0"
-			class:h-[50%]={!$appState.isMenuOpen}
-			class:pb-2={$appState.isMenuOpen}
-		>
-			<div class="w-1/2">
-				<DraggablePlayerSlot className="w-full h-full" seatId={1}>
-					<PlayerHorizontal orientation="right" id={1} />
-				</DraggablePlayerSlot>
-			</div>
-			<div class="w-1/2">
-				<DraggablePlayerSlot className="w-full h-full" seatId={3}>
-					<PlayerHorizontal orientation="left" id={3} />
-				</DraggablePlayerSlot>
-			</div>
+	<div
+		class="w-full flex justify-between gap-2 bg-black sticky bottom-0"
+		class:h-[50%]={!$appState.isMenuOpen}
+		class:pb-2={$appState.isMenuOpen}
+	>
+		<div class="w-1/2">
+			<DraggablePlayerSlot className="w-full h-full" seatId={1}>
+				<PlayerHorizontal orientation="right" id={1} />
+			</DraggablePlayerSlot>
 		</div>
-	{/if}
+		<div class="w-1/2">
+			<DraggablePlayerSlot className="w-full h-full" seatId={3}>
+				<PlayerHorizontal orientation="left" id={3} />
+			</DraggablePlayerSlot>
+		</div>
+	</div>
 </div>
