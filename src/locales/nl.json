@@ -378,6 +378,8 @@
 	"reset_local_storage": "Lokale opslag resetten?",
 	"window_confirm_reset_local_storage": "Dit wist opgeslagen instellingen en spelstatus uit lokale opslag. Doorgaan?",
 	"main_checkboxes_settings": "Opties",
+	"enter_fullscreen": "Volledig scherm openen",
+	"exit_fullscreen": "Volledig scherm verlaten",
 	"additional_checkboxes_settings": "Extra opties",
 	"allow_negative_life": "Negatief leven toestaan",
 	"allow_negative_life_help": "De speler wordt niet als dood gemarkeerd bij leven ≤ 0",

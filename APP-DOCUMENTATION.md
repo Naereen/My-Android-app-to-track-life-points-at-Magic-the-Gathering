@@ -20,16 +20,16 @@ The app saves match and preference data in browser local storage. Reloading the 
 
 ### Quick reference
 
-| Goal | Main interaction |
-| --- | --- |
-| Change life | Use a player's `+`/`-` controls or double-tap/double-click the life total |
-| Change commander damage | Open the player's Commander tab |
-| Advance a turn | Press the Next control in the central menu |
-| Go back one turn | Long-press the Next control |
-| Change poison or a status | Open the player's data dialog |
-| Change the physical seat order | Drag a player panel to another seat |
-| Change app-wide settings | Open Settings in the central menu |
-| Recover a mistake | Use the Game History menu |
+| Goal                           | Main interaction                                                          |
+| ------------------------------ | ------------------------------------------------------------------------- |
+| Change life                    | Use a player's `+`/`-` controls or double-tap/double-click the life total |
+| Change commander damage        | Open the player's Commander tab                                           |
+| Advance a turn                 | Press the Next control in the central menu                                |
+| Go back one turn               | Long-press the Next control                                               |
+| Change poison or a status      | Open the player's data dialog                                             |
+| Change the physical seat order | Drag a player panel to another seat                                       |
+| Change app-wide settings       | Open Settings in the central menu                                         |
+| Recover a mistake              | Use the Game History menu                                                 |
 
 ---
 
@@ -262,15 +262,15 @@ Partners and pairs of legendary cards can be represented by a dual-image backgro
 
 The layout is selected in Settings and can change the table representation without losing saved player data.
 
-| Player count | Available layouts |
-| --- | --- |
-| 2 | Two-player duel layout |
-| 3 | Classic (`2 / 1`) or inverted (`1 / 2`) |
-| 4 | 2 x 2 matrix or 1 / 2 / 1 stacked |
-| 5 | Five-seat layout |
-| 6 | 3 x 2 or alternate `1 / 2 / 2 / 1` layout |
-| 7 | Seven-seat layout |
-| 8 | Classic (`1 / 2 / 2 / 2 / 1`) or sides (`4 | 4`) |
+| Player count | Available layouts                          |
+| ------------ | ------------------------------------------ | --- |
+| 2            | Two-player duel layout                     |
+| 3            | Classic (`2 / 1`) or inverted (`1 / 2`)    |
+| 4            | 2 x 2 matrix or 1 / 2 / 1 stacked          |
+| 5            | Five-seat layout                           |
+| 6            | 3 x 2 or alternate `1 / 2 / 2 / 1` layout  |
+| 7            | Seven-seat layout                          |
+| 8            | Classic (`1 / 2 / 2 / 2 / 1`) or sides (`4 | 4`) |
 
 The layouts include orientation-specific player panels:
 
@@ -351,7 +351,7 @@ The view keeps a short list of recently selected emblems and can show either fac
 
 ### 6.6 Vanguard
 
-When enabled, [Vanguard](https://mtg.wiki/page/Vanguard_(format)) support can:
+When enabled, [Vanguard](<https://mtg.wiki/page/Vanguard_(format)>) support can:
 
 - assign a random Vanguard to each player;
 - optionally offer three choices and let the player keep one;
@@ -367,11 +367,11 @@ The Treachery/Shogun menu and the hidden reveal state are separate from the publ
 
 ### 6.8 Planechase
 
-[Planechase](https://mtg.wiki/page/Planechase_(format)) mode allows the app to show a planar die and change cards or planes after a turn or a manual roll.
+[Planechase](<https://mtg.wiki/page/Planechase_(format)>) mode allows the app to show a planar die and change cards or planes after a turn or a manual roll.
 
 ### 6.9 Archenemy
 
-[Archenemy](https://mtg.wiki/page/Archenemy_(format)) mode provides an encounter-style menu and extra damage tracking for Archenemy sessions.
+[Archenemy](<https://mtg.wiki/page/Archenemy_(format)>) mode provides an encounter-style menu and extra damage tracking for Archenemy sessions.
 
 ### 6.10 Bounty
 
@@ -734,11 +734,11 @@ PWA installation depends on HTTPS, a supported browser, and the web manifest/ser
 
 The roadmap uses unfinished and experimental items alongside fully implemented features. The labels below describe the status of major areas rather than the implementation confidence of every sub-feature.
 
-| Status | Meaning |
-| --- | --- |
-| Implemented | Present in the application and persisted or usable in normal gameplay |
-| Partial | A core implementation exists, but the workflow or overlay is still being refined |
-| Unfinished | Listed in the roadmap and not yet a complete supported feature |
+| Status      | Meaning                                                                          |
+| ----------- | -------------------------------------------------------------------------------- |
+| Implemented | Present in the application and persisted or usable in normal gameplay            |
+| Partial     | A core implementation exists, but the workflow or overlay is still being refined |
+| Unfinished  | Listed in the roadmap and not yet a complete supported feature                   |
 
 Most basic and advanced gameplay features are implemented. The project roadmap continues to track smaller UX refinements and future experiments.
 
@@ -775,15 +775,15 @@ See [TODO-ROADMAP.md](./TODO-ROADMAP.md) for implementation history and future i
 
 The repository already contains illustrative images and GIF demonstrations.
 
-| Screenshot | Preview |
-| --- | --- |
-| Main demo 1 | [![Main demo 1](screenshots/screenshot-demo-1.png)](screenshots/screenshot-demo-1.png) |
-| Main demo 2 | [![Main demo 2](screenshots/screenshot-demo-2.png)](screenshots/screenshot-demo-2.png) |
-| Main demo 3 | [![Main demo 3](screenshots/screenshot-demo-3.png)](screenshots/screenshot-demo-3.png) |
-| Main demo 4 | [![Main demo 4](screenshots/screenshot-demo-4.png)](screenshots/screenshot-demo-4.png) |
-| Main demo 5 | [![Main demo 5](screenshots/screenshot-demo-5.png)](screenshots/screenshot-demo-5.png) |
-| Main demo 6 | [![Main demo 6](screenshots/screenshot-demo-6.png)](screenshots/screenshot-demo-6.png) |
-| Main demo 7 | [![Main demo 7](screenshots/screenshot-demo-7.png)](screenshots/screenshot-demo-7.png) |
+| Screenshot      | Preview                                                                                      |
+| --------------- | -------------------------------------------------------------------------------------------- |
+| Main demo 1     | [![Main demo 1](screenshots/screenshot-demo-1.png)](screenshots/screenshot-demo-1.png)       |
+| Main demo 2     | [![Main demo 2](screenshots/screenshot-demo-2.png)](screenshots/screenshot-demo-2.png)       |
+| Main demo 3     | [![Main demo 3](screenshots/screenshot-demo-3.png)](screenshots/screenshot-demo-3.png)       |
+| Main demo 4     | [![Main demo 4](screenshots/screenshot-demo-4.png)](screenshots/screenshot-demo-4.png)       |
+| Main demo 5     | [![Main demo 5](screenshots/screenshot-demo-5.png)](screenshots/screenshot-demo-5.png)       |
+| Main demo 6     | [![Main demo 6](screenshots/screenshot-demo-6.png)](screenshots/screenshot-demo-6.png)       |
+| Main demo 7     | [![Main demo 7](screenshots/screenshot-demo-7.png)](screenshots/screenshot-demo-7.png)       |
 | Animated demo 1 | [![Animated demo 1](screenshots/screenshot-video-1.gif)](screenshots/screenshot-video-1.gif) |
 | Animated demo 2 | [![Animated demo 2](screenshots/screenshot-video-2.gif)](screenshots/screenshot-video-2.gif) |
 

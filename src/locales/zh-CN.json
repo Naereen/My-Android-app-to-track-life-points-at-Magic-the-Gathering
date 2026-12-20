@@ -378,6 +378,8 @@
 	"reset_local_storage": "重置本地存储？",
 	"window_confirm_reset_local_storage": "这将清除本地存储中的已保存设置和游戏状态。是否继续？",
 	"main_checkboxes_settings": "选项",
+	"enter_fullscreen": "进入全屏",
+	"exit_fullscreen": "退出全屏",
 	"additional_checkboxes_settings": "更多选项",
 	"allow_negative_life": "允许负生命",
 	"allow_negative_life_help": "生命值 ≤ 0 时，玩家不会被标记为死亡",

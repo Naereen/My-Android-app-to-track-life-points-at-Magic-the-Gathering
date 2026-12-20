@@ -376,6 +376,8 @@
 	"reset_local_storage": "Redefinir armazenamento local?",
 	"window_confirm_reset_local_storage": "Isso limpará as configurações salvas e o estado do jogo do armazenamento local. Continuar?",
 	"main_checkboxes_settings": "Opções",
+	"enter_fullscreen": "Ativar tela cheia",
+	"exit_fullscreen": "Sair da tela cheia",
 	"additional_checkboxes_settings": "Opções adicionais",
 	"allow_negative_life": "Permitir vida negativa",
 	"allow_negative_life_help": "O jogador não é marcado como morto quando a vida ≤ 0",

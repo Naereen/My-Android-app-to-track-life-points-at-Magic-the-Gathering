@@ -378,6 +378,8 @@
 	"reset_local_storage": "ローカルストレージをリセットしますか？",
 	"window_confirm_reset_local_storage": "保存済み設定とゲーム状態をローカルストレージから削除します。続行しますか？",
 	"main_checkboxes_settings": "オプション",
+	"enter_fullscreen": "全画面表示",
+	"exit_fullscreen": "全画面表示を終了",
 	"additional_checkboxes_settings": "追加オプション",
 	"allow_negative_life": "マイナスのライフを許可",
 	"allow_negative_life_help": "ライフが0以下でもプレイヤーを敗北扱いにしません",

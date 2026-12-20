@@ -68,11 +68,47 @@
 	import { _ } from 'svelte-i18n';
 	import ToggleSwitch from '$lib/components/shared/toggleSwitch/ToggleSwitch.svelte';
 	import { achievements, wonAchievements } from '$lib/store/achievements';
+	import { Capacitor } from '@capacitor/core';
+	import { onMount } from 'svelte';
 
 	type RelayHealthStatus = 'idle' | 'testing' | 'ok' | 'ko';
 
 	let relayHealthStatus: RelayHealthStatus = 'idle';
 	let relayHealthMessage = '';
+	let showFullscreenButton = false;
+	let isFullscreen = false;
+
+	const updateFullscreenState = () => {
+		isFullscreen = !!document.fullscreenElement;
+	};
+
+	const toggleFullscreen = async () => {
+		try {
+			if (document.fullscreenElement) {
+				await document.exitFullscreen();
+			} else {
+				await document.documentElement.requestFullscreen();
+			}
+		} catch {
+			// Fullscreen can be rejected by browser gesture or capability policies.
+		}
+	};
+
+	onMount(() => {
+		const isCoarsePointer = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+		const isMobileUa = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+		showFullscreenButton =
+			!Capacitor.isNativePlatform() &&
+			(isCoarsePointer || isMobileUa) &&
+			typeof document.documentElement.requestFullscreen === 'function';
+
+		updateFullscreenState();
+		document.addEventListener('fullscreenchange', updateFullscreenState);
+
+		return () => {
+			document.removeEventListener('fullscreenchange', updateFullscreenState);
+		};
+	});
 
 	// The settings menu intentionally acts as the control hub for the whole app, so it
 	// centralizes store mutations that would otherwise be scattered across several views.
@@ -1114,6 +1150,25 @@
 			{$_('main_checkboxes_settings')}
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
+
+		{#if showFullscreenButton}
+			<div class="px-4 py-3">
+				<button
+					class="w-full flex items-center gap-3 bg-gray-800 hover:bg-gray-700 text-white rounded-xl px-4 py-3 transition-colors"
+					on:click={toggleFullscreen}
+					on:contextmenu|preventDefault
+					draggable="false"
+				>
+					<span class="text-xl">{isFullscreen ? '🗗' : '⛶'}</span>
+					<span class="text-base font-medium">
+						{isFullscreen
+							? $_('exit_fullscreen') || 'Exit fullscreen'
+							: $_('enter_fullscreen') || 'Enter fullscreen'}
+					</span>
+				</button>
+			</div>
+			<hr class="border-gray-800 mx-4" />
+		{/if}
 
 		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<span class="text-base font-medium"

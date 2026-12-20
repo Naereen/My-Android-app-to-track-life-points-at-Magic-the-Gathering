@@ -275,9 +275,7 @@ export const randomizeTone = (tone: Tone): RandomizedTone => {
 		...tone,
 		frequency: Math.max(40, tone.frequency * pitchMultiplier),
 		toFrequency:
-			tone.toFrequency === undefined
-				? undefined
-				: Math.max(40, tone.toFrequency * pitchMultiplier),
+			tone.toFrequency === undefined ? undefined : Math.max(40, tone.toFrequency * pitchMultiplier),
 		duration: Math.max(0.01, tone.duration * durationMultiplier),
 		gain: Math.max(0.0001, tone.gain * gainMultiplier),
 		filterStartHz:

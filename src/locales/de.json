@@ -376,6 +376,8 @@
 	"reset_local_storage": "Lokalen Speicher zurücksetzen?",
 	"window_confirm_reset_local_storage": "Dies löscht gespeicherte Einstellungen und den Spielstand aus dem lokalen Speicher. Fortfahren?",
 	"main_checkboxes_settings": "Optionen",
+	"enter_fullscreen": "Vollbildmodus aktivieren",
+	"exit_fullscreen": "Vollbildmodus verlassen",
 	"additional_checkboxes_settings": "Zusätzliche Optionen",
 	"allow_negative_life": "Negative Lebenspunkte erlauben",
 	"allow_negative_life_help": "Der Spieler wird nicht als tot markiert, wenn die Lebenspunkte ≤ 0 sind",

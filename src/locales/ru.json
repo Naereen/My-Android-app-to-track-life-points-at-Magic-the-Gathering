@@ -378,6 +378,8 @@
 	"reset_local_storage": "Сбросить локальное хранилище?",
 	"window_confirm_reset_local_storage": "Сохранённые настройки и состояние игры будут удалены из local storage. Продолжить?",
 	"main_checkboxes_settings": "Параметры",
+	"enter_fullscreen": "Войти в полноэкранный режим",
+	"exit_fullscreen": "Выйти из полноэкранного режима",
 	"additional_checkboxes_settings": "Дополнительные параметры",
 	"allow_negative_life": "Разрешить отрицательное количество жизней",
 	"allow_negative_life_help": "Игрок не считается побеждённым при количестве жизней ≤ 0",

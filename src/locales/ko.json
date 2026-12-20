@@ -378,6 +378,8 @@
 	"reset_local_storage": "로컬 저장소를 초기화할까요?",
 	"window_confirm_reset_local_storage": "저장된 설정과 게임 상태를 로컬 저장소에서 지웁니다. 계속할까요?",
 	"main_checkboxes_settings": "옵션",
+	"enter_fullscreen": "전체 화면",
+	"exit_fullscreen": "전체 화면 종료",
 	"additional_checkboxes_settings": "추가 옵션",
 	"allow_negative_life": "음수 생명점 허용",
 	"allow_negative_life_help": "생명점이 0 이하인 플레이어를 죽은 것으로 표시하지 않습니다",

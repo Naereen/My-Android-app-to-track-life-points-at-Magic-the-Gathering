@@ -596,7 +596,7 @@ I want the fontsize of the life total in the main players' panels to be as large
 
 See [Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering#207](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/issues/207).
 I want to implement an additionnal animation for a player in danger.
-I'm especially keen of the « flames » animation of the *Mythic Tools* application, that is a very nice animation for a player in danger. I want to implement something similar.
+I'm especially keen of the « flames » animation of the _Mythic Tools_ application, that is a very nice animation for a player in danger. I want to implement something similar.
 
 ## Dream/weird features, they'll never happen!
 
@@ -701,7 +701,6 @@ I would postpone:
 The documentation explicitly identifies cloud sync and internet multiplayer as absent, while the project is still largely local-first (`APP-DOCUMENTATION.md`). The roadmap also considers some analytics and theme work secondary or explicitly says no.
 
 **Best immediate plan:** tests first, then finish partner/background rendering, then release-device and screenshot preparation.
-
 
 ---
 

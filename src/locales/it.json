@@ -376,6 +376,8 @@
 	"reset_local_storage": "Azzera archiviazione locale?",
 	"window_confirm_reset_local_storage": "Questo cancellerà le impostazioni salvate e lo stato della partita dall'archiviazione locale. Continuare?",
 	"main_checkboxes_settings": "Opzioni",
+	"enter_fullscreen": "Attiva schermo intero",
+	"exit_fullscreen": "Esci dallo schermo intero",
 	"additional_checkboxes_settings": "Opzioni aggiuntive",
 	"allow_negative_life": "Permetti vita negativa",
 	"allow_negative_life_help": "Il giocatore non viene segnato come morto quando la vita ≤ 0",

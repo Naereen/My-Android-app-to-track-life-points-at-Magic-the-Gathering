@@ -378,6 +378,8 @@
 	"reset_local_storage": "Réinitialiser le stockage local ?",
 	"window_confirm_reset_local_storage": "Cela effacera les paramètres et l'état de la partie enregistrés dans le stockage local.",
 	"main_checkboxes_settings": "Options principales",
+	"enter_fullscreen": "Passer en plein écran",
+	"exit_fullscreen": "Quitter le plein écran",
 	"additional_checkboxes_settings": "Options supplémentaires",
 	"allow_negative_life": "Autoriser un total de vie négatif",
 	"allow_negative_life_help": "(Ne pas cacher un joueur aux PV négatifs)",

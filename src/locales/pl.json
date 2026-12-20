@@ -378,6 +378,8 @@
 	"reset_local_storage": "Zresetować pamięć lokalną?",
 	"window_confirm_reset_local_storage": "To wyczyści zapisane ustawienia i stan gry z local storage. Kontynuować?",
 	"main_checkboxes_settings": "Opcje",
+	"enter_fullscreen": "Włącz tryb pełnoekranowy",
+	"exit_fullscreen": "Wyłącz tryb pełnoekranowy",
 	"additional_checkboxes_settings": "Dodatkowe opcje",
 	"allow_negative_life": "Pozwól na ujemne życie",
 	"allow_negative_life_help": "Gracz nie jest oznaczany jako pokonany przy życiu ≤ 0",

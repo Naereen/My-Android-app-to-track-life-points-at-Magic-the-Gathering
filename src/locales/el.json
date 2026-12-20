@@ -378,6 +378,8 @@
 	"reset_local_storage": "Επαναφορά δεδομένων εφαρμογής",
 	"window_confirm_reset_local_storage": "Να επαναφερθούν όλα τα δεδομένα εφαρμογής;",
 	"main_checkboxes_settings": "Επιλογές",
+	"enter_fullscreen": "Πλήρης οθόνη",
+	"exit_fullscreen": "Έξοδος από πλήρη οθόνη",
 	"additional_checkboxes_settings": "Πρόσθετες επιλογές",
 	"allow_negative_life": "Να επιτρέπονται αρνητικοί πόντοι ζωής",
 	"allow_negative_life_help": "Ο παίκτης δεν θεωρείται νεκρός όταν η ζωή είναι ≤ 0",

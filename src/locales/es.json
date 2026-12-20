@@ -376,6 +376,8 @@
 	"reset_local_storage": "¿Restablecer almacenamiento local?",
 	"window_confirm_reset_local_storage": "Esto borrará la configuración y el estado de la partida guardados en el almacenamiento local. ¿Continuar?",
 	"main_checkboxes_settings": "Opciones",
+	"enter_fullscreen": "Activar pantalla completa",
+	"exit_fullscreen": "Salir de pantalla completa",
 	"additional_checkboxes_settings": "Opciones adicionales",
 	"allow_negative_life": "Permitir vida negativa",
 	"allow_negative_life_help": "El jugador no se marca como muerto cuando la vida ≤ 0",
