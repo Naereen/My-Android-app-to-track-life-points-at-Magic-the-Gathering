@@ -6,7 +6,7 @@
 
 	export let seatId: number;
 	export let className = 'w-full h-full';
-	export let longPressMs = 260;
+	export let longPressMs = 200;
 
 	type DragStatePayload = {
 		active: boolean;
@@ -213,12 +213,12 @@
 	}
 
 	.dnd-drop-target {
-		transform: rotate(12deg) scale(1.02);
+		transform: rotate(7deg) scale(1.05);
 		box-shadow:
 			inset 0 0 0 4px rgba(125, 211, 252, 0.92),
 			0 0 24px rgba(56, 189, 248, 0.45),
 			0 0 44px rgba(14, 165, 233, 0.25);
-		border-radius: 12px;
+		border-radius: 20px;
 		animation: dndTargetPulse 360ms ease-in-out infinite alternate;
 	}
 
