@@ -13,7 +13,7 @@
 	{#if !$appState.isMenuOpen}
 		<div
 			class="w-full flex justify-between gap-2 bg-black sticky top-0"
-			class:h-[52%]={!$appState.isMenuOpen}
+			class:h-[60%]={!$appState.isMenuOpen}
 		>
 			<div class="w-1/2">
 				<DraggablePlayerSlot className="w-full h-full" seatId={2}>
@@ -32,11 +32,11 @@
 	</div>
 	<div
 		class="flex items-end bg-black sticky bottom-0 pb-2"
-		class:h-[48%]={!$appState.isMenuOpen}
+		class:h-[50%]={!$appState.isMenuOpen}
 		class:pt-2={$appState.isMenuOpen}
 	>
 		<DraggablePlayerSlot className="w-full h-full" seatId={1}>
-			<PlayerVertical orientation={'up'} id={1} />
+			<PlayerVertical orientation="up" id={1} />
 		</DraggablePlayerSlot>
 	</div>
 </div>
