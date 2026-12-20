@@ -79,15 +79,40 @@
 	let isFullscreen = false;
 
 	const updateFullscreenState = () => {
-		isFullscreen = !!document.fullscreenElement;
+		const webkitDocument = document as Document & {
+			webkitFullscreenElement?: Element | null;
+		};
+		isFullscreen = !!(document.fullscreenElement || webkitDocument.webkitFullscreenElement);
 	};
 
 	const toggleFullscreen = async () => {
 		try {
-			if (document.fullscreenElement) {
-				await document.exitFullscreen();
+			const webkitDocument = document as Document & {
+				webkitExitFullscreen?: () => Promise<void> | void;
+				webkitFullscreenElement?: Element | null;
+			};
+			const fullscreenDocument = document as Document & {
+				fullscreenElement?: Element | null;
+				exitFullscreen?: () => Promise<void>;
+			};
+
+			if (fullscreenDocument.fullscreenElement || webkitDocument.webkitFullscreenElement) {
+				if (typeof webkitDocument.webkitExitFullscreen === 'function') {
+					await webkitDocument.webkitExitFullscreen();
+				} else if (typeof fullscreenDocument.exitFullscreen === 'function') {
+					await fullscreenDocument.exitFullscreen();
+				}
 			} else {
-				await document.documentElement.requestFullscreen();
+				const fullscreenElement = document.documentElement as HTMLElement & {
+					webkitRequestFullscreen?: () => Promise<void> | void;
+					requestFullscreen?: () => Promise<void>;
+				};
+
+				if (typeof fullscreenElement.requestFullscreen === 'function') {
+					await fullscreenElement.requestFullscreen();
+				} else if (typeof fullscreenElement.webkitRequestFullscreen === 'function') {
+					await fullscreenElement.webkitRequestFullscreen();
+				}
 			}
 		} catch {
 			// Fullscreen can be rejected by browser gesture or capability policies.
@@ -97,16 +122,15 @@
 	onMount(() => {
 		const isCoarsePointer = window.matchMedia?.('(pointer: coarse)').matches ?? false;
 		const isMobileUa = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-		showFullscreenButton =
-			!Capacitor.isNativePlatform() &&
-			(isCoarsePointer || isMobileUa) &&
-			typeof document.documentElement.requestFullscreen === 'function';
+		showFullscreenButton = !Capacitor.isNativePlatform() && (isCoarsePointer || isMobileUa);
 
 		updateFullscreenState();
 		document.addEventListener('fullscreenchange', updateFullscreenState);
+		document.addEventListener('webkitfullscreenchange', updateFullscreenState);
 
 		return () => {
 			document.removeEventListener('fullscreenchange', updateFullscreenState);
+			document.removeEventListener('webkitfullscreenchange', updateFullscreenState);
 		};
 	});
 
