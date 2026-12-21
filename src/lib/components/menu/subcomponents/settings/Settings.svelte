@@ -931,31 +931,34 @@
 		<span class="text-white text-center" style="font-size: 2rem;">🛠️ {$_('settings')}</span>
 	</div>
 
-	<div class="w-full text-white flex flex-col">
-		<div class="px-4 py-3 text-center text-gray-300 space-y-1">
-			<div class="text-sm">
-				<button
-					class="bg-yellow-800 hover:bg-yellow-700 text-white px-6 py-2 rounded-full text-sm font-medium"
-					on:click={openAchievementsModal}
-				>
-					🏆 {$_('achievements')} ({$wonAchievements.length}/{achievements.length})
-				</button>
-				<br />
-				<a
-					class="text-blue-400 underline text-sm"
-					href={documentationUrl}
-					target="_blank"
-					rel="noreferrer"
-				>
-					{$_('about_documentation')}
-				</a>
+	<!-- Disabled for now -->
+	{#if false && achievements.length > 0}
+		<div class="w-full text-white flex flex-col">
+			<div class="px-4 py-3 text-center text-gray-300 space-y-1">
+				<div class="text-sm">
+					<button
+						class="bg-yellow-800 hover:bg-yellow-700 text-white px-6 py-2 rounded-full text-sm font-medium"
+						on:click={openAchievementsModal}
+					>
+						🏆 {$_('achievements')} ({$wonAchievements.length}/{achievements.length})
+					</button>
+					<br />
+					<a
+						class="text-blue-400 underline text-sm"
+						href={documentationUrl}
+						target="_blank"
+						rel="noreferrer"
+					>
+						{$_('about_documentation')}
+					</a>
+				</div>
 			</div>
 		</div>
-	</div>
+	{/if}
 
 	<div class="w-full text-white flex flex-col">
 		<!-- ── Game Configuration ──────────────────────────────────────────── -->
-		<h2 class="text-sm font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
+		<h2 class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
 			{$_('settings_section_game_config') || 'Game Configuration'}
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
@@ -1213,7 +1216,7 @@
 		</div>
 
 		<!-- ── Main Options ────────────────────────────────────────────────── -->
-		<h2 class="text-sm font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
+		<h2 class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
 			{$_('main_checkboxes_settings')}
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
@@ -1284,10 +1287,22 @@
 					on:change={handleShowLifeChangeHistoryChange}
 				/>
 			</div>
+
+			<div class="px-4 py-3 text-center text-gray-300 space-y-1">
+				<div class="text-sm">
+					<button
+						class="bg-yellow-800 hover:bg-yellow-700 text-white px-6 py-2 rounded-full text-sm font-medium"
+						on:click={openAchievementsModal}
+					>
+						🏆 {$_('achievements')} ({$wonAchievements.length}/{achievements.length})
+					</button>
+				</div>
+			</div>
+
 			<hr class="border-gray-800 mx-4" />
 
 			<!-- ── Main Optional Buttons ───────────────────────────────────────── -->
-			<h2 class="text-sm font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
+			<h2 class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
 				{$_('main_optional_buttons_settings_title') || 'Main optional buttons'}
 			</h2>
 			<hr class="border-gray-700 mx-4 mb-1" />
@@ -1360,7 +1375,7 @@
 		</div>
 
 		<!-- ── EDH Variants ────────────────────────────────────────────────── -->
-		<h2 class="text-sm font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
+		<h2 class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
 			{$_('edh_variants_settings_title') || 'EDH variants (experimental)'}
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
@@ -1480,7 +1495,7 @@
 		</div>
 
 		<!-- ── Timers ──────────────────────────────────────────────────────── -->
-		<h2 class="text-sm font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
+		<h2 class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
 			{$_('timers_settings_title') || 'Timers'}
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
@@ -1565,7 +1580,7 @@
 		{/if}
 
 		<!-- ── Card Search ─────────────────────────────────────────────────── -->
-		<h2 class="text-sm font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
+		<h2 class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
 			{$_('search_scryfall_title') || 'Card Search'}
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
@@ -1587,7 +1602,7 @@
 		</div>
 
 		<!-- ── Sync Mode ───────────────────────────────────────────────────── -->
-		<h2 class="text-sm font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
+		<h2 class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
 			{$_('sync_mode_title') || 'Sync Mode'}
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
@@ -1609,7 +1624,7 @@
 		</div>
 
 		<!-- ── Additional Options ──────────────────────────────────────────── -->
-		<h2 class="text-sm font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
+		<h2 class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
 			{$_('additional_checkboxes_settings')}
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
@@ -1697,7 +1712,7 @@
 		</div>
 
 		<!-- ── Starting Player Probabilities ──────────────────────────────── -->
-		<h2 class="text-sm font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
+		<h2 class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
 			{$_('starting_player_probabilities_title') || 'Starting Player Probabilities'}
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
@@ -1764,7 +1779,7 @@
 		{/if}
 
 		<!-- ── Stream Mode ─────────────────────────────────────────────────── -->
-		<h2 class="text-sm font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
+		<h2 class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
 			{$_('stream_mode_title') || 'Stream Mode (LAN relay)'}
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
@@ -1846,7 +1861,7 @@
 		{/if}
 
 		<!-- ── Language ────────────────────────────────────────────────────── -->
-		<h2 class="text-sm font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
+		<h2 class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
 			{$_('choose_your_language')}
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
@@ -1874,22 +1889,12 @@
 		</div>
 
 		<!-- ── Reset & About ──────────────────────────────────────────────── -->
-		<h2 class="text-sm font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
+		<h2 class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
 			{$_('about_title')}
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
 
 		<div class="px-4 py-3 text-center text-gray-300 space-y-1">
-			<div class="text-sm">
-				<a
-					class="text-blue-400 underline text-sm"
-					href={documentationUrl}
-					target="_blank"
-					rel="noreferrer"
-				>
-					{$_('about_documentation')}
-				</a>
-			</div>
 			<div class="text-sm">
 				<button
 					class="bg-yellow-800 hover:bg-yellow-700 text-white px-6 py-2 rounded-full text-sm font-medium"
@@ -1899,7 +1904,13 @@
 				</button>
 			</div>
 			<div class="text-sm">
-				{$_('about_version')} : {import.meta.env.VITE_APP_VERSION || '0.6.1'}
+				{$_('about_version')} :
+				<a
+					class="text-blue-400 underline text-sm"
+					href="https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/releases/"
+					target="_blank"
+					rel="noreferrer">{import.meta.env.VITE_APP_VERSION || '0.6.1'}</a
+				>
 			</div>
 			<div class="text-sm">
 				{$_('about_author')} :
@@ -1918,6 +1929,16 @@
 					target="_blank"
 					rel="noreferrer">MIT</a
 				>
+			</div>
+			<div class="text-sm">
+				<a
+					class="text-blue-400 underline text-sm"
+					href={documentationUrl}
+					target="_blank"
+					rel="noreferrer"
+				>
+					{$_('about_documentation')}
+				</a>
 			</div>
 			<div class="text-sm">{$_('about_thanks')}</div>
 			<div class="flex justify-center gap-4 mt-2">

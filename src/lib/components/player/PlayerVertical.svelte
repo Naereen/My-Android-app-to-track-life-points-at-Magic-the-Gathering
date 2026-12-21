@@ -630,6 +630,7 @@
 										class="flex items-center text-center text-shadow-xl/120 text-white font-bold"
 										class:life-total-longpress-vibrate={lifeTotalVibrate}
 										class:opacity-25={isDead}
+										class:text-[12rem]={$appSettings.playerCount === 1}
 										class:text-9xl={$appSettings.playerCount === 2}
 										class:text-8xl={$appSettings.playerCount >= 3 && $appSettings.playerCount <= 4}
 										class:text-6xl={$appSettings.playerCount === 5}
