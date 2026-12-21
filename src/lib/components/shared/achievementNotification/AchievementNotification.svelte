@@ -22,7 +22,7 @@
 			detailsTimeout = setTimeout(() => {
 				showAchievementDetails.set(true);
 				detailsTimeout = null;
-			}, 5000);
+			}, 2000);
 			playAchievementUnlockSound();
 		}
 		if (timeout) clearTimeout(timeout);

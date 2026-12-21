@@ -79,7 +79,7 @@ describe('Achievements modal reactivity', () => {
 		);
 
 		expect(notificationSource).toContain('let detailsTimeout');
-		expect(notificationSource).toContain('}, 5000)');
+		expect(notificationSource).toContain('}, 2000)');
 		expect(notificationSource).toContain('import { writable }');
 		expect(notificationSource).toContain('const showAchievementDetails = writable(false)');
 		expect(notificationSource).toContain('showAchievementDetails.set(true)');
