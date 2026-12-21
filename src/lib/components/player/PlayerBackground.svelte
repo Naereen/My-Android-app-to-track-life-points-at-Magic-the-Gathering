@@ -60,17 +60,49 @@
 		}
 
 		if (rotation === 0) {
-			if (fromPlayerHorizontal) return `rotate(0deg) scale(${scaleFactor})`;
-			return `rotate(0deg) scale(${scaleFactor})`;
-		}
-		if (rotation === 180) {
+			if (fromPlayerHorizontal) {
+				if (minimapOrientation === 'up') return `rotate(0deg) scale(${scaleFactor})`;
+				else if (minimapOrientation === 'down') return `rotate(0deg) scale(${scaleFactor})`;
+				else if (minimapOrientation === 'left') return `rotate(-90deg) scale(${scaleFactor})`;
+				else if (minimapOrientation === 'right') return `rotate(0deg) scale(${scaleFactor})`;
+			}
 			return `rotate(0deg) scale(${scaleFactor})`;
 		}
 		if (rotation === 90) {
+			if (fromPlayerHorizontal) {
+				if (minimapOrientation === 'up') return `rotate(0deg) scale(${scaleFactor})`;
+				else if (minimapOrientation === 'down') return `rotate(0deg) scale(${scaleFactor})`;
+				else if (minimapOrientation === 'left') return `rotate(0deg) scale(${scaleFactor})`;
+				else if (minimapOrientation === 'right') return `rotate(90deg) scale(${scaleFactor})`;
+			}
 			return `rotate(0deg) scale(${scaleFactor})`;
 		}
+		if (rotation === 180) {
+			if (fromPlayerHorizontal) {
+				if (minimapOrientation === 'up') return `rotate(180deg) scale(${scaleFactor})`;
+				else if (minimapOrientation === 'down') return `rotate(90deg) scale(${scaleFactor})`;
+				else if (minimapOrientation === 'left') return `rotate(180deg) scale(${scaleFactor})`;
+				else if (minimapOrientation === 'right') return `rotate(90deg) scale(${scaleFactor})`;
+			} else {
+				if (minimapOrientation === 'up') return `rotate(0deg) scale(${scaleFactor})`;
+				else if (minimapOrientation === 'down') return `rotate(90deg) scale(${scaleFactor})`;
+				else if (minimapOrientation === 'left') return `rotate(0deg) scale(${scaleFactor})`;
+				else if (minimapOrientation === 'right') return `rotate(0deg) scale(${scaleFactor})`;
+			}
+		}
 		if (rotation === -90) {
-			return `rotate(0deg) scale(${scaleFactor})`;
+			if (fromPlayerHorizontal) {
+				if (minimapOrientation === 'up') return `rotate(0deg) scale(${scaleFactor})`;
+				else if (minimapOrientation === 'down') return `rotate(0deg) scale(${scaleFactor})`;
+				else if (minimapOrientation === 'left') return `rotate(90deg) scale(${scaleFactor})`;
+				else if (minimapOrientation === 'right') return `rotate(90deg) scale(${scaleFactor})`;
+			} else {
+
+				if (minimapOrientation === 'up') return `rotate(0deg) scale(${scaleFactor})`;
+				else if (minimapOrientation === 'down') return `rotate(90deg) scale(${scaleFactor})`;
+				else if (minimapOrientation === 'left') return `rotate(0deg) scale(${scaleFactor})`;
+				else if (minimapOrientation === 'right') return `rotate(0deg) scale(${scaleFactor})`;
+			}
 		}
 
 		return `rotate(0deg) scale(${scaleFactor})`;
@@ -114,10 +146,10 @@
 			return `rotate(-90deg) scale(${scaleFactor})`;
 		}
 		if (fromPlayerHorizontal && playerOrientation === 'right') {
-			if (minimapOrientation === 'right') {
+			if (minimapOrientation === 'right' || minimapOrientation === 'left') {
 				return `rotate(-90deg) scale(${scaleFactor})`;
 			}
-			return `rotate(90deg) scale(${scaleFactor})`;
+			return `rotate(-90deg) scale(${scaleFactor})`;
 		}
 		if (playerOrientation === 'up') {
 			if (!fromPlayerHorizontal && (minimapOrientation === 'up' || minimapOrientation === 'down')) {
@@ -176,7 +208,7 @@
 		>
 			{#each renderedImages as image}
 				<div class="player-background__image">
-					<!-- <span style="font-size: 0.5rem;">
+					<!-- <span style="font-size: 0.4rem;">
 						{getInitial(playerOrientation)} /
 						{getInitial(minimapOrientation)} /
 						{rotation}°
