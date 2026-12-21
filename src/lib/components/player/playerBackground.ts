@@ -71,15 +71,17 @@ export const getBackgroundImages = (
 	return returnedImages;
 };
 
+// FIXME: remove this useless function (constant to 'center')?
 export const getMinimapVerticalObjectPosition = (
 	rowStart: number,
 	rowCount: number
 ): 'top' | 'center' | 'bottom' => {
 	void rowStart;
 	void rowCount;
-	return 'top';
+	return 'center';
 };
 
+// FIXME: remove this useless function (constant to 'center')?
 export const getMinimapHorizontalObjectPosition = (
 	rowStart: number,
 	rowCount: number

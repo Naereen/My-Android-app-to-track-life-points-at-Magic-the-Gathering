@@ -1,3 +1,38 @@
+<script context="module" lang="ts">
+	type SeatOrientation = App.Player.Orientation;
+
+	export const getSeatOrientations = (
+		playerCount: number = 4,
+		currentLayout: 'two-by-two' | 'one-two-one' | '' = 'two-by-two',
+		threePlayerLayout: 'classic' | 'inverted' = 'classic'
+	): SeatOrientation[] => {
+		switch (playerCount) {
+			case 2:
+				return ['up', 'down'];
+			case 3:
+				return threePlayerLayout === 'inverted'
+					? ['right', 'down', 'left']
+					: ['up', 'right', 'left'];
+			case 4:
+				return currentLayout === 'two-by-two'
+					? ['right', 'right', 'left', 'left']
+					: ['up', 'right', 'down', 'left'];
+			case 5:
+				return ['up', 'right', 'right', 'left', 'left'];
+			case 6:
+				return currentLayout === 'one-two-one'
+					? ['up', 'right', 'right', 'down', 'left', 'left']
+					: ['right', 'right', 'right', 'left', 'left', 'left'];
+			case 7:
+				return ['up', 'right', 'right', 'right', 'left', 'left', 'left'];
+			case 8:
+				return ['up', 'right', 'right', 'right', 'down', 'left', 'left', 'left'];
+			default:
+				return ['up', 'down'];
+		}
+	};
+</script>
+
 <script lang="ts">
 	import {
 		getCommanderDamageBySourceForPlayer,
@@ -203,7 +238,12 @@
 		}
 	};
 
-	const getThreePlayerViewerMatrix = (viewerIndex: number, threePlayerLayout: 'inverted' | 'classic' = 'classic', fromPlayerDataModal: boolean = false, orientation: App.Player.Orientation = 'up'): MinimapMatrix => {
+	const getThreePlayerViewerMatrix = (
+		viewerIndex: number,
+		threePlayerLayout: 'inverted' | 'classic' = 'classic',
+		fromPlayerDataModal: boolean = false,
+		orientation: App.Player.Orientation = 'up'
+	): MinimapMatrix => {
 		if (threePlayerLayout === 'classic') {
 			if (fromPlayerDataModal) {
 				if (viewerIndex === 1)
@@ -220,8 +260,7 @@
 					[1, 2],
 					[0, 0]
 				];
-			}
-			else {
+			} else {
 				if (viewerIndex === 1)
 					return [
 						[1, 0],
@@ -312,8 +351,13 @@
 
 	$: canonicalMatrix = getCanonicalSeatMatrix(numberOfPlayers, layout);
 	$: minimapMatrix =
-		(numberOfPlayers === 3)
-			? getThreePlayerViewerMatrix(playerIndex, $appSettings.threePlayerLayout, fromPlayerDataModal, orientation)
+		numberOfPlayers === 3
+			? getThreePlayerViewerMatrix(
+					playerIndex,
+					$appSettings.threePlayerLayout,
+					fromPlayerDataModal,
+					orientation
+				)
 			: rotateForViewer(canonicalMatrix, orientation, fromPlayerDataModal);
 	$: minimapRowCount = minimapMatrix.length;
 	$: minimapColCount = minimapMatrix[0]?.length ?? 1;
@@ -336,7 +380,10 @@
 
 	$: getTileBackgroundRotation = (targetIndex: number): number => {
 		const seatOrientation = seatOrientations[targetIndex] ?? 'up';
-		return getRelativeBackgroundRotation(seatOrientation, getMinimapParentRotation(orientation, fromPlayerDataModal));
+		return getRelativeBackgroundRotation(
+			seatOrientation,
+			getMinimapParentRotation(orientation, fromPlayerDataModal)
+		);
 	};
 
 	$: getTileVisualBackgroundRotation = (targetIndex: number): number =>
@@ -499,41 +546,6 @@
 	};
 </script>
 
-<script context="module" lang="ts">
-	type SeatOrientation = App.Player.Orientation;
-
-	export const getSeatOrientations = (
-		playerCount: number = 4,
-		currentLayout: 'two-by-two' | 'one-two-one' | '' = 'two-by-two',
-		threePlayerLayout: 'classic' | 'inverted' = 'classic'
-	): SeatOrientation[] => {
-		switch (playerCount) {
-			case 2:
-				return ['up', 'down'];
-			case 3:
-				return (threePlayerLayout === 'inverted')
-					? ['right', 'down', 'left']
-					: ['up', 'right', 'left'];
-			case 4:
-				return currentLayout === 'two-by-two'
-					? ['right', 'right', 'left', 'left']
-					: ['up', 'right', 'down', 'left'];
-			case 5:
-				return ['up', 'right', 'right', 'left', 'left'];
-			case 6:
-				return currentLayout === 'one-two-one'
-					? ['up', 'right', 'right', 'down', 'left', 'left']
-					: ['right', 'right', 'right', 'left', 'left', 'left'];
-			case 7:
-				return ['up', 'right', 'right', 'right', 'left', 'left', 'left'];
-			case 8:
-				return ['up', 'right', 'right', 'right', 'down', 'left', 'left', 'left'];
-			default:
-				return ['up', 'down'];
-		}
-	};
-</script>
-
 <div
 	class={minimapContainerClass}
 	style={minimapStyle}
@@ -567,14 +579,16 @@
 						rotation={getTileBackgroundRotation(tile.targetIndex)}
 						playerOrientation={seatOrientations[tile.targetIndex] ?? 'up'}
 						minimapOrientation={orientation}
-						fromPlayerHorizontal={fromPlayerHorizontal}
+						{fromPlayerHorizontal}
 						fromMinimap={true}
-						fromPlayerDataModal={fromPlayerDataModal}
-						numberOfPlayers={numberOfPlayers}
-						layout={layout}
-						fallbackColor={$players[tile.targetIndex]?.backgroundImage ? 'black' : colorToBg($players[tile.targetIndex]?.color ?? 'black')}
-						objectPositionY={fromPlayerDataModal ? getMinimapVerticalObjectPosition(tile.rowStart, minimapRowCount) : 'top'}
-						objectPositionX={fromPlayerDataModal ? getMinimapHorizontalObjectPosition(tile.rowStart, minimapRowCount) : 'center'}
+						{fromPlayerDataModal}
+						{numberOfPlayers}
+						{layout}
+						fallbackColor={$players[tile.targetIndex]?.backgroundImage
+							? 'black'
+							: colorToBg($players[tile.targetIndex]?.color ?? 'black')}
+						objectPositionY={getMinimapVerticalObjectPosition(tile.rowStart, minimapRowCount)}
+						objectPositionX={getMinimapHorizontalObjectPosition(tile.rowStart, minimapRowCount)}
 					/>
 					{#if fromPlayerDataModal && isPartnerSourcePlayer(tile.targetIndex)}
 						<span

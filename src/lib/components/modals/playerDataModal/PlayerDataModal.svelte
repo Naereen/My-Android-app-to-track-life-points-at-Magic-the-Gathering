@@ -200,13 +200,13 @@
 	// let commanderMinimapScale = 3.5;
 	$: commanderMinimapScale =
 		$appSettings.playerCount <= 2
-			? 5.5 // FIXME: no Minimap for 2 players!
+			? 5.5
 			: $appSettings.playerCount === 3
 				? 3.0
 				: $appSettings.playerCount === 4
 					? 3.0
 					: $appSettings.playerCount === 5
-						? 3.75
+						? 3.5
 						: $appSettings.playerCount === 6
 							? 3.25
 							: 2.25;

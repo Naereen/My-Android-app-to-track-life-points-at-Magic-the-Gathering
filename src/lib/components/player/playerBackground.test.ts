@@ -5,6 +5,7 @@ import {
 	getCommanderMinimapHeightRem,
 	getMinimapParentRotation,
 	getMinimapVerticalObjectPosition,
+	getMinimapHorizontalObjectPosition,
 	getRelativeBackgroundRotation,
 	getSplitSideFromPointer,
 	normalizeBackgroundRotation
@@ -35,10 +36,16 @@ describe('player backgrounds', () => {
 		expect(normalizeBackgroundRotation(270)).toBe(-90);
 	});
 
-	it('aligns minimap modal artwork toward the outside edge of each row', () => {
-		expect(getMinimapVerticalObjectPosition(1, 3)).toBe('top');
-		expect(getMinimapVerticalObjectPosition(2, 3)).toBe('top');
-		expect(getMinimapVerticalObjectPosition(3, 3)).toBe('top');
+	it('aligns minimap modal artwork toward the center of each row', () => {
+		expect(getMinimapVerticalObjectPosition(1, 3)).toBe('center');
+		expect(getMinimapVerticalObjectPosition(2, 3)).toBe('center');
+		expect(getMinimapVerticalObjectPosition(3, 3)).toBe('center');
+	});
+
+	it('aligns minimap modal artwork toward the center of each column', () => {
+		expect(getMinimapHorizontalObjectPosition(1, 3)).toBe('center');
+		expect(getMinimapHorizontalObjectPosition(2, 3)).toBe('center');
+		expect(getMinimapHorizontalObjectPosition(3, 3)).toBe('center');
 	});
 
 	it('keeps quarter-turn commander minimaps compact', () => {
