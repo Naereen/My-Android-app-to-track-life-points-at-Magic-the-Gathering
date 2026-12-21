@@ -78,7 +78,7 @@ export const getMinimapVerticalObjectPosition = (
 ): 'top' | 'center' | 'bottom' => {
 	void rowStart;
 	void rowCount;
-	return 'top';
+	return 'center';
 };
 
 // FIXME: should I remove this useless function (which is now a simple constant)

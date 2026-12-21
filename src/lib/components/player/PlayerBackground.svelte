@@ -30,6 +30,7 @@
 		let scaleFactor = 1.0;
 		// FIXME: adapt the values of the scaleFactor!
 		if (fromMinimap && !fromPlayerDataModal) {
+			/*
 			if (numberOfPlayers === 3) {
 				scaleFactor = 1.25;
 			}
@@ -52,6 +53,13 @@
 			}
 			else if (numberOfPlayers === 8) {
 				scaleFactor = 2.60;
+			}
+			*/
+			if (!fromPlayerHorizontal) {
+				scaleFactor = 1.00;
+			}
+			if (fromPlayerHorizontal && (rotation === -90 || rotation === 90)) {
+				scaleFactor = 1.45;
 			}
 		}
 
@@ -85,7 +93,7 @@
 				else if (minimapOrientation === 'right') return `rotate(0deg) scale(${scaleFactor})`;
 			} else {
 				if (minimapOrientation === 'up') return `rotate(0deg) scale(${scaleFactor})`;
-				else if (minimapOrientation === 'down') return `rotate(90deg) scale(${scaleFactor})`;
+				else if (minimapOrientation === 'down') return `rotate(0deg) scale(${scaleFactor})`;
 				else if (minimapOrientation === 'left') return `rotate(0deg) scale(${scaleFactor})`;
 				else if (minimapOrientation === 'right') return `rotate(0deg) scale(${scaleFactor})`;
 			}
@@ -98,7 +106,7 @@
 				else if (minimapOrientation === 'right') return `rotate(90deg) scale(${scaleFactor})`;
 			} else {
 				if (minimapOrientation === 'up') return `rotate(0deg) scale(${scaleFactor})`;
-				else if (minimapOrientation === 'down') return `rotate(90deg) scale(${scaleFactor})`;
+				else if (minimapOrientation === 'down') return `rotate(0deg) scale(${scaleFactor})`;
 				else if (minimapOrientation === 'left') return `rotate(0deg) scale(${scaleFactor})`;
 				else if (minimapOrientation === 'right') return `rotate(0deg) scale(${scaleFactor})`;
 			}
@@ -116,10 +124,10 @@
 		}
 		else if (numberOfPlayers === 4) {
 			if (layout === "one-two-one") {
-				scaleFactor = 1.65;
+				scaleFactor = 1.35;
 			}
 			else if (layout === "two-by-two") {
-				scaleFactor = 1.65;
+				scaleFactor = 1.45;
 			}
 		}
 		else if (numberOfPlayers === 5) {
@@ -155,10 +163,10 @@
 				return `rotate(0deg) scale(1)`;
 			}
 			else if (minimapOrientation === 'left') {
-				return `rotate(90deg) scale(1.1)`;
+				return `rotate(90deg) scale(1)`;
 			}
 			else if (minimapOrientation === 'right') {
-				return `rotate(-90deg) scale(1.1)`;
+				return `rotate(-90deg) scale(1)`;
 			}
 		}
 		if (playerOrientation === 'down') {
@@ -166,10 +174,10 @@
 				return `rotate(0deg) scale(1)`;
 			}
 			else if (minimapOrientation === 'left') {
-				return `rotate(-90deg) scale(1.1)`;
+				return `rotate(-90deg) scale(1)`;
 			}
 			else if (minimapOrientation === 'right') {
-				return `rotate(90deg) scale(1.1)`;
+				return `rotate(90deg) scale(1)`;
 			}
 		}
 		if (!fromPlayerHorizontal && playerOrientation === 'down') {
@@ -186,7 +194,7 @@
 	// a function that truncates a string to just the initial
 	const getInitial = (name: string) => {
 		if (!name || name.length === 0) return '';
-		return name.charAt(0).toUpperCase();
+		return name.charAt(0).toLowerCase();
 	};
 </script>
 
