@@ -32,7 +32,8 @@
 		resetStartingPlayerProbabilities,
 		setAppLocale,
 		setShowPlanechaseMenu,
-		setShowArchenemyMenu
+		setShowArchenemyMenu,
+		setOnePlayerMode
 	} from '$lib/store/appSettings';
 	import { setFunMessagesEnabled } from '$lib/store/appSettings';
 	import { getDocumentationUrl } from '$lib/utils/documentation';
@@ -460,6 +461,11 @@
 	const handleRequireTouchBeforeRandomStartChange = (e: Event) => {
 		const target = e.currentTarget as HTMLInputElement;
 		setRequireTouchBeforeRandomStart(!!target.checked);
+	};
+
+	const handleOnePlayerModeChange = (e: Event) => {
+		const target = e.currentTarget as HTMLInputElement;
+		setOnePlayerMode(!!target.checked);
 	};
 
 	/**
@@ -958,7 +964,7 @@
 		<div class="px-4 pt-3 pb-2 text-center">
 			<div class="text-base font-semibold text-gray-200 mb-2">{$_('players')}</div>
 			<div class="grid grid-cols-4 justify-items-center gap-2 mb-2">
-				{#each [2, 3, 4, 5] as playerCount}
+				{#each [1, 2, 3, 4] as playerCount}
 					{#key $appSettings.playerCount}
 						<CircularButton
 							on:click={() => setNewPlayerCount(playerCount)}
@@ -968,8 +974,8 @@
 					{/key}
 				{/each}
 			</div>
-			<div class="grid grid-cols-3 justify-items-center gap-2">
-				{#each [6, 7, 8] as playerCount}
+			<div class="grid grid-cols-4 justify-items-center gap-2">
+				{#each [5, 6, 7, 8] as playerCount}
 					{#key $appSettings.playerCount}
 						<CircularButton
 							on:click={() => setNewPlayerCount(playerCount)}
@@ -1229,84 +1235,89 @@
 				/>
 			</div>
 			<hr class="border-gray-800 mx-4" />
+
+			<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+				<span class="text-base font-medium"
+					>🔆 {$_('prevent_screen_sleep') || 'Prevent screen sleep'}</span
+				>
+				<ToggleSwitch
+					checked={$appSettings.preventScreenSleep}
+					on:change={handlePreventSleepChange}
+				/>
+			</div>
+			<hr class="border-gray-800 mx-4" />
+
+			<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+				<span class="text-base font-medium"
+					>🗯️ {$_('fun_messages_enabled') || 'Fun game messages'}</span
+				>
+				<ToggleSwitch
+					checked={$appSettings.funMessagesEnabled}
+					on:change={handleFunMessagesChange}
+				/>
+			</div>
+			<hr class="border-gray-800 mx-4" />
+
+			<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+				<span class="text-base font-medium"
+					>{$_('haptic_feedback') || 'Enable haptic feedback'}</span
+				>
+				<ToggleSwitch checked={$appSettings.hapticsEnabled} on:change={handleHapticsChange} />
+			</div>
+			<hr class="border-gray-800 mx-4" />
+
+			<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+				<span class="text-base font-medium">{$_('sound_effects') || 'Sound effects'}</span>
+				<ToggleSwitch
+					checked={$appSettings.soundEffectsEnabled}
+					on:change={handleSoundEffectsChange}
+				/>
+			</div>
+			<hr class="border-gray-800 mx-4" />
+
+			<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+				<span class="text-base font-medium"
+					>📜 {$_('show_life_change_history') || 'Show life change history'}</span
+				>
+				<ToggleSwitch
+					checked={$appSettings.showLifeChangeHistory}
+					on:change={handleShowLifeChangeHistoryChange}
+				/>
+			</div>
+			<hr class="border-gray-800 mx-4" />
+
+			<!-- ── Main Optional Buttons ───────────────────────────────────────── -->
+			<h2 class="text-sm font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
+				{$_('main_optional_buttons_settings_title') || 'Main optional buttons'}
+			</h2>
+			<hr class="border-gray-700 mx-4 mb-1" />
+
+			<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+				<span class="text-base font-medium"
+					>🔂 {$_('show_next_player_button') || 'Show next-player button'}</span
+				>
+				<ToggleSwitch
+					checked={$appSettings.showNextPlayerButton}
+					on:change={handleShowNextButtonChange}
+				/>
+			</div>
+			<hr class="border-gray-800 mx-4" />
+
+			<div
+				class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+				class:opacity-40={!$appSettings.showNextPlayerButton}
+			>
+				<span class="text-base font-medium"
+					>✨ {$_('enable_current_player_glow') || 'Enable current player glow'}</span
+				>
+				<ToggleSwitch
+					checked={$appSettings.enableCurrentPlayerGlow}
+					disabled={!$appSettings.showNextPlayerButton}
+					on:change={handleEnableGlowChange}
+				/>
+			</div>
+			<hr class="border-gray-800 mx-4" />
 		{/if}
-
-		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
-			<span class="text-base font-medium"
-				>🔆 {$_('prevent_screen_sleep') || 'Prevent screen sleep'}</span
-			>
-			<ToggleSwitch
-				checked={$appSettings.preventScreenSleep}
-				on:change={handlePreventSleepChange}
-			/>
-		</div>
-		<hr class="border-gray-800 mx-4" />
-
-		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
-			<span class="text-base font-medium"
-				>🗯️ {$_('fun_messages_enabled') || 'Fun game messages'}</span
-			>
-			<ToggleSwitch checked={$appSettings.funMessagesEnabled} on:change={handleFunMessagesChange} />
-		</div>
-		<hr class="border-gray-800 mx-4" />
-
-		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
-			<span class="text-base font-medium">{$_('haptic_feedback') || 'Enable haptic feedback'}</span>
-			<ToggleSwitch checked={$appSettings.hapticsEnabled} on:change={handleHapticsChange} />
-		</div>
-		<hr class="border-gray-800 mx-4" />
-
-		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
-			<span class="text-base font-medium">{$_('sound_effects') || 'Sound effects'}</span>
-			<ToggleSwitch
-				checked={$appSettings.soundEffectsEnabled}
-				on:change={handleSoundEffectsChange}
-			/>
-		</div>
-		<hr class="border-gray-800 mx-4" />
-
-		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
-			<span class="text-base font-medium"
-				>📜 {$_('show_life_change_history') || 'Show life change history'}</span
-			>
-			<ToggleSwitch
-				checked={$appSettings.showLifeChangeHistory}
-				on:change={handleShowLifeChangeHistoryChange}
-			/>
-		</div>
-		<hr class="border-gray-800 mx-4" />
-
-		<!-- ── Main Optional Buttons ───────────────────────────────────────── -->
-		<h2 class="text-sm font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
-			{$_('main_optional_buttons_settings_title') || 'Main optional buttons'}
-		</h2>
-		<hr class="border-gray-700 mx-4 mb-1" />
-
-		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
-			<span class="text-base font-medium"
-				>🔂 {$_('show_next_player_button') || 'Show next-player button'}</span
-			>
-			<ToggleSwitch
-				checked={$appSettings.showNextPlayerButton}
-				on:change={handleShowNextButtonChange}
-			/>
-		</div>
-		<hr class="border-gray-800 mx-4" />
-
-		<div
-			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
-			class:opacity-40={!$appSettings.showNextPlayerButton}
-		>
-			<span class="text-base font-medium"
-				>✨ {$_('enable_current_player_glow') || 'Enable current player glow'}</span
-			>
-			<ToggleSwitch
-				checked={$appSettings.enableCurrentPlayerGlow}
-				disabled={!$appSettings.showNextPlayerButton}
-				on:change={handleEnableGlowChange}
-			/>
-		</div>
-		<hr class="border-gray-800 mx-4" />
 
 		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<span class="text-base font-medium"
@@ -1602,6 +1613,22 @@
 			{$_('additional_checkboxes_settings')}
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
+
+		<div class="flex w-full cursor-pointer items-center justify-between px-4 py-3">
+			<div class="flex-1 pr-4">
+				<div class="text-base font-medium">👤 {$_('one_player_mode') || 'One player mode'}</div>
+				<div class="mt-0.5 text-xs text-gray-400">
+					{$_('one_player_mode_help') ||
+						'Camera mode: focus on one player while preserving all game settings.'}
+				</div>
+			</div>
+			<ToggleSwitch
+				checked={$appSettings.onePlayerMode}
+				ariaLabel={$_('one_player_mode') || 'One player mode'}
+				on:change={handleOnePlayerModeChange}
+			/>
+		</div>
+		<hr class="border-gray-800 mx-4" />
 
 		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<span class="text-base font-medium"

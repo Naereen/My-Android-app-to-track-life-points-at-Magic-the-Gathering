@@ -325,10 +325,10 @@
 	const isRotated90deg = orientation === 'right' || orientation === 'left';
 
 	$: minimapWidthRem = fromPlayerDataModal
-		? Math.max(isRotated90deg ? 7.5 : 5.75, minimapColCount * 1.5)
+		? Math.max(isRotated90deg ? 7.5 : 5.5, minimapColCount * 1.5)
 		: Math.max(isRotated90deg ? 4 : 5.5, minimapColCount * 1.0);
 	$: minimapHeightRem = fromPlayerDataModal
-		? Math.max(isRotated90deg ? 5.5 : 8.5, minimapRowCount * 1.45)
+		? Math.max(isRotated90deg ? 5.5 : 7.5, minimapRowCount * 1.35)
 		: Math.max(isRotated90deg ? 5.5 : 4.5, minimapRowCount * 1.25);
 	$: minimapStyle = `width: ${minimapWidthRem}rem; height: ${minimapHeightRem}rem;`;
 	$: minimapGridStyle = `grid-template-rows: repeat(${minimapRowCount}, minmax(0, 1fr)); grid-template-columns: repeat(${minimapColCount}, minmax(0, 1fr));`;

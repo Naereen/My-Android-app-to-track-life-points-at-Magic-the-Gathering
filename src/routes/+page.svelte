@@ -4,6 +4,7 @@
 	import { gameState } from '$lib/store/streamGameState';
 	import { pushState } from '$app/navigation';
 	import { derived, get } from 'svelte/store';
+	import OnePlayerLayout from '$lib/layouts/OnePlayerLayout.svelte';
 	import TwoPlayerLayout from '$lib/layouts/TwoPlayerLayout.svelte';
 	import ThreePlayerLayout from '$lib/layouts/ThreePlayerLayout.svelte';
 	import ThreePlayerLayoutTwo from '$lib/layouts/ThreePlayerLayoutTwo.svelte';
@@ -268,7 +269,9 @@
 <svelte:window bind:innerWidth />
 
 <div class="w-full bg-black px-1 pt-2 relative" style="max-width: {innerWidth}px;">
-	{#if $appSettings.playerCount === 2}
+	{#if $appSettings.onePlayerMode || $appSettings.playerCount === 1}
+		<OnePlayerLayout />
+	{:else if $appSettings.playerCount === 2}
 		<TwoPlayerLayout />
 	{:else if $appSettings.playerCount === 3}
 		{#if $appSettings.threePlayerLayout === 'inverted'}

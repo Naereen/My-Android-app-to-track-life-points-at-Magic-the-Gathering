@@ -6,6 +6,8 @@ interface AppSettings {
 	// default settings values
 	// number of players in the game (from 2 to 8, default is 4)
 	playerCount: number;
+	// whether the app is in a solo one-player mode
+	onePlayerMode: boolean;
 	// default starting life total for players (20 for 2-players games, 40 otherwise)
 	startingLifeTotal: number;
 	customStartingLifeTotal: number;
@@ -97,7 +99,7 @@ interface AppSettings {
 const MAX_PLAYER_SLOTS = 8;
 
 const getUniformStartingProbabilities = (playerCount: number): number[] => {
-	const activeCount = Math.max(2, Math.min(MAX_PLAYER_SLOTS, Math.floor(playerCount || 4)));
+	const activeCount = Math.max(1, Math.min(MAX_PLAYER_SLOTS, Math.floor(playerCount || 4)));
 	const equalWeight = Number((100 / activeCount).toFixed(2));
 	return Array.from({ length: MAX_PLAYER_SLOTS }, (_, index) =>
 		index < activeCount ? equalWeight : 0
@@ -131,6 +133,7 @@ export const appSettings: Writable<AppSettings> = persist('appSettings', {
 	// default settings values
 	// number of players in the game (from 2 to 8, default is 4)
 	playerCount: 4,
+	onePlayerMode: false,
 	// default starting life total for players (20 for 2-players games, 40 otherwise)
 	startingLifeTotal: 40,
 	customStartingLifeTotal: 60,
@@ -221,7 +224,7 @@ export const getDefaultGlobalGameTimerDuration = (playerCount: number): number =
 };
 
 export const getDefaultStartingLifeTotal = (playerCount: number): number => {
-	if (playerCount === 2) return 20;
+	if (playerCount <= 2) return 20;
 	// if (playerCount === 3) return 30; // 3-player games are supported, but the default starting life total is NOT 30, it is also 40!
 	return 40;
 };
@@ -456,6 +459,17 @@ export const setEnableCurrentPlayerGlow = (enable: boolean) => {
  */
 export const setShowNextPlayerButton = (show: boolean) => {
 	appSettings.update((data) => ({ ...data, showNextPlayerButton: show }));
+};
+
+/**
+ * Enables or disables the persisted one-player game mode.
+ * Enabling forces the first player seat and remembers the previous player count.
+ * Disabling restores the remembered multiplayer seat count.
+ * @param {boolean} enabled Whether solo mode should be active.
+ * @returns {void}
+ */
+export const setOnePlayerMode = (enabled: boolean) => {
+	appSettings.update((data) => ({ ...data, onePlayerMode: enabled }));
 };
 
 /**
@@ -762,6 +776,7 @@ appSettings.update((data) => {
 			data.startingPlayerProbabilities,
 			data.playerCount ?? 4
 		),
+		onePlayerMode: data.onePlayerMode ?? false,
 		underlineSixAndNine: data.underlineSixAndNine ?? true
 	};
 	return withDefaults;

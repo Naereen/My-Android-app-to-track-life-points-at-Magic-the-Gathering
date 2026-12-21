@@ -90,6 +90,7 @@ describe('game reset state', () => {
 		resetTurnTimeStats();
 		appSettings.set({
 			playerCount: 2,
+			onePlayerMode: false,
 			startingLifeTotal: 20,
 			customStartingLifeTotal: 60,
 			customRandomNumber: 20,

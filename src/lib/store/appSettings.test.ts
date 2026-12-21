@@ -14,7 +14,8 @@ import {
 	setBountyModeEnabled,
 	setEightPlayerLayout,
 	setShowBountyMenu,
-	setFunMessagesEnabled
+	setFunMessagesEnabled,
+	setOnePlayerMode
 } from './appSettings';
 
 const defaultSettings = structuredClone(get(appSettings));
@@ -164,6 +165,44 @@ describe('player-count derived settings', () => {
 		expect(get(appSettings).startingPlayerProbabilities).toEqual([
 			16.67, 16.67, 16.67, 16.67, 16.67, 16.67, 0, 0
 		]);
+	});
+});
+
+describe('one player mode', () => {
+	beforeEach(() => {
+		appSettings.set(structuredClone(defaultSettings));
+	});
+
+	it('only changes camera mode and preserves all game settings', () => {
+		appSettings.update((data) => ({
+			...data,
+			playerCount: 6,
+			startingLifeTotal: 30,
+			requireTouchBeforeRandomStart: true,
+			useWeightedStartingPlayer: true,
+			showNextPlayerButton: true
+		}));
+		setOnePlayerMode(true);
+
+		const settings = get(appSettings);
+		expect(settings.onePlayerMode).toBe(true);
+		expect(settings.playerCount).toBe(6);
+		expect(settings.startingLifeTotal).toBe(30);
+		expect(settings.showNextPlayerButton).toBe(true);
+		expect(settings.requireTouchBeforeRandomStart).toBe(true);
+		expect(settings.useWeightedStartingPlayer).toBe(true);
+	});
+
+	it('leaves the multiplayer count unchanged when disabled', () => {
+		appSettings.update((data) => ({ ...data, playerCount: 5 }));
+		setOnePlayerMode(true);
+		setOnePlayerMode(false);
+
+		const settings = get(appSettings);
+		expect(settings.onePlayerMode).toBe(false);
+		expect(settings.playerCount).toBe(5);
+		expect(settings.startingLifeTotal).toBe(40);
+		expect(settings.showNextPlayerButton).toBe(true);
 	});
 });
 
