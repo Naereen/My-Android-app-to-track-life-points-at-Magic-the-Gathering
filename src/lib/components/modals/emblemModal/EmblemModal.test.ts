@@ -8,6 +8,22 @@ const modalSource = readFileSync(
 );
 
 describe('Ring emblem overlay', () => {
+	it('opens preset Ring and Start Your Engines cards directly from status effects', () => {
+		const verticalSource = readFileSync(
+			resolve(process.cwd(), 'src/lib/components/player/PlayerVertical.svelte'),
+			'utf-8'
+		);
+		const horizontalSource = readFileSync(
+			resolve(process.cwd(), 'src/lib/components/player/PlayerHorizontal.svelte'),
+			'utf-8'
+		);
+
+		for (const source of [verticalSource, horizontalSource]) {
+			expect(source).toContain("openEmblemPreset('tltr', 'H13')");
+			expect(source).toContain("openEmblemPreset('tdft', '14')");
+		}
+	});
+
 	it('only shows on the front face and keeps a continuously running pulse', () => {
 		expect(modalSource).toContain('isRingTemptsYouCard && currentFaceIndex === 0');
 		expect(modalSource).toContain('level === ringBearerLevel + 1');
@@ -49,6 +65,8 @@ describe('Ring emblem overlay', () => {
 		expect(modalSource).toContain('speed-level-circle--level-2');
 		expect(modalSource).toContain('speed-level-circle--level-3');
 		expect(modalSource).toContain('speed-level-circle--level-4');
+		expect(modalSource).toContain("playGameplaySound('engineRev')");
+		expect(modalSource).toContain('nextLevel > speedLevel');
 		expect(modalSource).toContain('@keyframes speed-level-border-pulse');
 		expect(modalSource).toContain('rgba(184, 82, 18, 1)');
 		expect(modalSource).toContain('rgba(174, 236, 255, 1)');
@@ -70,5 +88,10 @@ describe('Ring emblem overlay', () => {
 		expect(modalSource).toContain('top: 66.774%');
 		expect(modalSource).toContain('height: 12.821%');
 		expect(modalSource).toContain('top: 79.808%');
+		expect(modalSource).toContain(`.ring-tempts-level-zone--level-4 {
+		top: 79.808%;
+		height: 12.821%;
+	}`);
+		expect(modalSource).not.toContain('height: 10.684%');
 	});
 });

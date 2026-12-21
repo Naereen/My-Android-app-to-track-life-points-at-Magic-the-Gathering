@@ -27,6 +27,7 @@
 		isPoisonBubbling,
 		isPlayerInDanger
 	} from '$lib/store/appSettings';
+	import { openEmblemPreset } from '$lib/store/emblem';
 	import { appState } from '$lib/store/appState';
 	import { turnTimer } from '$lib/store/turnTimer';
 	import { openPlayerModal } from '$lib/store/modal';
@@ -434,10 +435,7 @@
 		/>
 	{/if}
 	{#if !isLifeDanger && poisonCount >= 3 && !isDead}
-		<BubblingPoison
-			poison={poisonCount}
-			startingLifeTotal={$appSettings.startingLifeTotal}
-		/>
+		<BubblingPoison poison={poisonCount} startingLifeTotal={$appSettings.startingLifeTotal} />
 	{/if}
 
 	{#if shouldShowFirstPlayerTouchCircle}
@@ -835,13 +833,13 @@
 								<div
 									title={$_('tooltip_status_ring_bearer')}
 									class="px-1 py-0.5 rounded-full bg-gray-800/50 text-white flex flex-col items-center justify-center gap-0 text-base"
-									on:click={() => openPlayerModal(id, 'status_effects')}
+									on:click={() => openEmblemPreset('tltr', 'H13')}
 									role="button"
 									tabindex="0"
 									on:keydown={(event) => {
 										if (event.key === 'Enter' || event.key === ' ') {
 											event.preventDefault();
-											openPlayerModal(id, 'status_effects');
+											openEmblemPreset('tltr', 'H13');
 										}
 									}}
 								>
@@ -853,13 +851,13 @@
 								<div
 									title={$_('tooltip_status_start_your_engine_speed')}
 									class="px-1 py-0.5 rounded-full bg-gray-800/50 text-white flex flex-col items-center justify-center gap-0 text-base"
-									on:click={() => openPlayerModal(id, 'status_effects')}
+									on:click={() => openEmblemPreset('tdft', '14')}
 									role="button"
 									tabindex="0"
 									on:keydown={(event) => {
 										if (event.key === 'Enter' || event.key === ' ') {
 											event.preventDefault();
-											openPlayerModal(id, 'status_effects');
+											openEmblemPreset('tdft', '14');
 										}
 									}}
 								>

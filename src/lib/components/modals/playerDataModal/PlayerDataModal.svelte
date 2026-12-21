@@ -36,7 +36,7 @@
 	import Minimap, { getSeatOrientations } from '$lib/components/player/Minimap.svelte';
 	import { getCommanderMinimapHeightRem } from '$lib/components/player/playerBackground';
 	import { colorToBg } from '$lib/components/colorToBg';
-	import { playCommanderDamageBurst } from '$lib/utils/gameplaySound';
+	import { playCommanderDamageBurst, playGameplaySound } from '$lib/utils/gameplaySound';
 	import { _ } from 'svelte-i18n';
 	import { appSettings, getPoisonLethalLimit } from '$lib/store/appSettings';
 	import { vibrate } from '$lib/utils/haptics';
@@ -893,7 +893,14 @@
 		if (editingStat === 'poison') {
 			setPlayerPoison($playerModalData.playerId, Math.max(0, v));
 		} else {
-			setPlayerStatusNumeric($playerModalData.playerId, editingStat, Math.max(0, v));
+			const current = Number(
+				$players[$playerModalData.playerId - 1].statusEffects?.[editingStat] ?? 0
+			);
+			const next = Math.max(0, v);
+			setPlayerStatusNumeric($playerModalData.playerId, editingStat, next);
+			if (editingStat === 'startYourEngineSpeed' && next > current) {
+				playGameplaySound('engineRev');
+			}
 		}
 		editingStat = null;
 	};
@@ -922,6 +929,9 @@
 			setPlayerPoison($playerModalData.playerId, Math.min(maximum, current + 1));
 		} else {
 			setPlayerStatusNumeric($playerModalData.playerId, stat, Math.min(maximum, current + 1));
+			if (stat === 'startYourEngineSpeed' && current < maximum) {
+				playGameplaySound('engineRev');
+			}
 		}
 	};
 
@@ -2225,16 +2235,8 @@
 									{#if ($players[$playerModalData.playerId - 1].statusEffects?.startYourEngineSpeed ?? 0) < SPEED_MAX}
 										<button
 											class="px-2 py-1 bg-gray-200 rounded"
-											on:click={() =>
-												setPlayerStatusNumeric(
-													$playerModalData.playerId,
-													'startYourEngineSpeed',
-													Math.min(
-														4,
-														($players[$playerModalData.playerId - 1].statusEffects
-															?.startYourEngineSpeed ?? 0) + 1
-													)
-												)}>+</button
+											on:click={() => incrementNumericStatus('startYourEngineSpeed', SPEED_MAX)}
+											>+</button
 										>
 									{/if}
 								</div>

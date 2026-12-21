@@ -377,6 +377,9 @@
 		if (!speedTargetPlayer) return;
 		const nextLevel = Math.min(4, Math.max(0, Math.floor(targetLevel)));
 		setPlayerStatusNumeric(speedTargetPlayer.id, 'startYourEngineSpeed', nextLevel);
+		if (nextLevel > speedLevel) {
+			playGameplaySound('engineRev');
+		}
 		if (nextLevel < 4) {
 			currentFaceIndex = 0;
 		} else {
@@ -728,7 +731,7 @@
 
 	.ring-tempts-level-zone--level-4 {
 		top: 79.808%;
-		height: 10.684%;
+		height: 12.821%;
 	}
 
 	.speed-level-overlay {

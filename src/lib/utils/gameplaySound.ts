@@ -16,6 +16,7 @@ export type GameplaySoundType =
 	| 'ko'
 	| 'victory'
 	| 'dungeonMove'
+	| 'engineRev'
 	| 'timerTimeout'
 	| 'matchTimeout';
 
@@ -201,6 +202,46 @@ const SOUND_PATTERNS: Record<GameplaySoundType, Tone[]> = {
 			detuneCents: 3,
 			attack: 0.02,
 			release: 0.28
+		}
+	],
+	engineRev: [
+		{
+			frequency: 72,
+			toFrequency: 118,
+			duration: 0.22,
+			wave: 'sawtooth',
+			gain: 0.026,
+			gap: 0.035,
+			filterStartHz: 720,
+			filterEndHz: 260,
+			detuneCents: -6,
+			attack: 0.018,
+			release: 0.16
+		},
+		{
+			frequency: 118,
+			toFrequency: 168,
+			duration: 0.24,
+			wave: 'sawtooth',
+			gain: 0.032,
+			gap: 0.03,
+			filterStartHz: 980,
+			filterEndHz: 420,
+			detuneCents: 5,
+			attack: 0.012,
+			release: 0.18
+		},
+		{
+			frequency: 168,
+			toFrequency: 96,
+			duration: 0.28,
+			wave: 'square',
+			gain: 0.018,
+			filterStartHz: 1100,
+			filterEndHz: 330,
+			detuneCents: -3,
+			attack: 0.01,
+			release: 0.22
 		}
 	],
 	timerTimeout: [

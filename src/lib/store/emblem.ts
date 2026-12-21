@@ -3,7 +3,7 @@
 //
 import { writable } from 'svelte/store';
 import { persist } from './persist';
-import type { ScryfallEmblemCard } from '$lib/utils/scryfall';
+import { fetchCardBySetCollector, type ScryfallEmblemCard } from '$lib/utils/scryfall';
 
 export type DungeonMeeplePosition = {
 	x: number;
@@ -206,6 +206,11 @@ export const openSelectedEmblem = (emblem?: ScryfallEmblemCard | null) => {
 		pushRecentEmblem(selected);
 		emblemModalOpen.set(true);
 	}
+};
+
+export const openEmblemPreset = async (setCode: string, collectorNumber: string): Promise<void> => {
+	const emblem = await fetchCardBySetCollector(setCode, collectorNumber);
+	if (emblem) openSelectedEmblem(emblem);
 };
 
 /**
