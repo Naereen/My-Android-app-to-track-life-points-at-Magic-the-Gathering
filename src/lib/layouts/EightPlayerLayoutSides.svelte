@@ -6,7 +6,6 @@
 </script>
 
 <div class="flex flex-col gap-0 h-full justify-between" data-dnd-layout>
-	{#if !$appState.isMenuOpen}
 		<div class="flex gap-2 bg-black sticky top-0 pb-2" class:h-[25%]={!$appState.isMenuOpen}>
 			<div class="w-1/2" class:h-full={!$appState.isMenuOpen}>
 				<DraggablePlayerSlot className="w-full h-full" seatId={4}>
@@ -30,6 +29,7 @@
 			</div>
 		</div>
 
+	{#if !$appState.isMenuOpen}
 		<div class="flex gap-2 bg-black sticky top-0 pb-2" class:h-[25%]={!$appState.isMenuOpen}>
 			<div class="w-1/2" class:h-full={!$appState.isMenuOpen}>
 				<DraggablePlayerSlot className="w-full h-full" seatId={3}>
@@ -81,6 +81,7 @@
 				</DraggablePlayerSlot>
 			</div>
 		</div>
+	{/if}
 
 		<div class="flex gap-2 bg-black sticky top-0 pb-2" class:h-[25%]={!$appState.isMenuOpen}>
 			<div class="w-1/2" class:h-full={!$appState.isMenuOpen}>
@@ -104,5 +105,4 @@
 				</DraggablePlayerSlot>
 			</div>
 		</div>
-	{/if}
 </div>
