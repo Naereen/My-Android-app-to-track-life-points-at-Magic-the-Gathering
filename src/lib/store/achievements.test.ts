@@ -60,6 +60,23 @@ describe('Achievements modal reactivity', () => {
 		expect(notificationSource).toContain('brightness(2)');
 		expect(notificationSource).toContain('@keyframes confetti-burst');
 	});
+
+	it('delays achievement title and description until 5 seconds after notification', () => {
+		const notificationSource = readFileSync(
+			resolve(
+				process.cwd(),
+				'src/lib/components/shared/achievementNotification/AchievementNotification.svelte'
+			),
+			'utf-8'
+		);
+
+		expect(notificationSource).toContain('let detailsTimeout');
+		expect(notificationSource).toContain('}, 5000)');
+		expect(notificationSource).toContain('{#if showAchievementDetails}');
+		expect(notificationSource.indexOf("{$_('achievement_unlocked')}")).toBeLessThan(
+			notificationSource.indexOf('{#if showAchievementDetails}')
+		);
+	});
 });
 
 describe('achievements', () => {

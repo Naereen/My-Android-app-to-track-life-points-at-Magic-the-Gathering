@@ -9,17 +9,30 @@
 	import { playAchievementUnlockSound } from '$lib/utils/gameplaySound';
 
 	let timeout: ReturnType<typeof setTimeout> | null = null;
+	let detailsTimeout: ReturnType<typeof setTimeout> | null = null;
 	let lastNotifiedAchievement: string | null = null;
+	let showAchievementDetails = false;
 
 	$: if ($achievementNotification) {
 		if (lastNotifiedAchievement !== $achievementNotification) {
 			lastNotifiedAchievement = $achievementNotification;
+			showAchievementDetails = false;
+			if (detailsTimeout) clearTimeout(detailsTimeout);
+			detailsTimeout = setTimeout(() => {
+				showAchievementDetails = true;
+				detailsTimeout = null;
+			}, 5000);
 			playAchievementUnlockSound();
 		}
 		if (timeout) clearTimeout(timeout);
 		timeout = setTimeout(dismissAchievementNotification, 7000);
 	} else {
 		lastNotifiedAchievement = null;
+		showAchievementDetails = false;
+		if (detailsTimeout) {
+			clearTimeout(detailsTimeout);
+			detailsTimeout = null;
+		}
 	}
 
 	$: currentAchievement =
@@ -27,6 +40,7 @@
 
 	onDestroy(() => {
 		if (timeout) clearTimeout(timeout);
+		if (detailsTimeout) clearTimeout(detailsTimeout);
 	});
 </script>
 
@@ -51,8 +65,10 @@
 				<div class="text-xs font-bold uppercase tracking-wider text-yellow-400">
 					{$_('achievement_unlocked')}
 				</div>
-				<div class="text-lg font-bold">{$_(currentAchievement.titleKey)}</div>
-				<div class="text-sm text-gray-300">{$_(currentAchievement.descriptionKey)}</div>
+				{#if showAchievementDetails}
+					<div class="text-lg font-bold">{$_(currentAchievement.titleKey)}</div>
+					<div class="text-sm text-gray-300">{$_(currentAchievement.descriptionKey)}</div>
+				{/if}
 			</div>
 		</div>
 	</div>

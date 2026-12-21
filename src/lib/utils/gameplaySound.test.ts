@@ -157,3 +157,29 @@ describe('night opening sound', () => {
 		expect(appStateSource).toContain("if (nextPhase === 'night') playWolfNightHowling()");
 	});
 });
+
+describe('roturier culture step sound', () => {
+	it('plays journal pages when the Roturier cycle opens Culture', () => {
+		const source = readFileSync(resolve(process.cwd(), 'src/lib/utils/gameplaySound.ts'), 'utf-8');
+		const appStateSource = readFileSync(
+			resolve(process.cwd(), 'src/lib/store/appState.ts'),
+			'utf-8'
+		);
+
+		expect(source).toContain('/sounds/journal-pages-flipping.mp3');
+		expect(appStateSource).toContain("if (nextPhase === 'culture') playJournalPagesFlipping()");
+	});
+});
+
+describe('roturier recolte step sound', () => {
+	it('plays cutting wood when the Roturier cycle opens Récolte', () => {
+		const source = readFileSync(resolve(process.cwd(), 'src/lib/utils/gameplaySound.ts'), 'utf-8');
+		const appStateSource = readFileSync(
+			resolve(process.cwd(), 'src/lib/store/appState.ts'),
+			'utf-8'
+		);
+
+		expect(source).toContain('/sounds/cutting-wood.mp3');
+		expect(appStateSource).toContain("if (nextPhase === 'recolte') playCuttingWood()");
+	});
+});

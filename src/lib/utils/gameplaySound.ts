@@ -587,6 +587,50 @@ export const playWolfNightHowling = () => {
 	void wolfNightHowlingAudio.play().catch(() => undefined);
 };
 
+let journalPagesFlippingAudio: HTMLAudioElement | null = null;
+
+/** Plays the bundled journal-pages cue when the Roturier cycle opens Culture. */
+export const playJournalPagesFlipping = () => {
+	if (typeof window === 'undefined' || typeof Audio === 'undefined') return;
+	if (!get(appSettings).soundEffectsEnabled) return;
+
+	const baseUrl = import.meta.env.BASE_URL || '/';
+	const src = `${baseUrl.replace(/\/$/, '')}/sounds/journal-pages-flipping.mp3`;
+
+	if (!journalPagesFlippingAudio) {
+		journalPagesFlippingAudio = new Audio(src);
+		journalPagesFlippingAudio.volume = 0.1;
+	} else {
+		journalPagesFlippingAudio.src = src;
+		journalPagesFlippingAudio.currentTime = 0;
+		journalPagesFlippingAudio.volume = 0.1;
+	}
+
+	void journalPagesFlippingAudio.play().catch(() => undefined);
+};
+
+let cuttingWoodAudio: HTMLAudioElement | null = null;
+
+/** Plays the bundled wood-cutting cue when the Roturier cycle opens Récolte. */
+export const playCuttingWood = () => {
+	if (typeof window === 'undefined' || typeof Audio === 'undefined') return;
+	if (!get(appSettings).soundEffectsEnabled) return;
+
+	const baseUrl = import.meta.env.BASE_URL || '/';
+	const src = `${baseUrl.replace(/\/$/, '')}/sounds/cutting-wood.mp3`;
+
+	if (!cuttingWoodAudio) {
+		cuttingWoodAudio = new Audio(src);
+		cuttingWoodAudio.volume = 0.1;
+	} else {
+		cuttingWoodAudio.src = src;
+		cuttingWoodAudio.currentTime = 0;
+		cuttingWoodAudio.volume = 0.1;
+	}
+
+	void cuttingWoodAudio.play().catch(() => undefined);
+};
+
 /**
  * Plays one aggregated commander-damage cue after a burst of quick taps.
  * The cue gets louder/longer as hit count grows, but remains a single audio event.

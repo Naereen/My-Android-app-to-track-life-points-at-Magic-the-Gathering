@@ -2587,7 +2587,9 @@ export const spinToSelectFirstPlayer = () => {
 	if (totalPlayers === 0) return;
 	const chosenIndex = pickRandomSeatIndex(totalPlayers);
 
-	playFirstPlayerSelectionSound();
+	if (totalPlayers != 2) {
+		playFirstPlayerSelectionSound();
+	}
 	spinning.set(true);
 	let currentIndex = 0;
 	const extraRounds = secureRandomInt(7, 10);

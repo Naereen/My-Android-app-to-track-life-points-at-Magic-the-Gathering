@@ -9,7 +9,12 @@ import { startTurnFor, endCurrentTurn } from './turnTimeStats';
 import { hideDayNightShowcase, showDayNightShowcase, type DayNightPhase } from './dayNightShowcase';
 import { hideRoturierShowcase, showRoturierShowcase, type RoturierPhase } from './roturierShowcase';
 import { beginAchievementTurn, recordAchievementTurnCount } from './achievements';
-import { playRoosterMorningCall, playWolfNightHowling } from '$lib/utils/gameplaySound';
+import {
+	playCuttingWood,
+	playJournalPagesFlipping,
+	playRoosterMorningCall,
+	playWolfNightHowling
+} from '$lib/utils/gameplaySound';
 
 export interface StreamGameState {
 	// `names`/`lifeTotals` are the canonical modern payload fields.
@@ -167,6 +172,8 @@ export const setRoturierCycleEnabled = (enabled: boolean, showCycleAnimation = t
 
 	if (enabled && !currentState.roturierCycleEnabled && showCycleAnimation) {
 		showRoturierShowcase(nextPhase);
+		if (nextPhase === 'culture') playJournalPagesFlipping();
+		if (nextPhase === 'recolte') playCuttingWood();
 	}
 	if (!enabled) hideRoturierShowcase();
 };
@@ -179,6 +186,8 @@ export const toggleRoturierPhase = () => {
 		if (!data.roturierCycleEnabled) return data;
 		const nextPhase: RoturierPhase = data.roturierPhase === 'recolte' ? 'culture' : 'recolte';
 		showRoturierShowcase(nextPhase);
+		if (nextPhase === 'culture') playJournalPagesFlipping();
+		if (nextPhase === 'recolte') playCuttingWood();
 		lastSyncedRoturierTurn = data.turnCount;
 		addGameHistoryEntry({
 			playerId: 0,
@@ -223,6 +232,8 @@ export const syncRoturierPhaseForTurn = (turnCount: number) => {
 		}
 
 		showRoturierShowcase(nextPhase);
+		if (nextPhase === 'culture') playJournalPagesFlipping();
+		if (nextPhase === 'recolte') playCuttingWood();
 		if (nextPhase !== data.roturierPhase) {
 			addGameHistoryEntry({
 				playerId: 0,
