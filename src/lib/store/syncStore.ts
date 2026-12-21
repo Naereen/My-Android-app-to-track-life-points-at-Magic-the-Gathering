@@ -7,6 +7,7 @@ import { appState } from './appState';
 import { turnTimer } from './turnTimer';
 import { globalGameTimer } from './globalGameTimer';
 import { resetLifeTotals } from './player';
+import { recordAchievementP2PConnection } from './achievements';
 
 let manager: import('$lib/utils/webrtcManager').WebRTCManager | null = null;
 
@@ -370,6 +371,7 @@ function handleStatusChange(status: 'connected' | 'disconnected' | 'error', erro
 		error: error ?? null
 	}));
 	if (status === 'connected') {
+		recordAchievementP2PConnection();
 		startBroadcasting();
 		// Only the host pushes its state, otherwise both peers would overwrite each other.
 		if (role === 'host') sendFullStateSync();

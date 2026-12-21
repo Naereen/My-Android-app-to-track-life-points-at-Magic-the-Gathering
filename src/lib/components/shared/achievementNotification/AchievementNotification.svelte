@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
-	import { writable, type Writable } from 'svelte/store';
+	import { writable } from 'svelte/store';
 	import { _ } from 'svelte-i18n';
 	import {
 		achievementNotification,
@@ -12,7 +12,7 @@
 	let timeout: ReturnType<typeof setTimeout> | null = null;
 	let detailsTimeout: ReturnType<typeof setTimeout> | null = null;
 	let lastNotifiedAchievement: string | null = null;
-	let showAchievementDetails: Writable<boolean> = writable(false);
+	const showAchievementDetails = writable(false);
 
 	$: if ($achievementNotification) {
 		if (lastNotifiedAchievement !== $achievementNotification) {
@@ -22,7 +22,7 @@
 			detailsTimeout = setTimeout(() => {
 				showAchievementDetails.set(true);
 				detailsTimeout = null;
-			}, 2000);
+			}, 5000);
 			playAchievementUnlockSound();
 		}
 		if (timeout) clearTimeout(timeout);
@@ -47,7 +47,7 @@
 
 {#if currentAchievement}
 	<div
-		class="pointer-events-none fixed inset-0 z-[120] flex items-start justify-center pt-20"
+		class="pointer-events-none fixed inset-0 z-[10000] flex items-start justify-center pt-20"
 		role="status"
 		aria-live="polite"
 	>

@@ -9,6 +9,7 @@ import {
 	upsertSavedDeckSelection
 } from './deckSelections';
 import { rollDie, secureRandomInt } from '$lib/utils/cryptoRandom';
+import { recordAchievementPlanechaseRoll } from './achievements';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -121,6 +122,7 @@ export const closePlanechaseModal = () => {
  */
 export const rollPlanarDie = (): PlanarDieResult => {
 	const result = rollPlanar();
+	recordAchievementPlanechaseRoll();
 	planechaseState.update((s) => {
 		let nextIndex = s.currentIndex;
 		if (result === 'planeswalk') {

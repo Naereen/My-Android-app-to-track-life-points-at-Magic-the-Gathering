@@ -1,5 +1,6 @@
 import { persist } from './persist';
 import { writable } from 'svelte/store';
+import { recordAchievementKrarksThumb } from './achievements';
 
 export type CoinSide = 'H' | 'T';
 
@@ -248,6 +249,7 @@ export const createCoinFlipStore = (random = Math.random) => {
 		},
 		flipCoins: () => {
 			store.update((state) => {
+				recordAchievementKrarksThumb(state.krarkThumbs);
 				const groups = createFlipGroups(
 					clampCoinsToFlip(state.coinsToFlip),
 					getCoinsPerGroup(state.krarkThumbs)
@@ -257,6 +259,7 @@ export const createCoinFlipStore = (random = Math.random) => {
 		},
 		flipUntilLose: (call: CoinSide) => {
 			store.update((state) => {
+				recordAchievementKrarksThumb(state.krarkThumbs);
 				const groups: FlipGroup[] = [];
 				const coinsPerGroup = getCoinsPerGroup(state.krarkThumbs);
 				const groupCount = clampCoinsToFlip(state.coinsToFlip);

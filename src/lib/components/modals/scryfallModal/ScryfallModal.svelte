@@ -1,6 +1,12 @@
 <script lang="ts">
 	import { scryfallModalData, closeScryfallModal } from '$lib/store/modal';
 	import { _ } from 'svelte-i18n';
+	import {
+		recordAchievementScryfallSearch,
+		recordAchievementScryfallRulings,
+		recordAchievementScryfallEditions,
+		recordAchievementScryfallLegality
+	} from '$lib/store/achievements';
 
 	type ScryfallCard = {
 		id: string;
@@ -60,6 +66,7 @@
 
 	async function doSearch() {
 		if (!query.trim()) return;
+		recordAchievementScryfallSearch();
 		isSearching = true;
 		searchError = false;
 		results = [];
@@ -98,6 +105,7 @@
 			expandedMode = null;
 			return;
 		}
+		recordAchievementScryfallRulings();
 		expandedCard = card.id;
 		expandedMode = 'rulings';
 		rulings = [];
@@ -122,6 +130,7 @@
 			expandedMode = null;
 			return;
 		}
+		recordAchievementScryfallEditions();
 		expandedCard = card.id;
 		expandedMode = 'printings';
 		rulings = [];
@@ -148,6 +157,7 @@
 			expandedMode = null;
 			return;
 		}
+		recordAchievementScryfallLegality();
 		expandedCard = card.id;
 		expandedMode = 'legality';
 		rulings = [];

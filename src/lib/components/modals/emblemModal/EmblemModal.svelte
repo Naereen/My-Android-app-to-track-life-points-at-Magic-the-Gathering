@@ -17,6 +17,7 @@
 	import { playGameplaySound } from '$lib/utils/gameplaySound';
 	import { vibrate } from '$lib/utils/haptics';
 	import { _ } from 'svelte-i18n';
+	import { recordAchievementDungeonMeepleMove } from '$lib/store/achievements';
 
 	let currentFaceIndex = 0;
 	let wasOpen = false;
@@ -303,6 +304,7 @@
 		activeDungeonDragOffsetPx = null;
 
 		if (positionChanged) {
+			recordAchievementDungeonMeepleMove(true);
 			vibrate(20);
 			playGameplaySound('dungeonMove');
 		}

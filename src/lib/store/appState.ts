@@ -8,7 +8,12 @@ import { addGameHistoryEntry } from './gameHistory';
 import { startTurnFor, endCurrentTurn } from './turnTimeStats';
 import { hideDayNightShowcase, showDayNightShowcase, type DayNightPhase } from './dayNightShowcase';
 import { hideRoturierShowcase, showRoturierShowcase, type RoturierPhase } from './roturierShowcase';
-import { beginAchievementTurn, recordAchievementTurnCount } from './achievements';
+import {
+	beginAchievementTurn,
+	recordAchievementTurnCount,
+	recordAchievementDayNightPhase,
+	recordAchievementRoturierPhase
+} from './achievements';
 import {
 	playCuttingWood,
 	playJournalPagesFlipping,
@@ -127,6 +132,7 @@ export const toggleDayNightPhase = () => {
 	appState.update((data) => {
 		if (!data.dayNightCycleEnabled) return data;
 		const nextPhase: DayNightPhase = data.dayNightPhase === 'day' ? 'night' : 'day';
+		recordAchievementDayNightPhase(nextPhase);
 		showDayNightShowcase(nextPhase);
 		if (nextPhase === 'day') playRoosterMorningCall();
 		if (nextPhase === 'night') playWolfNightHowling();
@@ -185,6 +191,7 @@ export const toggleRoturierPhase = () => {
 	appState.update((data) => {
 		if (!data.roturierCycleEnabled) return data;
 		const nextPhase: RoturierPhase = data.roturierPhase === 'recolte' ? 'culture' : 'recolte';
+		recordAchievementRoturierPhase(nextPhase);
 		showRoturierShowcase(nextPhase);
 		if (nextPhase === 'culture') playJournalPagesFlipping();
 		if (nextPhase === 'recolte') playCuttingWood();
@@ -227,6 +234,7 @@ export const syncRoturierPhaseForTurn = (turnCount: number) => {
 		lastSyncedRoturierTurn = turnCount;
 
 		const nextPhase = getRoturierPhaseForTurn(turnCount);
+		recordAchievementRoturierPhase(nextPhase);
 		if (turnCount === 1) {
 			return { ...data, roturierPhase: 'culture', roturierPhaseChanged: false };
 		}

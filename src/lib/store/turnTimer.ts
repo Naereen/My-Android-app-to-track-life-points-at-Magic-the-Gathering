@@ -4,6 +4,7 @@ import { appSettings } from './appSettings';
 import { appState } from './appState';
 import { vibrate } from '$lib/utils/haptics';
 import { playGameplaySound } from '$lib/utils/gameplaySound';
+import { recordAchievementTimerOvertime } from './achievements';
 
 type TimerState = {
 	remaining: number; // seconds
@@ -125,6 +126,12 @@ const createTurnTimer = () => {
 		const next = { ...s, remaining: nextRemaining };
 		if (crossedTimeout) {
 			notifyTimeoutReached();
+			recordAchievementTimerOvertime(
+				'turn',
+				s.remaining,
+				nextRemaining,
+				get(appSettings).turnTimerEnabled
+			);
 		}
 		return next;
 	};

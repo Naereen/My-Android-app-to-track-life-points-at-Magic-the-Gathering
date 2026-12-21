@@ -8,6 +8,7 @@ import {
 	upsertSavedDeckSelection
 } from './deckSelections';
 import { secureRandomInt } from '$lib/utils/cryptoRandom';
+import { recordAchievementArchenemyScheme } from './achievements';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -109,6 +110,7 @@ export const closeArchenemyModal = () => {
  * If the current scheme is ongoing and not abandoned, this is a no-op (ongoing stays in play).
  */
 export const revealNextScheme = () => {
+	recordAchievementArchenemyScheme();
 	archenemyState.update((s) => {
 		if (s.deck.length === 0) return s;
 		// If current scheme is ongoing and not yet abandoned, keep it and accumulate.
@@ -140,6 +142,7 @@ export const revealNextScheme = () => {
 
 /** Manually advance to the next scheme in the deck. */
 export const nextScheme = () => {
+	recordAchievementArchenemyScheme();
 	archenemyState.update((s) => {
 		if (s.deck.length === 0) return s;
 		const nextIndex = (s.currentIndex + 1) % s.deck.length;

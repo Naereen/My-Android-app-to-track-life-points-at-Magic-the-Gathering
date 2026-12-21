@@ -1,6 +1,7 @@
 import { type Writable } from 'svelte/store';
 import { persist } from './persist';
 import { locale as i18nLocale } from 'svelte-i18n';
+import { recordAchievementRelayServer } from './achievements';
 
 interface AppSettings {
 	// default settings values
@@ -695,6 +696,7 @@ export const setGlobalGameTimerDuration = (seconds: number) => {
  */
 export const setIsStreamMode = (isStreamMode: boolean) => {
 	appSettings.update((data) => ({ ...data, isStreamMode }));
+	if (isStreamMode) recordAchievementRelayServer();
 };
 
 /**

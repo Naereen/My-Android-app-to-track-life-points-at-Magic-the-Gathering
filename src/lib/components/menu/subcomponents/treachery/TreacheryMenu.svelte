@@ -4,6 +4,7 @@
 	import { assignRandomTreacheryForGame, players, setPlayerTreacherySeen } from '$lib/store/player';
 	import { appSettings } from '$lib/store/appSettings';
 	import { _ } from 'svelte-i18n';
+	import { recordAchievementShogunOrTreacheryRole } from '$lib/store/achievements';
 	import { vibrate } from '$lib/utils/haptics';
 	import { onMount } from 'svelte';
 	import {
@@ -136,6 +137,7 @@
 		revealImageIndex = 0;
 
 		vibrate(20);
+		recordAchievementShogunOrTreacheryRole(target.treacheryRole);
 		revealedPlayerId = playerId;
 	};
 
@@ -180,7 +182,8 @@
 
 <div
 	class="w-full overflow-y-scroll h-full"
-	style="max-height: {innerHeight - 60}px; -webkit-overflow-scrolling: touch; scrollbar-width: thin;"
+	style="max-height: {innerHeight -
+		60}px; -webkit-overflow-scrolling: touch; scrollbar-width: thin;"
 >
 	<div class="flex flex-col">
 		<div

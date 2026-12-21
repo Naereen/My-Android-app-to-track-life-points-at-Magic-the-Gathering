@@ -28,7 +28,15 @@ import {
 	resetAchievement,
 	unlockAchievement,
 	wonAchievements,
-	achievementUnlockDates
+	achievementUnlockDates,
+	recordAchievementDayNightPhase,
+	recordAchievementRoturierPhase,
+	recordAchievementLifeChange,
+	recordAchievementShogunOrTreacheryRole,
+	recordAchievementVanguardRole,
+	recordAchievementTimerOvertime,
+	recordAchievementRingLevel4,
+	recordAchievementSpeedLevel4
 } from './achievements';
 
 describe('Achievements modal reactivity', () => {
@@ -179,5 +187,76 @@ describe('achievements', () => {
 		expect(get(wonAchievements)).not.toContain('match_winner');
 		expect(get(wonAchievements)).toContain('first_blood');
 		expect(get(achievementUnlockDates).match_winner).toBeUndefined();
+	});
+
+	it('tracks complete Day/Night and Culture/Récolte cycles', () => {
+		recordAchievementDayNightPhase('night');
+		recordAchievementDayNightPhase('day');
+		expect(get(wonAchievements)).toContain('day_night_full_cycle');
+
+		recordAchievementRoturierPhase('recolte');
+		recordAchievementRoturierPhase('culture');
+		expect(get(wonAchievements)).toContain('roturier_full_cycle');
+	});
+
+	it('guards infinite and negative life achievements against invalid states', () => {
+		recordAchievementLifeChange(-1, false);
+		expect(get(wonAchievements)).not.toContain('negative_life_survival');
+
+		recordAchievementLifeChange(-1, true);
+		expect(get(wonAchievements)).toContain('negative_life_survival');
+
+		recordAchievementLifeChange(40, true);
+		expect(get(wonAchievements)).not.toContain('infinite_life');
+		recordAchievementLifeChange(Infinity, true);
+		expect(get(wonAchievements)).toContain('infinite_life');
+	});
+
+	it('deduplicates Shogun/Treachery and Vanguard role sets', () => {
+		for (const role of ['leader', 'guardian', 'assassin', 'traitor', 'leader']) {
+			recordAchievementShogunOrTreacheryRole(role);
+		}
+		expect(get(wonAchievements)).toContain('shogun_treachery_roles');
+
+		resetAchievements();
+		const vanguardRoles = ['one', 'two', 'three'];
+		recordAchievementVanguardRole('one', vanguardRoles);
+		recordAchievementVanguardRole('one', vanguardRoles);
+		recordAchievementVanguardRole('two', vanguardRoles);
+		expect(get(wonAchievements)).not.toContain('vanguard_roles');
+		recordAchievementVanguardRole('three', vanguardRoles);
+		expect(get(wonAchievements)).toContain('vanguard_roles');
+	});
+
+	it('unlocks overtime only once on the positive-to-overtime threshold crossing', () => {
+		recordAchievementTimerOvertime('turn', 1, 0, true);
+		recordAchievementTimerOvertime('turn', -1, -2, true);
+		recordAchievementTimerOvertime('turn', 1, -1, false);
+		expect(get(wonAchievements).filter((id) => id === 'turn_timer_overtime')).toHaveLength(1);
+
+		recordAchievementTimerOvertime('game', 1, -1, true);
+		recordAchievementTimerOvertime('game', -1, -2, true);
+		expect(get(wonAchievements).filter((id) => id === 'game_timer_overtime')).toHaveLength(1);
+	});
+
+	it('unlocks Ring and Speed only at level 4', () => {
+		recordAchievementRingLevel4(3);
+		recordAchievementSpeedLevel4(3);
+		expect(get(wonAchievements)).not.toContain('ring_level_4');
+		expect(get(wonAchievements)).not.toContain('speed_level_4');
+
+		recordAchievementRingLevel4(4);
+		recordAchievementSpeedLevel4(4);
+		recordAchievementRingLevel4(4);
+		recordAchievementSpeedLevel4(4);
+		expect(get(wonAchievements).filter((id) => id === 'ring_level_4')).toHaveLength(1);
+		expect(get(wonAchievements).filter((id) => id === 'speed_level_4')).toHaveLength(1);
+	});
+
+	it('keeps the statistics cleanup title factual in English and humorous only in French', () => {
+		const en = JSON.parse(readFileSync(resolve(process.cwd(), 'src/locales/en.json'), 'utf-8'));
+		const fr = JSON.parse(readFileSync(resolve(process.cwd(), 'src/locales/fr.json'), 'utf-8'));
+		expect(en.achievement_statistics_cleanup_title).toBe('Statistics Cleanup');
+		expect(fr.achievement_statistics_cleanup_title).toBe('Du passé faisons table en marbre');
 	});
 });

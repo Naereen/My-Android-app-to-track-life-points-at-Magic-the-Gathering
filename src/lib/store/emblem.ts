@@ -4,6 +4,7 @@
 import { writable } from 'svelte/store';
 import { persist } from './persist';
 import { fetchCardBySetCollector, type ScryfallEmblemCard } from '$lib/utils/scryfall';
+import { recordAchievementEmblem } from './achievements';
 
 export type DungeonMeeplePosition = {
 	x: number;
@@ -209,6 +210,8 @@ export const openSelectedEmblem = (
 
 	if (selected) {
 		pushRecentEmblem(selected);
+		const isDungeon = emblem?.faces?.some((face) => /dungeon/i.test(face.typeLine ?? '')) ?? false;
+		recordAchievementEmblem(isDungeon);
 		emblemModalOpen.set(true);
 	}
 };

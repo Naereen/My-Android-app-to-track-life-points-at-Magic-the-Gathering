@@ -55,7 +55,9 @@ import {
 	recordAchievementPoisonCounter,
 	recordAchievementCommanderDamage,
 	recordAchievementStatus,
-	resetAchievementTurnTracking
+	resetAchievementTurnTracking,
+	recordAchievementLifeChange,
+	recordAchievementStatusLevel
 } from './achievements';
 // import { chooseRandom, doSearch } from '$lib/components/modals/playerDataModal/PlayerDataModal';
 
@@ -1230,6 +1232,7 @@ export const setPlayerStatusNumeric = (
 	});
 
 	if (snapshot && previous !== value) {
+		recordAchievementStatusLevel(key, value);
 		addGameHistoryEntry({
 			playerId: snapshot.id,
 			playerName: snapshot.playerName,
@@ -1957,6 +1960,10 @@ export const setPlayerLifeTotal = (playerId: number, amount: number) => {
 
 	const newLifeTotal = get(players).find((player) => player.id === playerId)?.lifeTotal;
 	if (newLifeTotal !== undefined && newLifeTotal !== oldLifeTotal) {
+		recordAchievementLifeChange(
+			newLifeTotal,
+			get(players).find((player) => player.id === playerId)?.isDead !== true
+		);
 		if (amount > 0) {
 			recordAchievementLifeGain(
 				playerId,
@@ -2029,6 +2036,10 @@ export const setPlayerLifeAbsolute = (playerId: number, value: number) => {
 
 	// Show a temporary diff indicator similar to incremental changes
 	if (diff !== 0) {
+		const lifeChangedTarget = get(players).find((candidate) => candidate.id === playerId);
+		if (lifeChangedTarget) {
+			recordAchievementLifeChange(newLifeTotal, lifeChangedTarget.isDead !== true);
+		}
 		if (diff > 0) {
 			recordAchievementLifeGain(
 				playerId,
@@ -2195,6 +2206,7 @@ export const manageLifeTotal = (
 
 	const targetAfter = get(players).find((player) => player.id === playerId);
 	if (targetAfter && targetAfter.lifeTotal !== targetBefore.lifeTotal) {
+		recordAchievementLifeChange(targetAfter.lifeTotal, targetAfter.isDead !== true);
 		if (type === 'add') {
 			recordAchievementLifeGain(
 				playerId,

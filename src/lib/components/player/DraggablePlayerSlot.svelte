@@ -3,6 +3,7 @@
 	import touchDrag from '$lib/actions/touchDrag';
 	import { swapPlayersSeats } from '$lib/store/player';
 	import { vibrate } from '$lib/utils/haptics';
+	import { recordAchievementDragAndDrop } from '$lib/store/achievements';
 
 	export let seatId: number;
 	export let className = 'w-full h-full';
@@ -147,6 +148,7 @@
 		const toIndex = findClosestSeatIndex(customEvent.detail.x, customEvent.detail.y);
 		if (toIndex !== null && toIndex !== seatIndex) {
 			swapPlayersSeats(seatIndex, toIndex);
+			recordAchievementDragAndDrop();
 		}
 		lastHapticTargetIndex = null;
 		publishDragState(false, null, null);

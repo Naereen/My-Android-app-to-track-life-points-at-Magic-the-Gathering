@@ -2,6 +2,7 @@ import { get, writable } from 'svelte/store';
 import { appSettings } from './appSettings';
 import { vibrate } from '$lib/utils/haptics';
 import { playGameplaySound } from '$lib/utils/gameplaySound';
+import { recordAchievementTimerOvertime } from './achievements';
 
 type MinutePulseKind = 'positive' | 'negative';
 
@@ -137,6 +138,12 @@ const createGlobalGameTimer = () => {
 
 		if (crossedTimeout) {
 			playTimeoutAlert();
+			recordAchievementTimerOvertime(
+				'game',
+				s.remaining,
+				nextRemaining,
+				get(appSettings).globalGameTimerEnabled
+			);
 		}
 
 		return {

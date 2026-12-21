@@ -26,6 +26,11 @@
 	} from '$lib/store/gameHistoryRestore';
 	import { flushPendingSnapshot, lifeHistory } from '$lib/store/lifeHistory';
 	import { openHistoryModal, showConfirm } from '$lib/store/modal';
+	import {
+		recordAchievementLogUndo,
+		recordAchievementLifeChart,
+		recordAchievementTurnTimerStats
+	} from '$lib/store/achievements';
 	import { _ } from 'svelte-i18n';
 
 	$: innerHeight = 0;
@@ -381,10 +386,12 @@
 	 */
 	const showLifeChart = () => {
 		flushPendingSnapshot();
+		recordAchievementLifeChart();
 		openHistoryModal('life');
 	};
 
 	const showTurnTimeStats = () => {
+		recordAchievementTurnTimerStats();
 		openHistoryModal('turnTime');
 	};
 
@@ -393,7 +400,7 @@
 	};
 
 	const undoLatest = () => {
-		undoLastGameHistoryEntry();
+		if (undoLastGameHistoryEntry()) recordAchievementLogUndo();
 	};
 
 	const restoreToEntry = async (entry: GameHistoryEntry) => {
@@ -405,7 +412,7 @@
 			).replace('{date}', exactTime)
 		);
 		if (!confirmed) return;
-		restoreGameHistoryToEntry(entry.id);
+		if (restoreGameHistoryToEntry(entry.id)) recordAchievementLogUndo();
 	};
 </script>
 

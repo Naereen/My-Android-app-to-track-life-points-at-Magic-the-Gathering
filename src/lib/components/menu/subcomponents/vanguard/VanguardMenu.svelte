@@ -11,6 +11,7 @@
 	import { openSelectedEmblem } from '$lib/store/emblem';
 	import { searchVanguardCards, type ScryfallEmblemCard } from '$lib/utils/scryfall';
 	import { _ } from 'svelte-i18n';
+	import { recordAchievementVanguardRole } from '$lib/store/achievements';
 	import { vibrate } from '$lib/utils/haptics';
 	import { onMount } from 'svelte';
 
@@ -57,6 +58,7 @@
 	 */
 	const openVanguard = (vanguard: ScryfallEmblemCard | null | undefined) => {
 		if (!vanguard) return;
+		recordAchievementVanguardRole(vanguard.id || vanguard.name);
 		openSelectedEmblem(vanguard);
 		toggleIsMenuOpen('');
 	};
@@ -98,6 +100,7 @@
 	const assignSearchedCard = (card: ScryfallEmblemCard) => {
 		// A manual search result becomes both the active card and the only choice so the
 		// selection remains stable after closing the search UI.
+		recordAchievementVanguardRole(card.id || card.name);
 		setPlayerVanguard(selectedPlayerId, card);
 		setPlayerVanguardChoices(selectedPlayerId, [card]);
 	};

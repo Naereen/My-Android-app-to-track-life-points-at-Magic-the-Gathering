@@ -5,6 +5,7 @@
 	import { vibrate } from '$lib/utils/haptics';
 	import { bountyMenuState, type BountyCard } from '$lib/store/bountyState';
 	import { secureShuffle } from '$lib/utils/cryptoRandom';
+	import { recordAchievementBountyClaim } from '$lib/store/achievements';
 
 	// Scryfall search URL for all 12 bounty cards
 	const BOUNTY_SCRYFALL_URL =
@@ -104,6 +105,7 @@
 	 */
 	const revealCard = () => {
 		vibrate(20);
+		recordAchievementBountyClaim();
 		showBack = false;
 	};
 
