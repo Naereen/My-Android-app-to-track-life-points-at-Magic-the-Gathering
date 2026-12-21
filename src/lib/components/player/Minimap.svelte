@@ -379,10 +379,10 @@
 	$: minimapContainerClass = `pointer-events-auto overflow-hidden rounded-md border border-black/70 p-0.5 ${backgroundClass}`;
 
 	// FIXME: adapt the values of the center/left/right or center/top/bottom positions of the images!
-	$: objectPositionY = fromPlayerDataModal
+	let objectPositionY: 'bottom' | 'center' | 'top' = fromPlayerDataModal
 		? 'center'
 		: fromPlayerHorizontal ? 'center' : 'center';
-	$: objectPositionX = fromPlayerDataModal
+	let objectPositionX: 'left' | 'center' | 'right' = fromPlayerDataModal
 		? 'center'
 		: fromPlayerHorizontal ? 'center' : 'center';
 

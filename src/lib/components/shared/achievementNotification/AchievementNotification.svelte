@@ -26,7 +26,7 @@
 			playAchievementUnlockSound();
 		}
 		if (timeout) clearTimeout(timeout);
-		timeout = setTimeout(dismissAchievementNotification, 10000);
+		timeout = setTimeout(dismissAchievementNotification, 7000);
 	} else {
 		lastNotifiedAchievement = null;
 		showAchievementDetails.set(false);

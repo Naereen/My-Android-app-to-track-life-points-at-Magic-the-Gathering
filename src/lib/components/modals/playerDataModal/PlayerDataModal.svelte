@@ -41,6 +41,12 @@
 	import { appSettings, getPoisonLethalLimit } from '$lib/store/appSettings';
 	import { vibrate } from '$lib/utils/haptics';
 	import { onDestroy, onMount } from 'svelte';
+	import {
+		swipe,
+		PLAYER_DATA_PANELS,
+		type HorizontalSwipeDirection,
+		type PlayerDataPanel
+	} from '$lib/actions/swipe';
 
 	// Avoid using `history.pushState(...)` and `history.replaceState(...)` as these will conflict with SvelteKit's router. Use the `pushState` and `replaceState` imports from `$app/navigation` instead.
 	import { pushState } from '$app/navigation';
@@ -54,7 +60,36 @@
 		timer: ReturnType<typeof setTimeout> | null;
 	};
 	let selectedColors: string[] = [];
-	let mode: 'background' | 'commander' | 'status_effects' = 'status_effects';
+	let mode: PlayerDataPanel = 'status_effects';
+	let panelSlideDirection: 'left' | 'right' | 'none' = 'none';
+	const setPlayerDataMode = (
+		nextMode: PlayerDataPanel,
+		direction: 'left' | 'right' | 'none' = 'none'
+	) => {
+		if (nextMode === mode) return;
+		panelSlideDirection = direction;
+		mode = nextMode;
+		void tick().then(() => {
+			if (playerModalScrollEl) {
+				playerModalScrollEl.scrollTop = 0;
+				playerModalScrollEl.scrollLeft = 0;
+			}
+		});
+	};
+
+	const navigatePlayerDataPanels = (direction: HorizontalSwipeDirection) => {
+		const availablePanels: PlayerDataPanel[] =
+			$appSettings.playerCount === 2
+				? PLAYER_DATA_PANELS.filter((panel) => panel !== 'commander')
+				: [...PLAYER_DATA_PANELS];
+		const currentIndex = availablePanels.indexOf(mode);
+		if (currentIndex < 0) return;
+		const nextIndex = Math.max(
+			0,
+			Math.min(availablePanels.length - 1, currentIndex + (direction === 'left' ? 1 : -1))
+		);
+		setPlayerDataMode(availablePanels[nextIndex], direction);
+	};
 	let searchQuery = '';
 	let searchEdited = false;
 	let searchResults: Array<{
@@ -1202,7 +1237,13 @@
 	<div
 		on:click|stopPropagation
 		bind:this={playerModalScrollEl}
-		class="bg-[#d8e5f7] max-w-3xl w-11/12 max-h-[85vh] opacity-100 rounded-[1.5rem] flex justify-center items-start text-black p-4 relative mt-4 overflow-auto"
+		use:swipe={{
+			onSwipe: ({ direction }) => navigatePlayerDataPanels(direction),
+			threshold: 50,
+			dominanceRatio: 1.25,
+			flickVelocity: 0.35
+		}}
+		class="bg-[#d8e5f7] max-w-3xl w-11/12 max-h-[85vh] opacity-100 rounded-[1.5rem] flex justify-center items-start text-black p-4 relative mt-4 overflow-auto player-data-swipe"
 		style={modalPanelStyle}
 		role="button"
 		on:keydown={() => null}
@@ -1258,23 +1299,38 @@
 					</div>
 				</div>
 				<div class="mt-2 flex flex-col justify-center items-center px-2 sm:px-3">
-					<div class="w-full flex justify-center gap-1 mb-0">
+					<div class="w-full flex justify-center gap-1 mb-0" role="tablist">
 						<button
 							class="px-1 py-1 rounded-full border"
-							on:click={() => (mode = 'background')}
+							type="button"
+							role="tab"
+							id="player-data-tab-background"
+							aria-controls="player-data-panel-background"
+							aria-selected={mode === 'background'}
+							on:click={() => setPlayerDataMode('background')}
 							class:underline={mode === 'background'}
 							class:font-bold={mode === 'background'}>{$_('open_customize_backgrounds')}</button
 						>
 						<button
 							class="px-1 py-1 rounded-full border"
-							on:click={() => (mode = 'status_effects')}
+							type="button"
+							role="tab"
+							id="player-data-tab-status-effects"
+							aria-controls="player-data-panel-status-effects"
+							aria-selected={mode === 'status_effects'}
+							on:click={() => setPlayerDataMode('status_effects')}
 							class:underline={mode === 'status_effects'}
 							class:font-bold={mode === 'status_effects'}>{$_('status_effects')}</button
 						>
 						{#if $appSettings.playerCount !== 2}
 							<button
 								class="px-1 py-1 rounded-full border"
-								on:click={() => (mode = 'commander')}
+								type="button"
+								role="tab"
+								id="player-data-tab-commander"
+								aria-controls="player-data-panel-commander"
+								aria-selected={mode === 'commander'}
+								on:click={() => setPlayerDataMode('commander')}
 								class:underline={mode === 'commander'}
 								class:font-bold={mode === 'commander'}>{$_('commander_damage_short')}</button
 							>
@@ -1431,7 +1487,14 @@
 					<!-- Always show the Gradient title; only hide the controls when a search option is active or search has happened -->
 					{#if mode === 'background'}
 						<!-- {#if searchOptionActive} -->
-						<div class="mt-2 flex gap-2 items-center">
+						<div
+							id="player-data-panel-background"
+							role="tabpanel"
+							aria-labelledby="player-data-tab-background"
+							class="mt-2 flex gap-2 items-center player-data-panel"
+							class:slide-left={panelSlideDirection === 'left'}
+							class:slide-right={panelSlideDirection === 'right'}
+						>
 							<button
 								class="px-3 py-1 rounded-full border"
 								on:click={() => {
@@ -1525,7 +1588,14 @@
 
 					{#if mode === 'status_effects'}
 						<!-- Status effects controls -->
-						<div class="mt-1 w-[95%] flex flex-col items-center text-center text-base">
+						<div
+							id="player-data-panel-status-effects"
+							role="tabpanel"
+							aria-labelledby="player-data-tab-status-effects"
+							class="mt-1 w-[95%] flex flex-col items-center text-center text-base player-data-panel"
+							class:slide-left={panelSlideDirection === 'left'}
+							class:slide-right={panelSlideDirection === 'right'}
+						>
 							<div class="grid grid-cols-2 gap-1 m-1 justify-left">
 								<label class="flex items-center gap-1"
 									><input
@@ -2259,7 +2329,12 @@
 					{#if mode === 'commander' && $appSettings.playerCount > 2}
 						<!-- Commander Damage Section (now its own tab) -->
 						<div
-							class="mt-[-2] flex flex-col items-center justify-center text-center border-t pt-[-2] pb-[-8] mb-[-8]"
+							id="player-data-panel-commander"
+							role="tabpanel"
+							aria-labelledby="player-data-tab-commander"
+							class="mt-[-2] flex flex-col items-center justify-center text-center border-t pt-[-2] pb-[-8] mb-[-8] player-data-panel"
+							class:slide-left={panelSlideDirection === 'left'}
+							class:slide-right={panelSlideDirection === 'right'}
 						>
 							<div
 								class="flex items-center justify-center overflow-visible"
@@ -2400,4 +2475,49 @@
 			</div>
 		</div>
 	</div>
+
+	<style>
+		.player-data-swipe {
+			touch-action: pan-y;
+			-webkit-user-select: none;
+			user-select: none;
+		}
+
+		.player-data-panel.slide-left {
+			animation: player-panel-from-right 180ms ease-out both;
+		}
+
+		.player-data-panel.slide-right {
+			animation: player-panel-from-left 180ms ease-out both;
+		}
+
+		@keyframes player-panel-from-right {
+			from {
+				opacity: 0;
+				transform: translateX(16px);
+			}
+			to {
+				opacity: 1;
+				transform: translateX(0);
+			}
+		}
+
+		@keyframes player-panel-from-left {
+			from {
+				opacity: 0;
+				transform: translateX(-16px);
+			}
+			to {
+				opacity: 1;
+				transform: translateX(0);
+			}
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			.player-data-panel.slide-left,
+			.player-data-panel.slide-right {
+				animation: none;
+			}
+		}
+	</style>
 </div>
