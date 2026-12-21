@@ -9,6 +9,7 @@ import { startTurnFor, endCurrentTurn } from './turnTimeStats';
 import { hideDayNightShowcase, showDayNightShowcase, type DayNightPhase } from './dayNightShowcase';
 import { hideRoturierShowcase, showRoturierShowcase, type RoturierPhase } from './roturierShowcase';
 import { beginAchievementTurn, recordAchievementTurnCount } from './achievements';
+import { playRoosterMorningCall, playWolfNightHowling } from '$lib/utils/gameplaySound';
 
 export interface StreamGameState {
 	// `names`/`lifeTotals` are the canonical modern payload fields.
@@ -104,6 +105,8 @@ export const setDayNightCycleEnabled = (enabled: boolean) => {
 
 	if (enabled && !currentState.dayNightCycleEnabled) {
 		showDayNightShowcase(nextPhase);
+		if (nextPhase === 'day') playRoosterMorningCall();
+		if (nextPhase === 'night') playWolfNightHowling();
 	}
 
 	if (!enabled) {
@@ -120,6 +123,8 @@ export const toggleDayNightPhase = () => {
 		if (!data.dayNightCycleEnabled) return data;
 		const nextPhase: DayNightPhase = data.dayNightPhase === 'day' ? 'night' : 'day';
 		showDayNightShowcase(nextPhase);
+		if (nextPhase === 'day') playRoosterMorningCall();
+		if (nextPhase === 'night') playWolfNightHowling();
 		addGameHistoryEntry({
 			playerId: 0,
 			playerName: '',

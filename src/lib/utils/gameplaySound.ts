@@ -543,6 +543,50 @@ export const playAchievementUnlockSound = () => {
 	void achievementUnlockAudio.play().catch(() => undefined);
 };
 
+let roosterMorningCallAudio: HTMLAudioElement | null = null;
+
+/** Plays the bundled rooster call when the Day/Night cycle opens the Day state. */
+export const playRoosterMorningCall = () => {
+	if (typeof window === 'undefined' || typeof Audio === 'undefined') return;
+	if (!get(appSettings).soundEffectsEnabled) return;
+
+	const baseUrl = import.meta.env.BASE_URL || '/';
+	const src = `${baseUrl.replace(/\/$/, '')}/sounds/rooster-morning-call.mp3`;
+
+	if (!roosterMorningCallAudio) {
+		roosterMorningCallAudio = new Audio(src);
+		roosterMorningCallAudio.volume = 0.1;
+	} else {
+		roosterMorningCallAudio.src = src;
+		roosterMorningCallAudio.currentTime = 0;
+		roosterMorningCallAudio.volume = 0.1;
+	}
+
+	void roosterMorningCallAudio.play().catch(() => undefined);
+};
+
+let wolfNightHowlingAudio: HTMLAudioElement | null = null;
+
+/** Plays the bundled wolf howl when the Day/Night cycle opens the Night state. */
+export const playWolfNightHowling = () => {
+	if (typeof window === 'undefined' || typeof Audio === 'undefined') return;
+	if (!get(appSettings).soundEffectsEnabled) return;
+
+	const baseUrl = import.meta.env.BASE_URL || '/';
+	const src = `${baseUrl.replace(/\/$/, '')}/sounds/wolf-night-howling.mp3`;
+
+	if (!wolfNightHowlingAudio) {
+		wolfNightHowlingAudio = new Audio(src);
+		wolfNightHowlingAudio.volume = 0.1;
+	} else {
+		wolfNightHowlingAudio.src = src;
+		wolfNightHowlingAudio.currentTime = 0;
+		wolfNightHowlingAudio.volume = 0.1;
+	}
+
+	void wolfNightHowlingAudio.play().catch(() => undefined);
+};
+
 /**
  * Plays one aggregated commander-damage cue after a burst of quick taps.
  * The cue gets louder/longer as hit count grows, but remains a single audio event.

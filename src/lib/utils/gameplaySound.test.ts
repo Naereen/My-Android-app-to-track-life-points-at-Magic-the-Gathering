@@ -131,3 +131,29 @@ describe('achievement unlock sound', () => {
 		expect(notificationSource).toContain('lastNotifiedAchievement');
 	});
 });
+
+describe('day opening sound', () => {
+	it('plays the rooster call when the Day/Night cycle opens the Day state', () => {
+		const source = readFileSync(resolve(process.cwd(), 'src/lib/utils/gameplaySound.ts'), 'utf-8');
+		const appStateSource = readFileSync(
+			resolve(process.cwd(), 'src/lib/store/appState.ts'),
+			'utf-8'
+		);
+
+		expect(source).toContain('/sounds/rooster-morning-call.mp3');
+		expect(appStateSource).toContain("if (nextPhase === 'day') playRoosterMorningCall()");
+	});
+});
+
+describe('night opening sound', () => {
+	it('plays the wolf howl when the Day/Night cycle opens the Night state', () => {
+		const source = readFileSync(resolve(process.cwd(), 'src/lib/utils/gameplaySound.ts'), 'utf-8');
+		const appStateSource = readFileSync(
+			resolve(process.cwd(), 'src/lib/store/appState.ts'),
+			'utf-8'
+		);
+
+		expect(source).toContain('/sounds/wolf-night-howling.mp3');
+		expect(appStateSource).toContain("if (nextPhase === 'night') playWolfNightHowling()");
+	});
+});
