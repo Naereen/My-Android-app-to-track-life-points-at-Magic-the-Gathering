@@ -1,10 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as cryptoRandom from '$lib/utils/cryptoRandom';
 
-const { playGameplaySound, playLifeLongStepSound, playLifeTapBurstSound } = vi.hoisted(() => ({
+const {
+	playFirstPlayerSelectionSound,
+	playGameplaySound,
+	playLifeLongStepSound,
+	playLifeTapBurstSound,
+	stopFirstPlayerSelectionSound
+} = vi.hoisted(() => ({
+	playFirstPlayerSelectionSound: vi.fn(),
 	playGameplaySound: vi.fn(),
 	playLifeLongStepSound: vi.fn(),
-	playLifeTapBurstSound: vi.fn()
+	playLifeTapBurstSound: vi.fn(),
+	stopFirstPlayerSelectionSound: vi.fn()
 }));
 const fetchMock = vi.fn();
 
@@ -42,9 +50,11 @@ vi.mock('svelte-i18n', () => {
 });
 
 vi.mock('$lib/utils/gameplaySound', () => ({
+	playFirstPlayerSelectionSound,
 	playGameplaySound,
 	playLifeLongStepSound,
-	playLifeTapBurstSound
+	playLifeTapBurstSound,
+	stopFirstPlayerSelectionSound
 }));
 
 import { get } from 'svelte/store';

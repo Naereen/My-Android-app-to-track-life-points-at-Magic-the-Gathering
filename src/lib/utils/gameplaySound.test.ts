@@ -70,10 +70,25 @@ describe('gameplay sound randomization', () => {
 });
 
 describe('engine rev sound', () => {
-	it('plays the bundled WAV at 60 percent volume', () => {
+	it('plays the bundled WAV at 10 percent volume', () => {
 		const source = readFileSync(resolve(process.cwd(), 'src/lib/utils/gameplaySound.ts'), 'utf-8');
 
-		expect(source).toContain('engineRevAudio.volume = 0.6');
-		expect(source).toContain('/sounds/mario-kart-gameboy-advance-starting-your-engine.wav');
+		expect(source).toContain('engineRevAudio.volume = 0.1');
+		expect(source).toContain('/sounds/mario-kart-gameboy-advance-starting-your-engine.mp3');
+	});
+});
+
+describe('first player selection sound', () => {
+	it('plays the bundled Pokémon MP3 at 10 percent volume', () => {
+		const source = readFileSync(resolve(process.cwd(), 'src/lib/utils/gameplaySound.ts'), 'utf-8');
+		const playerSource = readFileSync(resolve(process.cwd(), 'src/lib/store/player.ts'), 'utf-8');
+
+		expect(source).toContain('firstPlayerSelectionAudio.volume = 0.05');
+		expect(source).toContain(
+			'/sounds/Pokemon_Red__1998__Game_Freak__Nintendo__Starting-sound-12seconds.mp3'
+		);
+		expect(source).toContain('firstPlayerSelectionAudio.pause()');
+		expect(playerSource).toContain('playFirstPlayerSelectionSound();');
+		expect(playerSource).toContain('stopFirstPlayerSelectionSound();');
 	});
 });

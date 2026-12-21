@@ -19,9 +19,18 @@ describe('Ring emblem overlay', () => {
 		);
 
 		for (const source of [verticalSource, horizontalSource]) {
-			expect(source).toContain("openEmblemPreset('tltr', 'H13')");
-			expect(source).toContain("openEmblemPreset('tdft', '14')");
+			expect(source).toContain("openEmblemPreset('tltr', 'H13', id)");
+			expect(source).toContain("openEmblemPreset('tdft', '14', id)");
 		}
+	});
+
+	it('links Ring and Speed overlays to the clicked player when a target is stored', () => {
+		expect(modalSource).toContain('emblemTargetPlayerId');
+		expect(modalSource).toContain('linkedRingBearerTargetPlayer');
+		expect(modalSource).toContain('linkedSpeedTargetPlayer');
+		expect(modalSource).toContain('player.id === $emblemTargetPlayerId');
+		expect(modalSource).toContain('ringBearerTargetPlayer =');
+		expect(modalSource).toContain('speedTargetPlayer =');
 	});
 
 	it('only shows on the front face and keeps a continuously running pulse', () => {

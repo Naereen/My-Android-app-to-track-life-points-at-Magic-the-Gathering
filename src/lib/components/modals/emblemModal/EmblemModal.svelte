@@ -6,6 +6,7 @@
 	import {
 		emblemModalOpen,
 		emblemState,
+		emblemTargetPlayerId,
 		closeSelectedEmblem,
 		setDungeonMeeplePosition,
 		getDungeonMeeplePosition,
@@ -13,7 +14,7 @@
 		forceDungeonMeeplesRedraw
 	} from '$lib/store/emblem';
 	import { LIFE_HISTORY_CHART_COLORS } from '$lib/store/lifeHistory';
-	import { playEngineRevSound } from '$lib/utils/gameplaySound';
+	import { playEngineRevSound, playGameplaySound } from '$lib/utils/gameplaySound';
 	import { vibrate } from '$lib/utils/haptics';
 	import { _ } from 'svelte-i18n';
 
@@ -34,7 +35,12 @@
 	$: currentFace = faces[currentFaceIndex] ?? null;
 	$: activePlayers = ($players ?? []).slice(0, $appSettings.playerCount);
 	$: activePlayer = $appState.currentTurn >= 0 ? ($players[$appState.currentTurn] ?? null) : null;
+	$: linkedRingBearerTargetPlayer =
+		$emblemTargetPlayerId === null
+			? null
+			: (activePlayers.find((player) => player.id === $emblemTargetPlayerId) ?? null);
 	$: ringBearerTargetPlayer =
+		linkedRingBearerTargetPlayer ??
 		activePlayer ??
 		activePlayers.reduce(
 			(highest, player) => {
@@ -63,8 +69,13 @@
 			)
 	);
 	$: aliveActivePlayers = activePlayers.filter((player) => !player.isDead);
+	$: linkedSpeedTargetPlayer =
+		$emblemTargetPlayerId === null
+			? null
+			: (activePlayers.find((player) => player.id === $emblemTargetPlayerId) ?? null);
 	$: speedTargetPlayer =
-		$appSettings.showNextPlayerButton && activePlayer && !activePlayer.isDead
+		linkedSpeedTargetPlayer ??
+		($appSettings.showNextPlayerButton && activePlayer && !activePlayer.isDead
 			? activePlayer
 			: aliveActivePlayers.reduce(
 					(highest, player) => {
@@ -73,7 +84,7 @@
 						return playerLevel > highestLevel ? player : highest;
 					},
 					null as App.Player.Data | null
-				);
+				));
 	$: rawSpeedLevel = speedTargetPlayer?.statusEffects?.startYourEngineSpeed ?? 0;
 	$: speedLevel = Math.min(
 		4,

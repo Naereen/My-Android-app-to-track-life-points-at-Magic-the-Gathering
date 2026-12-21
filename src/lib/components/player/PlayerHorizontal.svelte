@@ -1012,13 +1012,13 @@
 							<div
 								title={$_('tooltip_status_ring_bearer')}
 								class="px-0.5 py-0.5 rounded-full bg-gray-800/50 text-white flex flex-col items-center justify-center gap-0"
-								on:click={() => openEmblemPreset('tltr', 'H13')}
+								on:click={() => openEmblemPreset('tltr', 'H13', id)}
 								role="button"
 								tabindex="0"
 								on:keydown={(event) => {
 									if (event.key === 'Enter' || event.key === ' ') {
 										event.preventDefault();
-										openEmblemPreset('tltr', 'H13');
+										openEmblemPreset('tltr', 'H13', id);
 									}
 								}}
 							>
@@ -1038,13 +1038,13 @@
 							<div
 								title={$_('tooltip_status_start_your_engine_speed')}
 								class="px-0.5 py-0.5 rounded-full bg-gray-800/50 text-white flex flex-col items-center justify-center gap-0"
-								on:click={() => openEmblemPreset('tdft', '14')}
+								on:click={() => openEmblemPreset('tdft', '14', id)}
 								role="button"
 								tabindex="0"
 								on:keydown={(event) => {
 									if (event.key === 'Enter' || event.key === ' ') {
 										event.preventDefault();
-										openEmblemPreset('tdft', '14');
+										openEmblemPreset('tdft', '14', id);
 									}
 								}}
 							>

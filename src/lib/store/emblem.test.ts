@@ -6,6 +6,7 @@ import {
 	clearSelectedEmblem,
 	emblemModalOpen,
 	emblemState,
+	emblemTargetPlayerId,
 	getDungeonMeeplePosition,
 	openSelectedEmblem,
 	setDungeonMeeplePosition
@@ -57,5 +58,14 @@ describe('emblem store helpers', () => {
 
 		expect(get(emblemModalOpen)).toBe(true);
 		expect(get(emblemState).recent.map((emblem) => emblem.id)).toEqual(['c', 'f', 'e', 'd', 'b']);
+	});
+
+	it('stores the player targeted by a status-effect preset', () => {
+		openSelectedEmblem(makeEmblem('ring'), 3);
+
+		expect(get(emblemTargetPlayerId)).toBe(3);
+
+		clearSelectedEmblem();
+		expect(get(emblemTargetPlayerId)).toBeNull();
 	});
 });

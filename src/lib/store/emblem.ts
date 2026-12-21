@@ -35,6 +35,7 @@ const numberOfPreviousEmblemsToStore = 5;
 
 export const emblemState = persist<EmblemState>('emblemState', initialEmblemState);
 export const emblemModalOpen = writable(false);
+export const emblemTargetPlayerId = writable<number | null>(null);
 
 /**
  * Sets the currently focused emblem/dungeon card.
@@ -191,7 +192,11 @@ const pushRecentEmblem = (emblem: ScryfallEmblemCard) => {
  * @param {ScryfallEmblemCard | null} [emblem] Optional card to set before opening.
  * @returns {void}
  */
-export const openSelectedEmblem = (emblem?: ScryfallEmblemCard | null) => {
+export const openSelectedEmblem = (
+	emblem?: ScryfallEmblemCard | null,
+	targetPlayerId: number | null = null
+) => {
+	emblemTargetPlayerId.set(targetPlayerId);
 	if (emblem !== undefined) {
 		setSelectedEmblem(emblem);
 	}
@@ -208,9 +213,13 @@ export const openSelectedEmblem = (emblem?: ScryfallEmblemCard | null) => {
 	}
 };
 
-export const openEmblemPreset = async (setCode: string, collectorNumber: string): Promise<void> => {
+export const openEmblemPreset = async (
+	setCode: string,
+	collectorNumber: string,
+	targetPlayerId: number | null = null
+): Promise<void> => {
 	const emblem = await fetchCardBySetCollector(setCode, collectorNumber);
-	if (emblem) openSelectedEmblem(emblem);
+	if (emblem) openSelectedEmblem(emblem, targetPlayerId);
 };
 
 /**
@@ -219,6 +228,7 @@ export const openEmblemPreset = async (setCode: string, collectorNumber: string)
  */
 export const closeSelectedEmblem = () => {
 	emblemModalOpen.set(false);
+	emblemTargetPlayerId.set(null);
 };
 
 /**
@@ -232,4 +242,5 @@ export const clearSelectedEmblem = () => {
 		recent: []
 	}));
 	emblemModalOpen.set(false);
+	emblemTargetPlayerId.set(null);
 };

@@ -432,17 +432,53 @@ export const playEngineRevSound = () => {
 	if (typeof window === 'undefined' || !get(appSettings).soundEffectsEnabled) return;
 
 	const baseUrl = import.meta.env.BASE_URL || '/';
-	const src = `${baseUrl.replace(/\/$/, '')}/sounds/mario-kart-gameboy-advance-starting-your-engine.wav`;
+	// Source: https://sounds.spriters-resource.com/game_boy_advance/mariokartsupercircuit/
+	const src = `${baseUrl.replace(/\/$/, '')}/sounds/mario-kart-gameboy-advance-starting-your-engine.mp3`;
 
 	if (!engineRevAudio) {
 		engineRevAudio = new Audio(src);
-		engineRevAudio.volume = 0.10; // 10% volume to avoid being too loud
+		engineRevAudio.volume = 0.1;
 	} else {
 		engineRevAudio.src = src;
 		engineRevAudio.currentTime = 0;
+		engineRevAudio.volume = 0.1;
 	}
 
 	void engineRevAudio.play().catch(() => undefined);
+};
+
+let firstPlayerSelectionAudio: HTMLAudioElement | null = null;
+
+/**
+ * Plays the bundled Pokémon starting-theme MP3 during the first-player roulette.
+ * @returns {void}
+ */
+export const playFirstPlayerSelectionSound = () => {
+	if (typeof window === 'undefined' || !get(appSettings).soundEffectsEnabled) return;
+
+	const baseUrl = import.meta.env.BASE_URL || '/';
+	const src = `${baseUrl.replace(/\/$/, '')}/sounds/Pokemon_Red__1998__Game_Freak__Nintendo__Starting-sound-12seconds.mp3`;
+
+	if (!firstPlayerSelectionAudio) {
+		firstPlayerSelectionAudio = new Audio(src);
+		firstPlayerSelectionAudio.volume = 0.05;
+	} else {
+		firstPlayerSelectionAudio.src = src;
+		firstPlayerSelectionAudio.currentTime = 0;
+		firstPlayerSelectionAudio.volume = 0.05;
+	}
+
+	void firstPlayerSelectionAudio.play().catch(() => undefined);
+};
+
+/**
+ * Stops the first-player selection theme once the roulette animation finishes.
+ * @returns {void}
+ */
+export const stopFirstPlayerSelectionSound = () => {
+	if (!firstPlayerSelectionAudio) return;
+	firstPlayerSelectionAudio.pause();
+	firstPlayerSelectionAudio.currentTime = 0;
 };
 
 /**

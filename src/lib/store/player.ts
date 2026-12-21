@@ -10,7 +10,12 @@ import {
 } from './appState';
 import { persist } from './persist';
 import { vibrate } from '$lib/utils/haptics';
-import { playGameplaySound, playLifeTapBurstSound } from '$lib/utils/gameplaySound';
+import {
+	playFirstPlayerSelectionSound,
+	playGameplaySound,
+	playLifeTapBurstSound,
+	stopFirstPlayerSelectionSound
+} from '$lib/utils/gameplaySound';
 import { addGameHistoryEntry, clearGameHistory, gameHistory } from './gameHistory';
 import {
 	clearLifeHistory,
@@ -2582,9 +2587,10 @@ export const spinToSelectFirstPlayer = () => {
 	if (totalPlayers === 0) return;
 	const chosenIndex = pickRandomSeatIndex(totalPlayers);
 
+	playFirstPlayerSelectionSound();
 	spinning.set(true);
 	let currentIndex = 0;
-	const extraRounds = secureRandomInt(4, 6);
+	const extraRounds = secureRandomInt(7, 10);
 	let spinCount = extraRounds * totalPlayers + chosenIndex + 1;
 	let intervalTime = 25;
 	const finalPauseTime = 100;
@@ -2611,6 +2617,7 @@ export const spinToSelectFirstPlayer = () => {
 			setTimeout(spin, intervalTime);
 		} else {
 			setTimeout(() => {
+				stopFirstPlayerSelectionSound();
 				spinning.set(false);
 				players.update((currentPlayers) => {
 					return currentPlayers.map((player, index) => {
