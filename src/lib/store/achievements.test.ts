@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { get } from 'svelte/store';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 
 const storage = new Map<string, string>();
 
@@ -28,6 +30,37 @@ import {
 	wonAchievements,
 	achievementUnlockDates
 } from './achievements';
+
+describe('Achievements modal reactivity', () => {
+	it('uses an explicitly reactive filtered won-achievement list', () => {
+		const modalSource = readFileSync(
+			resolve(
+				process.cwd(),
+				'src/lib/components/modals/achievementsModal/AchievementsModal.svelte'
+			),
+			'utf-8'
+		);
+
+		expect(modalSource).toContain('$: wonAchievementsList = achievements.filter');
+		expect(modalSource).toContain('wonAchievementIds.has(achievement.id)');
+		expect(modalSource).toContain('{#each wonAchievementsList as achievement (achievement.id)}');
+	});
+
+	it('uses a denser sparkling achievement burst', () => {
+		const notificationSource = readFileSync(
+			resolve(
+				process.cwd(),
+				'src/lib/components/shared/achievementNotification/AchievementNotification.svelte'
+			),
+			'utf-8'
+		);
+
+		expect(notificationSource).toContain('Array(280)');
+		expect(notificationSource).toContain('nth-child(7n)');
+		expect(notificationSource).toContain('brightness(2)');
+		expect(notificationSource).toContain('@keyframes confetti-burst');
+	});
+});
 
 describe('achievements', () => {
 	beforeEach(() => {

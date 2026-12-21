@@ -10,8 +10,9 @@
 	import { closeAchievementsModal, showConfirm } from '$lib/store/modal';
 
 	$: wonAchievementIds = new Set($wonAchievements);
-
-	const isWon = (achievement: AchievementDefinition) => wonAchievementIds.has(achievement.id);
+	$: wonAchievementsList = achievements.filter((achievement) =>
+		wonAchievementIds.has(achievement.id)
+	);
 
 	const formatUnlockDate = (achievement: AchievementDefinition) => {
 		const isoDate = $achievementUnlockDates[achievement.id];
@@ -63,7 +64,7 @@
 				<p class="py-10 text-center text-gray-400">{$_('achievements_empty')}</p>
 			{:else}
 				<div class="grid gap-3">
-					{#each achievements.filter(isWon) as achievement}
+					{#each wonAchievementsList as achievement (achievement.id)}
 						<div
 							class="flex items-center gap-4 rounded-xl border border-yellow-700/50 bg-gray-800 p-4"
 						>
