@@ -6,12 +6,20 @@
 		achievements,
 		dismissAchievementNotification
 	} from '$lib/store/achievements';
+	import { playAchievementUnlockSound } from '$lib/utils/gameplaySound';
 
 	let timeout: ReturnType<typeof setTimeout> | null = null;
+	let lastNotifiedAchievement: string | null = null;
 
 	$: if ($achievementNotification) {
+		if (lastNotifiedAchievement !== $achievementNotification) {
+			lastNotifiedAchievement = $achievementNotification;
+			playAchievementUnlockSound();
+		}
 		if (timeout) clearTimeout(timeout);
 		timeout = setTimeout(dismissAchievementNotification, 7000);
+	} else {
+		lastNotifiedAchievement = null;
 	}
 
 	$: currentAchievement =

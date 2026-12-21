@@ -114,3 +114,20 @@ describe('coin gain sounds', () => {
 		expect(coinModalSource).toContain('playManyCoinsSound()');
 	});
 });
+
+describe('achievement unlock sound', () => {
+	it('plays the Zelda secret-discovery MP3 for new achievement notifications', () => {
+		const source = readFileSync(resolve(process.cwd(), 'src/lib/utils/gameplaySound.ts'), 'utf-8');
+		const notificationSource = readFileSync(
+			resolve(
+				process.cwd(),
+				'src/lib/components/shared/achievementNotification/AchievementNotification.svelte'
+			),
+			'utf-8'
+		);
+
+		expect(source).toContain('/sounds/the-legend-of-zelda-discovering-a-secret-achievement.mp3');
+		expect(notificationSource).toContain('playAchievementUnlockSound()');
+		expect(notificationSource).toContain('lastNotifiedAchievement');
+	});
+});

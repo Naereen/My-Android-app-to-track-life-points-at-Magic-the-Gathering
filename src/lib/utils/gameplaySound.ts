@@ -521,6 +521,28 @@ export const playManyCoinsSound = () => {
 	);
 };
 
+let achievementUnlockAudio: HTMLAudioElement | null = null;
+
+/** Plays the bundled secret-discovery cue once a new achievement is unlocked. */
+export const playAchievementUnlockSound = () => {
+	if (typeof window === 'undefined' || typeof Audio === 'undefined') return;
+	if (!get(appSettings).soundEffectsEnabled) return;
+
+	const baseUrl = import.meta.env.BASE_URL || '/';
+	const src = `${baseUrl.replace(/\/$/, '')}/sounds/the-legend-of-zelda-discovering-a-secret-achievement.mp3`;
+
+	if (!achievementUnlockAudio) {
+		achievementUnlockAudio = new Audio(src);
+		achievementUnlockAudio.volume = 0.1;
+	} else {
+		achievementUnlockAudio.src = src;
+		achievementUnlockAudio.currentTime = 0;
+		achievementUnlockAudio.volume = 0.1;
+	}
+
+	void achievementUnlockAudio.play().catch(() => undefined);
+};
+
 /**
  * Plays one aggregated commander-damage cue after a burst of quick taps.
  * The cue gets louder/longer as hit count grows, but remains a single audio event.
