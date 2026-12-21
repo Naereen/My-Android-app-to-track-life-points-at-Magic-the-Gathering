@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { randomizeTone, type Tone } from './gameplaySound';
 
 describe('gameplay sound randomization', () => {
@@ -64,5 +66,14 @@ describe('gameplay sound randomization', () => {
 		expect(randomized.detuneCents).toBeGreaterThan(original.detuneCents!);
 		expect(randomized.attack).toBeGreaterThan(original.attack!);
 		expect(randomized.release).toBeGreaterThan(original.release!);
+	});
+});
+
+describe('engine rev sound', () => {
+	it('plays the bundled WAV at 60 percent volume', () => {
+		const source = readFileSync(resolve(process.cwd(), 'src/lib/utils/gameplaySound.ts'), 'utf-8');
+
+		expect(source).toContain('engineRevAudio.volume = 0.6');
+		expect(source).toContain('/sounds/mario-kart-gameboy-advance-starting-your-engine.wav');
 	});
 });

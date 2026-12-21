@@ -28,7 +28,7 @@ describe('PlayerDataModal status effect labels', () => {
 	});
 
 	it('plays the engine rev cue when Speed increases from the data modal', () => {
-		expect(modalSource).toContain("playGameplaySound('engineRev')");
+		expect(modalSource).toContain('playEngineRevSound()');
 		expect(modalSource).toContain("editingStat === 'startYourEngineSpeed' && next > current");
 		expect(modalSource).toContain("stat === 'startYourEngineSpeed' && current < maximum");
 		expect(modalSource).toContain("incrementNumericStatus('startYourEngineSpeed', SPEED_MAX)");

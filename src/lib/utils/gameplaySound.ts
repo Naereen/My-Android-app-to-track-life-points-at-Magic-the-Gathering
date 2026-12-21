@@ -16,7 +16,6 @@ export type GameplaySoundType =
 	| 'ko'
 	| 'victory'
 	| 'dungeonMove'
-	| 'engineRev'
 	| 'timerTimeout'
 	| 'matchTimeout';
 
@@ -202,46 +201,6 @@ const SOUND_PATTERNS: Record<GameplaySoundType, Tone[]> = {
 			detuneCents: 3,
 			attack: 0.02,
 			release: 0.28
-		}
-	],
-	engineRev: [
-		{
-			frequency: 72,
-			toFrequency: 118,
-			duration: 0.22,
-			wave: 'sawtooth',
-			gain: 0.026,
-			gap: 0.035,
-			filterStartHz: 720,
-			filterEndHz: 260,
-			detuneCents: -6,
-			attack: 0.018,
-			release: 0.16
-		},
-		{
-			frequency: 118,
-			toFrequency: 168,
-			duration: 0.24,
-			wave: 'sawtooth',
-			gain: 0.032,
-			gap: 0.03,
-			filterStartHz: 980,
-			filterEndHz: 420,
-			detuneCents: 5,
-			attack: 0.012,
-			release: 0.18
-		},
-		{
-			frequency: 168,
-			toFrequency: 96,
-			duration: 0.28,
-			wave: 'square',
-			gain: 0.018,
-			filterStartHz: 1100,
-			filterEndHz: 330,
-			detuneCents: -3,
-			attack: 0.01,
-			release: 0.22
 		}
 	],
 	timerTimeout: [
@@ -460,6 +419,30 @@ export const playGameplaySound = (sound: GameplaySoundType, options?: PlaySoundO
 		playTone(ctx, tone, cursor);
 		cursor += tone.duration + (tone.gap ?? 0) + randomBetween(-0.003, 0.003);
 	}
+};
+
+/**
+ * Plays the bundled Mario Kart engine-start WAV once when Start Your Engines Speed increases.
+ * Uses the app sound-effects setting and a cached Audio element to avoid repeated allocations.
+ * @returns {void}
+ */
+let engineRevAudio: HTMLAudioElement | null = null;
+
+export const playEngineRevSound = () => {
+	if (typeof window === 'undefined' || !get(appSettings).soundEffectsEnabled) return;
+
+	const baseUrl = import.meta.env.BASE_URL || '/';
+	const src = `${baseUrl.replace(/\/$/, '')}/sounds/mario-kart-gameboy-advance-starting-your-engine.wav`;
+
+	if (!engineRevAudio) {
+		engineRevAudio = new Audio(src);
+		engineRevAudio.volume = 0.10; // 10% volume to avoid being too loud
+	} else {
+		engineRevAudio.src = src;
+		engineRevAudio.currentTime = 0;
+	}
+
+	void engineRevAudio.play().catch(() => undefined);
 };
 
 /**

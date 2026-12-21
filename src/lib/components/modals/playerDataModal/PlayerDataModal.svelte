@@ -36,7 +36,7 @@
 	import Minimap, { getSeatOrientations } from '$lib/components/player/Minimap.svelte';
 	import { getCommanderMinimapHeightRem } from '$lib/components/player/playerBackground';
 	import { colorToBg } from '$lib/components/colorToBg';
-	import { playCommanderDamageBurst, playGameplaySound } from '$lib/utils/gameplaySound';
+	import { playCommanderDamageBurst, playEngineRevSound } from '$lib/utils/gameplaySound';
 	import { _ } from 'svelte-i18n';
 	import { appSettings, getPoisonLethalLimit } from '$lib/store/appSettings';
 	import { vibrate } from '$lib/utils/haptics';
@@ -899,7 +899,7 @@
 			const next = Math.max(0, v);
 			setPlayerStatusNumeric($playerModalData.playerId, editingStat, next);
 			if (editingStat === 'startYourEngineSpeed' && next > current) {
-				playGameplaySound('engineRev');
+				playEngineRevSound();
 			}
 		}
 		editingStat = null;
@@ -930,7 +930,7 @@
 		} else {
 			setPlayerStatusNumeric($playerModalData.playerId, stat, Math.min(maximum, current + 1));
 			if (stat === 'startYourEngineSpeed' && current < maximum) {
-				playGameplaySound('engineRev');
+				playEngineRevSound();
 			}
 		}
 	};
