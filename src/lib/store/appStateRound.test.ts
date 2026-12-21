@@ -20,7 +20,12 @@ vi.mock('$lib/utils/haptics', () => ({ vibrate: vi.fn() }));
 vi.mock('$lib/utils/gameplaySound', () => ({
 	playGameplaySound: vi.fn(),
 	playLifeLongStepSound: vi.fn(),
-	playLifeTapBurstSound: vi.fn()
+	playLifeTapBurstSound: vi.fn(),
+	playPunchSound: vi.fn(),
+	playRoosterMorningCall: vi.fn(),
+	playWolfNightHowling: vi.fn(),
+	playJournalPagesFlipping: vi.fn(),
+	playCuttingWood: vi.fn()
 }));
 
 import { appSettings } from './appSettings';

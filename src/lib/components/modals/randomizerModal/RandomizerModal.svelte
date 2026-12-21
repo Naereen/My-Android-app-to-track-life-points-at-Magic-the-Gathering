@@ -102,6 +102,10 @@
 		if (max <= 0) return;
 		const ratio = result / max;
 
+		if (type === 'd2') {
+			// No sound for coin flips, since the coin sound is already played when the flip is initiated.
+			return;
+		}
 		if (result === max || ratio >= 0.9) {
 			playGameplaySound('randomJackpot');
 			return;
@@ -114,7 +118,6 @@
 			playGameplaySound('randomFail');
 			return;
 		}
-
 		playGameplaySound('randomNeutral');
 	};
 

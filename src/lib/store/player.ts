@@ -14,6 +14,7 @@ import {
 	playFirstPlayerSelectionSound,
 	playGameplaySound,
 	playLifeTapBurstSound,
+	playPunchSound,
 	stopFirstPlayerSelectionSound
 } from '$lib/utils/gameplaySound';
 import { addGameHistoryEntry, clearGameHistory, gameHistory } from './gameHistory';
@@ -1374,6 +1375,7 @@ export const setCommanderDamage = (
 	});
 
 	if (Math.abs(delta) > 0 && options?.playSound !== false) {
+		if (delta > 0) playPunchSound();
 		playGameplaySound(delta > 0 ? 'bigCommanderDown' : 'bigCommanderUp');
 	}
 	queueCommanderBurst(playerId, fromPlayerId, sourceSlot, delta);

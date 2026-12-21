@@ -143,11 +143,11 @@
 				<div class="mt-0.5 text-xs text-gray-400">{totalGamesLabel}</div>
 			</div>
 			<div class="rounded-xl bg-gray-900/70 px-3 py-3">
-				<div class="text-2xl font-bold text-white">{formatDuration(totalDurationSeconds)}</div>
+				<div class="text-2xl font-bold text-white">{formatDuration(Math.min(totalDurationSeconds, 9.9999*60*60))}</div>
 				<div class="mt-0.5 text-xs text-gray-400">{totalTimeLabel}</div>
 			</div>
 			<div class="rounded-xl bg-gray-900/70 px-3 py-3">
-				<div class="text-2xl font-bold text-white">{formatDuration(avgDurationSeconds)}</div>
+				<div class="text-2xl font-bold text-white">{formatDuration(Math.min(avgDurationSeconds, 9.9999*60*60))}</div>
 				<div class="mt-0.5 text-xs text-gray-400">{avgGameLabel}</div>
 			</div>
 		</div>

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
+	import { writable, type Writable } from 'svelte/store';
 	import { _ } from 'svelte-i18n';
 	import {
 		achievementNotification,
@@ -11,24 +12,24 @@
 	let timeout: ReturnType<typeof setTimeout> | null = null;
 	let detailsTimeout: ReturnType<typeof setTimeout> | null = null;
 	let lastNotifiedAchievement: string | null = null;
-	let showAchievementDetails = false;
+	let showAchievementDetails: Writable<boolean> = writable(false);
 
 	$: if ($achievementNotification) {
 		if (lastNotifiedAchievement !== $achievementNotification) {
 			lastNotifiedAchievement = $achievementNotification;
-			showAchievementDetails = false;
+			showAchievementDetails.set(false);
 			if (detailsTimeout) clearTimeout(detailsTimeout);
 			detailsTimeout = setTimeout(() => {
-				showAchievementDetails = true;
+				showAchievementDetails.set(true);
 				detailsTimeout = null;
-			}, 5000);
+			}, 2000);
 			playAchievementUnlockSound();
 		}
 		if (timeout) clearTimeout(timeout);
-		timeout = setTimeout(dismissAchievementNotification, 7000);
+		timeout = setTimeout(dismissAchievementNotification, 10000);
 	} else {
 		lastNotifiedAchievement = null;
-		showAchievementDetails = false;
+		showAchievementDetails.set(false);
 		if (detailsTimeout) {
 			clearTimeout(detailsTimeout);
 			detailsTimeout = null;
@@ -65,7 +66,7 @@
 				<div class="text-xs font-bold uppercase tracking-wider text-yellow-400">
 					{$_('achievement_unlocked')}
 				</div>
-				{#if showAchievementDetails}
+				{#if $showAchievementDetails}
 					<div class="text-lg font-bold">{$_(currentAchievement.titleKey)}</div>
 					<div class="text-sm text-gray-300">{$_(currentAchievement.descriptionKey)}</div>
 				{/if}

@@ -6,7 +6,12 @@ const gameplaySound = vi.hoisted(() => vi.fn());
 vi.mock('$lib/utils/gameplaySound', () => ({
 	playGameplaySound: gameplaySound,
 	playLifeLongStepSound: vi.fn(),
-	playLifeTapBurstSound: vi.fn()
+	playLifeTapBurstSound: vi.fn(),
+	playPunchSound: vi.fn(),
+	playRoosterMorningCall: vi.fn(),
+	playWolfNightHowling: vi.fn(),
+	playJournalPagesFlipping: vi.fn(),
+	playCuttingWood: vi.fn()
 }));
 
 vi.mock('$lib/utils/haptics', () => ({ vibrate: vi.fn() }));

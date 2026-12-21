@@ -101,7 +101,9 @@ export const generateRandomNumber = (type: string) => {
 	// This prevents delayed end-of-roll cues from being dropped on stricter mobile browsers.
 	primeGameplayAudio();
 	if (type === 'd2') {
-		playSingleCoinSound();
+		setTimeout(() => {
+			playSingleCoinSound();
+		}, 350);
 	}
 	const dieTypes: { [key: string]: number | null } = {
 		d2: 2,

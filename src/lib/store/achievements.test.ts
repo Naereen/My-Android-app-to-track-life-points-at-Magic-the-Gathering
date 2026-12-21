@@ -72,9 +72,12 @@ describe('Achievements modal reactivity', () => {
 
 		expect(notificationSource).toContain('let detailsTimeout');
 		expect(notificationSource).toContain('}, 5000)');
-		expect(notificationSource).toContain('{#if showAchievementDetails}');
+		expect(notificationSource).toContain('import { writable }');
+		expect(notificationSource).toContain('const showAchievementDetails = writable(false)');
+		expect(notificationSource).toContain('showAchievementDetails.set(true)');
+		expect(notificationSource).toContain('{#if $showAchievementDetails}');
 		expect(notificationSource.indexOf("{$_('achievement_unlocked')}")).toBeLessThan(
-			notificationSource.indexOf('{#if showAchievementDetails}')
+			notificationSource.indexOf('{#if $showAchievementDetails}')
 		);
 	});
 });

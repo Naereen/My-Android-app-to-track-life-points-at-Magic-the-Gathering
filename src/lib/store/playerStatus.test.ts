@@ -19,7 +19,12 @@ vi.mock('svelte-i18n', () => {
 vi.mock('$lib/utils/gameplaySound', () => ({
 	playGameplaySound: vi.fn(),
 	playLifeLongStepSound: vi.fn(),
-	playLifeTapBurstSound: vi.fn()
+	playLifeTapBurstSound: vi.fn(),
+	playPunchSound: vi.fn(),
+	playRoosterMorningCall: vi.fn(),
+	playWolfNightHowling: vi.fn(),
+	playJournalPagesFlipping: vi.fn(),
+	playCuttingWood: vi.fn()
 }));
 vi.mock('$lib/utils/haptics', () => ({ vibrate: vi.fn() }));
 

@@ -183,3 +183,14 @@ describe('roturier recolte step sound', () => {
 		expect(appStateSource).toContain("if (nextPhase === 'recolte') playCuttingWood()");
 	});
 });
+
+describe('commander damage punch sound', () => {
+	it('plays the bundled punch MP3 at 10 percent volume after positive damage', () => {
+		const source = readFileSync(resolve(process.cwd(), 'src/lib/utils/gameplaySound.ts'), 'utf-8');
+		const playerSource = readFileSync(resolve(process.cwd(), 'src/lib/store/player.ts'), 'utf-8');
+
+		expect(source).toContain('/sounds/punch-sound.mp3');
+		expect(source).toContain('punchSoundAudio.volume = 0.1');
+		expect(playerSource).toContain('if (delta > 0) playPunchSound()');
+	});
+});

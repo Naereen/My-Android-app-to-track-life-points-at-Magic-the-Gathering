@@ -14,7 +14,7 @@
 	} from '$lib/store/coinFlipStore';
 	import { getCoinResultShortLabel } from '$lib/utils/coinFlipResultLabel';
 	import { playManyCoinsSound, playSingleCoinSound } from '$lib/utils/gameplaySound';
-	import { _ } from 'svelte-i18n';
+	import { _, time } from 'svelte-i18n';
 	import { vibrate } from '$lib/utils/haptics';
 
 	let showHelp = false;
@@ -56,12 +56,16 @@
 
 	const flipCoins = () => {
 		vibrate(20);
-		if (totalCoins === 1) {
-			playSingleCoinSound();
-		} else {
-			playManyCoinsSound();
-		}
 		coinFlipStore.flipCoins();
+		// Play different sounds based on the number of coins flipped.
+		// Wait after the animation is finished, before playing these sounds, to avoid overlapping with the coin flip animation sound.
+		setTimeout(() => {
+			if (totalCoins === 1) {
+				playSingleCoinSound();
+			} else {
+				playManyCoinsSound();
+			}
+		}, 1000);
 	};
 
 	const flipUntilLose = (call: 'H' | 'T') => {

@@ -631,6 +631,28 @@ export const playCuttingWood = () => {
 	void cuttingWoodAudio.play().catch(() => undefined);
 };
 
+let punchSoundAudio: HTMLAudioElement | null = null;
+
+/** Plays the bundled punch cue at low volume after commander damage is applied. */
+export const playPunchSound = () => {
+	if (typeof window === 'undefined' || typeof Audio === 'undefined') return;
+	if (!get(appSettings).soundEffectsEnabled) return;
+
+	const baseUrl = import.meta.env.BASE_URL || '/';
+	const src = `${baseUrl.replace(/\/$/, '')}/sounds/punch-sound.mp3`;
+
+	if (!punchSoundAudio) {
+		punchSoundAudio = new Audio(src);
+		punchSoundAudio.volume = 0.1;
+	} else {
+		punchSoundAudio.src = src;
+		punchSoundAudio.currentTime = 0;
+		punchSoundAudio.volume = 0.1;
+	}
+
+	void punchSoundAudio.play().catch(() => undefined);
+};
+
 /**
  * Plays one aggregated commander-damage cue after a burst of quick taps.
  * The cue gets louder/longer as hit count grows, but remains a single audio event.

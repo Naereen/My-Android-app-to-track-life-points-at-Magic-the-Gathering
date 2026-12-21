@@ -6,12 +6,14 @@ const {
 	playGameplaySound,
 	playLifeLongStepSound,
 	playLifeTapBurstSound,
+	playPunchSound,
 	stopFirstPlayerSelectionSound
 } = vi.hoisted(() => ({
 	playFirstPlayerSelectionSound: vi.fn(),
 	playGameplaySound: vi.fn(),
 	playLifeLongStepSound: vi.fn(),
 	playLifeTapBurstSound: vi.fn(),
+	playPunchSound: vi.fn(),
 	stopFirstPlayerSelectionSound: vi.fn()
 }));
 const fetchMock = vi.fn();
@@ -54,7 +56,12 @@ vi.mock('$lib/utils/gameplaySound', () => ({
 	playGameplaySound,
 	playLifeLongStepSound,
 	playLifeTapBurstSound,
-	stopFirstPlayerSelectionSound
+	playPunchSound,
+	stopFirstPlayerSelectionSound,
+	playRoosterMorningCall: vi.fn(),
+	playWolfNightHowling: vi.fn(),
+	playJournalPagesFlipping: vi.fn(),
+	playCuttingWood: vi.fn()
 }));
 
 import { get } from 'svelte/store';
