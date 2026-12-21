@@ -95,11 +95,11 @@ describe('danger thresholds', () => {
 		expect(getDangerPoisonThreshold(15)).toBe(12);
 	});
 
-	it('starts bubbling poison at 6 counters and scales with severity', () => {
-		expect(isPoisonBubbling(5)).toBe(false);
-		expect(isPoisonBubbling(6)).toBe(true);
-		expect(getPoisonBubbleCount(5, 40)).toBe(0);
-		expect(getPoisonBubbleCount(6, 40)).toBe(4);
+	it('starts bubbling poison at 3 counters and scales with severity', () => {
+		expect(isPoisonBubbling(2)).toBe(false);
+		expect(isPoisonBubbling(3)).toBe(true);
+		expect(getPoisonBubbleCount(2, 40)).toBe(0);
+		expect(getPoisonBubbleCount(3, 40)).toBe(4);
 		expect(getPoisonBubbleCount(10, 40)).toBe(12);
 		expect(getPoisonBubbleCount(15, 30)).toBe(12);
 	});

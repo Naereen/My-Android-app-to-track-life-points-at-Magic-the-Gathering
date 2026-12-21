@@ -424,7 +424,8 @@
 	}
 
 	/* Assurer que le contenu reste au-dessus du background */
-	.bg-rotated > *:not(.bg-rotated-overlay):not(.player-background):not(.danger-flames),
+	.bg-rotated
+		> *:not(.bg-rotated-overlay):not(.player-background):not(.danger-flames):not(.bubbling-poison),
 	.bg-rotated-horizontal
 		> *:not(.bg-rotated-horizontal-overlay):not(.player-background):not(.danger-flames):not(
 			.bubbling-poison

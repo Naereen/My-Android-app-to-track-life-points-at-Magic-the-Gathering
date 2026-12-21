@@ -428,15 +428,13 @@
 	></div>
 	{#if isLifeDanger && !isDead}
 		<DangerFlames
-			rotation={backgroundRotationForOrientation(orientation)}
 			lifeTotal={$players[index].lifeTotal}
 			poison={$players[index].poison ?? 0}
 			startingLifeTotal={$appSettings.startingLifeTotal}
 		/>
 	{/if}
-	{#if !isLifeInDanger && poisonCount >= 3 && !isDead}
+	{#if !isLifeDanger && poisonCount >= 3 && !isDead}
 		<BubblingPoison
-			rotation={backgroundRotationForOrientation(orientation)}
 			poison={poisonCount}
 			startingLifeTotal={$appSettings.startingLifeTotal}
 		/>

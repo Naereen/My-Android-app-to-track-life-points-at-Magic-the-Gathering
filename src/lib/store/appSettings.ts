@@ -264,7 +264,7 @@ export const getDangerPoisonThreshold = (poisonLethalLimit: number): number => {
 	return Math.ceil(poisonLethalLimit * 0.8);
 };
 
-export const POISON_BUBBLING_THRESHOLD = 6;
+export const POISON_BUBBLING_THRESHOLD = 3;
 
 export const isPoisonBubbling = (poison: number): boolean => {
 	return poison >= POISON_BUBBLING_THRESHOLD;
