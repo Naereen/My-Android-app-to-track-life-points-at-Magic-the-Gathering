@@ -63,13 +63,13 @@ describe('Achievements modal reactivity', () => {
 			'utf-8'
 		);
 
-		expect(notificationSource).toContain('Array(280)');
+		expect(notificationSource).toContain('Array(200)');
 		expect(notificationSource).toContain('nth-child(7n)');
 		expect(notificationSource).toContain('brightness(2)');
 		expect(notificationSource).toContain('@keyframes confetti-burst');
 	});
 
-	it('delays achievement title and description until 5 seconds after notification', () => {
+	it('delays achievement title and description until 2 seconds after notification', () => {
 		const notificationSource = readFileSync(
 			resolve(
 				process.cwd(),
@@ -204,6 +204,9 @@ describe('achievements', () => {
 		expect(get(wonAchievements)).not.toContain('negative_life_survival');
 
 		recordAchievementLifeChange(-1, true);
+		expect(get(wonAchievements)).not.toContain('negative_life_survival');
+
+		recordAchievementLifeChange(-1, true, true);
 		expect(get(wonAchievements)).toContain('negative_life_survival');
 
 		recordAchievementLifeChange(40, true);

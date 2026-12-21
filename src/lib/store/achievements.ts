@@ -433,7 +433,7 @@ export const recordAchievementElimination = (playerId: number, currentTurnIndex:
 	if (currentTurnIndex < 0 || playerId - 1 === currentTurnIndex) return;
 	turnEliminations.add(playerId);
 	unlockAchievement('first_blood');
-	if (turnEliminations.size >= 5) {
+	if (turnEliminations.size >= 4) {
 		unlockAchievement('no_mercy');
 	}
 	if (turnEliminations.size >= 3) {
@@ -560,15 +560,20 @@ export const recordAchievementRoturierPhase = (phase: 'culture' | 'recolte') => 
 export const recordAchievementLifeChange = (
 	lifeTotal: number,
 	isAlive = true,
+	allowNegativeLife = false,
 	explicitInfinite = lifeTotal === Infinity
 ) => {
 	if (explicitInfinite || lifeTotal === Infinity) unlockAchievement('infinite_life');
-	if (isAlive && lifeTotal < 0) unlockAchievement('negative_life_survival');
+	if (allowNegativeLife && isAlive && lifeTotal < 0) unlockAchievement('negative_life_survival');
 };
 
 export const recordAchievementInfiniteLife = () => unlockAchievement('infinite_life');
-export const recordAchievementNegativeLife = (lifeTotal: number, isAlive: boolean) => {
-	recordAchievementLifeChange(lifeTotal, isAlive);
+export const recordAchievementNegativeLife = (
+	lifeTotal: number,
+	isAlive: boolean,
+	allowNegativeLife = false
+) => {
+	recordAchievementLifeChange(lifeTotal, isAlive, allowNegativeLife);
 };
 
 export const recordAchievementDragAndDrop = () => unlockAchievement('player_panel_drag_drop');

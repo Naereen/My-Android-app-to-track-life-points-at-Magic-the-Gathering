@@ -2,82 +2,6 @@
 
 This guide lists every achievement in the app. Titles and descriptions below use the English localization.
 
-## Fast “god mode” unlock
-
-Achievements are persisted in browser or Android WebView `localStorage`.
-
-1. Open the app.
-2. Open the browser/WebView developer console.
-3. Run the script below.
-4. Reload the app.
-
-```js
-const ids = [
-	'first_blood',
-	'triple_threat',
-	'life_well_lived',
-	'sneaky_snake',
-	'turn_veteran',
-	'match_winner',
-	'phoenix_rising',
-	'glass_cannon',
-	'century_club',
-	'poison_professional',
-	'commander_veteran',
-	'monarch_maker',
-	'status_collector',
-	'turn_marathoner',
-	'ten_match_wins',
-	'no_mercy',
-	'perfect_draw',
-	'krarks_thumb',
-	'day_night_full_cycle',
-	'roturier_full_cycle',
-	'infinite_life',
-	'negative_life_survival',
-	'player_panel_drag_drop',
-	'game_log_undo',
-	'life_total_chart',
-	'turn_timers_stats',
-	'statistics_cleanup',
-	'p2p_connection',
-	'broadcast_relay_server',
-	'emblem_modal',
-	'dungeon_modal',
-	'dungeon_meeple_move',
-	'scryfall_search',
-	'scryfall_rulings',
-	'scryfall_editions',
-	'scryfall_legality',
-	'shogun_treachery_roles',
-	'vanguard_roles',
-	'bounty_claim',
-	'planechase_die',
-	'archenemy_scheme',
-	'turn_timer_overtime',
-	'game_timer_overtime',
-	'ring_level_4',
-	'speed_level_4'
-];
-
-const now = new Date().toISOString();
-localStorage.setItem('achievements', JSON.stringify(ids));
-localStorage.setItem(
-	'achievementUnlockDates',
-	JSON.stringify(Object.fromEntries(ids.map((id) => [id, now])))
-);
-location.reload();
-```
-
-To unlock only selected achievements, replace `ids` with a subset. To clear every achievement:
-
-```js
-localStorage.setItem('achievements', '[]');
-localStorage.setItem('achievementUnlockDates', '{}');
-localStorage.setItem('achievementProgress', '{}');
-location.reload();
-```
-
 ## Original combat achievements
 
 | Achievement         | Internal ID           | Normal unlock method                                          |
@@ -97,7 +21,7 @@ location.reload();
 | Status Collector    | `status_collector`    | Activate three different status effects during the same turn. |
 | Turn Marathoner     | `turn_marathoner`     | Reach 100 turns.                                              |
 | Tenfold Champion    | `ten_match_wins`      | Win 10 matches.                                               |
-| No Mercy            | `no_mercy`            | Eliminate five opponents during the same turn.                |
+| No Mercy            | `no_mercy`            | Eliminate four opponents during the same turn.                |
 | Perfect Draw        | `perfect_draw`        | Finish a match as a draw.                                     |
 
 ## New game-mode achievements
@@ -108,7 +32,7 @@ location.reload();
 | Day/Night Full Cycle                               | `day_night_full_cycle`   | Enable Day/Night mode, switch from Day to Night, then switch back to Day.                                                                                                                         |
 | Roturier Full Cycle                                | `roturier_full_cycle`    | Enable Roturier mode, switch Culture to Récolte, then back to Culture.                                                                                                                            |
 | To infinity and beyond                             | `infinite_life`          | Set or reach `+Infinity`/`+oo` life. The app unlock check requires the explicit infinite-life sentinel; raw JSON is never used to persist `Infinity`.                                             |
-| You're a real Platinum Angel, aren't you?          | `negative_life_survival` | Allow negative life, then reach a negative life total while the player is not eliminated.                                                                                                         |
+| You're a real Platinum Angel, aren't you?          | `negative_life_survival` | Enable the global “allow negative life” setting or the target player's per-player negative-life setting, then reach a negative life total while that player is not eliminated.                    |
 | Player Panel Drag & Drop                           | `player_panel_drag_drop` | Drag one player panel onto a different seat. Mere pointer-down or dragging to the same seat does not unlock it.                                                                                   |
 | Marty! We have to go back!                         | `game_log_undo`          | In Game History, undo the latest entry or restore a game-log point and thereby cancel later changes.                                                                                              |
 | Of course there are charts, who do you think I am? | `life_total_chart`       | Open the Life Chart button in Game History.                                                                                                                                                       |

@@ -1402,6 +1402,14 @@ export const setCommanderDamage = (
 
 	if (actualLifeDelta !== 0) {
 		setTempLifeDiff(playerId, actualLifeDelta > 0 ? 'add' : 'subtract', Math.abs(actualLifeDelta));
+		const updatedTarget = get(players).find((player) => player.id === playerId);
+		if (updatedTarget) {
+			recordAchievementLifeChange(
+				nextLifeTotal,
+				updatedTarget.isDead !== true,
+				canUseNegativeLife(updatedTarget, nextLifeTotal)
+			);
+		}
 	}
 
 	addGameHistoryEntry({
@@ -1469,6 +1477,14 @@ export const applyCommanderCombatDamage = (
 			)
 		);
 		setTempLifeDiff(playerId, actualLifeDelta > 0 ? 'add' : 'subtract', Math.abs(actualLifeDelta));
+		const updatedTarget = get(players).find((player) => player.id === playerId);
+		if (updatedTarget) {
+			recordAchievementLifeChange(
+				nextLifeTotal,
+				updatedTarget.isDead !== true,
+				canUseNegativeLife(updatedTarget, nextLifeTotal)
+			);
+		}
 	}
 
 	recordSnapshot(get(players));
@@ -1960,9 +1976,11 @@ export const setPlayerLifeTotal = (playerId: number, amount: number) => {
 
 	const newLifeTotal = get(players).find((player) => player.id === playerId)?.lifeTotal;
 	if (newLifeTotal !== undefined && newLifeTotal !== oldLifeTotal) {
+		const lifeAchievementTarget = get(players).find((player) => player.id === playerId);
 		recordAchievementLifeChange(
 			newLifeTotal,
-			get(players).find((player) => player.id === playerId)?.isDead !== true
+			lifeAchievementTarget?.isDead !== true,
+			lifeAchievementTarget ? canUseNegativeLife(lifeAchievementTarget, newLifeTotal) : false
 		);
 		if (amount > 0) {
 			recordAchievementLifeGain(
@@ -2038,7 +2056,11 @@ export const setPlayerLifeAbsolute = (playerId: number, value: number) => {
 	if (diff !== 0) {
 		const lifeChangedTarget = get(players).find((candidate) => candidate.id === playerId);
 		if (lifeChangedTarget) {
-			recordAchievementLifeChange(newLifeTotal, lifeChangedTarget.isDead !== true);
+			recordAchievementLifeChange(
+				newLifeTotal,
+				lifeChangedTarget.isDead !== true,
+				canUseNegativeLife(lifeChangedTarget, newLifeTotal)
+			);
 		}
 		if (diff > 0) {
 			recordAchievementLifeGain(
@@ -2206,7 +2228,11 @@ export const manageLifeTotal = (
 
 	const targetAfter = get(players).find((player) => player.id === playerId);
 	if (targetAfter && targetAfter.lifeTotal !== targetBefore.lifeTotal) {
-		recordAchievementLifeChange(targetAfter.lifeTotal, targetAfter.isDead !== true);
+		recordAchievementLifeChange(
+			targetAfter.lifeTotal,
+			targetAfter.isDead !== true,
+			canUseNegativeLife(targetAfter, targetAfter.lifeTotal)
+		);
 		if (type === 'add') {
 			recordAchievementLifeGain(
 				playerId,
