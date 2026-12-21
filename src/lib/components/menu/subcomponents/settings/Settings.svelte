@@ -78,6 +78,32 @@
 	let showFullscreenButton = false;
 	let isFullscreen = false;
 
+	const toggleSettingRowFromText = (node: HTMLElement) => {
+		const handleClick = (event: MouseEvent) => {
+			const target = event.target as Element | null;
+			if (!target) return;
+
+			if (target.closest('input, button, a, select, textarea, label')) return;
+
+			const row = target.closest<HTMLElement>('div.flex.items-center.justify-between');
+			if (!row) return;
+
+			const checkbox = row.querySelector<HTMLInputElement>('input[type="checkbox"]:not(:disabled)');
+			if (!checkbox) return;
+
+			event.preventDefault();
+			checkbox.click();
+		};
+
+		node.addEventListener('click', handleClick);
+
+		return {
+			destroy() {
+				node.removeEventListener('click', handleClick);
+			}
+		};
+	};
+
 	const updateFullscreenState = () => {
 		const webkitDocument = document as Document & {
 			webkitFullscreenElement?: Element | null;
@@ -122,7 +148,7 @@
 	onMount(() => {
 		const isCoarsePointer = window.matchMedia?.('(pointer: coarse)').matches ?? false;
 		const isMobileUa = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-		showFullscreenButton = !Capacitor.isNativePlatform() && (isCoarsePointer || isMobileUa);
+		showFullscreenButton = !Capacitor.isNativePlatform();  // && (isCoarsePointer || isMobileUa);
 
 		updateFullscreenState();
 		document.addEventListener('fullscreenchange', updateFullscreenState);
@@ -884,6 +910,7 @@
 	tabindex="-1"
 	role="region"
 	aria-label={$_('settings')}
+	use:toggleSettingRowFromText
 >
 	<!-- Sticky header -->
 	<div
@@ -998,7 +1025,7 @@
 		{/if}
 
 		{#if $appSettings.playerCount === 4}
-		<div class="px-4 pb-3">
+			<div class="px-4 pb-3">
 				<div class="flex gap-3 justify-center">
 					<div class="text-sm text-gray-400 mb-2">{$_('choose_4players_layout')}</div>
 				</div>
