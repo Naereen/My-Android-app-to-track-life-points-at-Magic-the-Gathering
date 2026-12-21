@@ -518,7 +518,9 @@
 						fromPlayerHorizontal={fromPlayerHorizontal}
 						fromMinimap={true}
 						fromPlayerDataModal={fromPlayerDataModal}
-						fallbackColor={colorToBg($players[tile.targetIndex]?.color ?? 'white')}
+						numberOfPlayers={numberOfPlayers}
+						layout={layout}
+						fallbackColor={$players[tile.targetIndex]?.backgroundImage ? 'black' : colorToBg($players[tile.targetIndex]?.color ?? 'black')}
 						objectPositionY={fromPlayerDataModal
 							? getMinimapVerticalObjectPosition(tile.rowStart, minimapRowCount)
 							: 'center'}

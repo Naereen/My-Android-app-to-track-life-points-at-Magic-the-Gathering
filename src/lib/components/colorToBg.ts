@@ -24,7 +24,7 @@ const nameToHex = (n: string) => {
 		case 'blue':
 			return '#0000BB';
 		case 'black':
-			return '#202020';
+			return '#000000';
 		case 'red':
 			return '#BB0000';
 		case 'green':

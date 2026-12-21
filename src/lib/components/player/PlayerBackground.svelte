@@ -15,6 +15,8 @@
 	export let fromPlayerHorizontal = false;
 	export let fromMinimap = false;
 	export let fromPlayerDataModal = false;
+	export let numberOfPlayers: number = 4;
+	export let layout: "" | "one-two-one" | "two-by-two" = "two-by-two";
 
 	let containerWidth = 0;
 	let containerHeight = 0;
@@ -29,6 +31,36 @@
 			return 0;
 		}
 
+		if (fromPlayerHorizontal && playerOrientation === 'up') {
+			if (minimapOrientation === 'right') {
+				return 0;
+			}
+			else if (minimapOrientation === 'left') {
+				return 0;
+			}
+			else if (minimapOrientation === 'up') {
+				return 0;
+			}
+			else if (minimapOrientation === 'down') {
+				return 0;
+			}
+		}
+
+		if (fromPlayerHorizontal && playerOrientation === 'down') {
+			if (minimapOrientation === 'right') {
+				return 0;
+			}
+			else if (minimapOrientation === 'left') {
+				return 0;
+			}
+			else if (minimapOrientation === 'up') {
+				return 0;
+			}
+			else if (minimapOrientation === 'down') {
+				return 0;
+			}
+		}
+
 		if (fromPlayerHorizontal && playerOrientation === 'right') {
 			if (minimapOrientation === 'right') {
 				return 0;
@@ -40,7 +72,7 @@
 				return 90;
 			}
 			else if (minimapOrientation === 'down') {
-				return -0;
+				return 0;
 			}
 		}
 
@@ -62,6 +94,30 @@
 	};
 
 	const getRenderedImagesStyle = () => {
+		let scaleFactor = 1.0;
+		if (numberOfPlayers === 3) {
+			scaleFactor = 1.5;
+		}
+		else if (numberOfPlayers === 4) {
+			if (layout === "one-two-one") {
+				scaleFactor = 2.15;
+			}
+			else if (layout === "two-by-two") {
+				scaleFactor = 1.65;
+			}
+		}
+		else if (numberOfPlayers === 5) {
+			scaleFactor = 2.15;
+		}
+		else if (numberOfPlayers === 6) {
+			scaleFactor = 2.30;
+		}
+		else if (numberOfPlayers === 7) {
+			scaleFactor = 2.45;
+		}
+		else if (numberOfPlayers === 8) {
+			scaleFactor = 2.60;
+		}
 		if (!fromMinimap || fromPlayerDataModal) {
 			return "rotate(0deg)";
 		}
@@ -70,12 +126,12 @@
 		}
 		if (fromPlayerHorizontal && playerOrientation === 'left') {
 			if (minimapOrientation === 'right' || minimapOrientation === 'left') {
-				return "rotate(-90deg) scale(2.15)";
+				return `rotate(-90deg) scale(${scaleFactor})`;
 			}
 		}
 		if (fromPlayerHorizontal && playerOrientation === 'right') {
 			if (minimapOrientation === 'right' || minimapOrientation === 'left') {
-				return "rotate(-90deg) scale(2.15)";
+				return `rotate(-90deg) scale(${scaleFactor})`;
 			}
 		}
 		return "rotate(0deg)";
@@ -91,7 +147,7 @@
 	bind:clientHeight={containerHeight}
 	style:background={fallbackColor}
 	aria-hidden="true"
-	style:transform={`rotate(${playerBackgroundDivRotation}deg)`}
+	style:transform={`scale(1.01) rotate(${playerBackgroundDivRotation}deg)`}
 >
 	{#if renderedImages.length > 0}
 	<div
