@@ -10,6 +10,9 @@ const modalSource = readFileSync(
 describe('Ring emblem overlay', () => {
 	it('only shows on the front face and keeps a continuously running pulse', () => {
 		expect(modalSource).toContain('isRingTemptsYouCard && currentFaceIndex === 0');
+		expect(modalSource).toContain('level === ringBearerLevel + 1');
+		expect(modalSource).toContain('setPlayerStatusNumeric(ringBearerTargetPlayer.id');
+		expect(modalSource).toContain('handleRingZoneClick(level)');
 		expect(modalSource).toContain('@keyframes ring-tempts-border-pulse');
 		expect(modalSource).toContain('animation: ring-tempts-border-pulse 2.4s ease-in-out infinite');
 		expect(modalSource).toContain('animation-play-state: running');
@@ -19,6 +22,20 @@ describe('Ring emblem overlay', () => {
 	it('pulses from intense red to orange', () => {
 		expect(modalSource).toContain('rgba(255, 45, 45, 1)');
 		expect(modalSource).toContain('rgba(255, 177, 67, 1)');
+	});
+
+	it('falls back to the maximum Ring level when no turn player is available', () => {
+		expect(modalSource).toContain('$appState.currentTurn >= 0');
+		expect(modalSource).toMatch(/activePlayers\.reduce\(/);
+		expect(modalSource).toContain('playerLevel > highestLevel');
+	});
+
+	it('supports exact level selection for both level-down and level-up zones', () => {
+		expect(modalSource).toContain('if (zoneLevel < ringBearerLevel)');
+		expect(modalSource).toContain('setRingLevel(zoneLevel)');
+		expect(modalSource).toContain('if (zoneLevel === ringBearerLevel)');
+		expect(modalSource).toContain('setRingLevel(ringBearerLevel - 1)');
+		expect(modalSource).toContain('if (zoneLevel === ringBearerLevel + 1)');
 	});
 
 	it('uses the exact normalized level geometry', () => {
@@ -31,6 +48,5 @@ describe('Ring emblem overlay', () => {
 		expect(modalSource).toContain('top: 66.774%');
 		expect(modalSource).toContain('height: 12.821%');
 		expect(modalSource).toContain('top: 79.808%');
-		expect(modalSource).toContain('height: 12.821%');
 	});
 });

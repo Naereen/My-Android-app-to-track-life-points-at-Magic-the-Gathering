@@ -2,7 +2,7 @@
 	import touchDragMeeple from '$lib/actions/touchDragMeeple';
 	import { appSettings } from '$lib/store/appSettings';
 	import { appState } from '$lib/store/appState';
-	import { players } from '$lib/store/player';
+	import { players, setPlayerStatusNumeric } from '$lib/store/player';
 	import {
 		emblemModalOpen,
 		emblemState,
@@ -34,7 +34,17 @@
 	$: currentFace = faces[currentFaceIndex] ?? null;
 	$: activePlayers = ($players ?? []).slice(0, $appSettings.playerCount);
 	$: activePlayer = $appState.currentTurn >= 0 ? ($players[$appState.currentTurn] ?? null) : null;
-	$: rawRingBearerLevel = activePlayer?.statusEffects?.ringBearer ?? 0;
+	$: ringBearerTargetPlayer =
+		activePlayer ??
+		activePlayers.reduce(
+			(highest, player) => {
+				const highestLevel = Number(highest?.statusEffects?.ringBearer ?? 0);
+				const playerLevel = Number(player.statusEffects?.ringBearer ?? 0);
+				return playerLevel > highestLevel ? player : highest;
+			},
+			null as App.Player.Data | null
+		);
+	$: rawRingBearerLevel = ringBearerTargetPlayer?.statusEffects?.ringBearer ?? 0;
 	$: ringBearerLevel = Math.min(
 		4,
 		Math.max(0, Number.isFinite(rawRingBearerLevel) ? Math.floor(rawRingBearerLevel) : 0)
@@ -318,6 +328,27 @@
 		if (!selected || faces.length <= 1) return;
 		currentFaceIndex = (currentFaceIndex + 1) % faces.length;
 	};
+
+	const setRingLevel = (targetLevel: number) => {
+		if (!ringBearerTargetPlayer) return;
+		const nextLevel = Math.min(4, Math.max(0, Math.floor(targetLevel)));
+		setPlayerStatusNumeric(ringBearerTargetPlayer.id, 'ringBearer', nextLevel);
+		vibrate(20);
+	};
+
+	const handleRingZoneClick = (zoneLevel: number) => {
+		if (zoneLevel < ringBearerLevel) {
+			setRingLevel(zoneLevel);
+			return;
+		}
+		if (zoneLevel === ringBearerLevel) {
+			setRingLevel(ringBearerLevel - 1);
+			return;
+		}
+		if (zoneLevel === ringBearerLevel + 1) {
+			setRingLevel(zoneLevel);
+		}
+	};
 </script>
 
 <div class="bg-black/80 absolute w-full h-full top-0 left-0 flex justify-center items-center z-50">
@@ -388,20 +419,21 @@
 								draggable="false"
 							/>
 
-							{#if isRingTemptsYouCard && currentFaceIndex === 0 && ringBearerLevel > 0}
-								<div
-									class="ring-tempts-level-overlay pointer-events-none absolute inset-0"
-									aria-hidden="true"
-								>
+							{#if isRingTemptsYouCard && currentFaceIndex === 0}
+								<div class="ring-tempts-level-overlay pointer-events-none absolute inset-0">
 									{#each [1, 2, 3, 4] as level}
-										{#if ringBearerLevel >= level}
-											<div
+										{#if ringBearerLevel >= level || level === ringBearerLevel + 1}
+											<button
+												type="button"
 												class="ring-tempts-level-zone"
+												class:ring-tempts-level-zone--inactive={level > ringBearerLevel}
 												class:ring-tempts-level-zone--level-1={level === 1}
 												class:ring-tempts-level-zone--level-2={level === 2}
 												class:ring-tempts-level-zone--level-3={level === 3}
 												class:ring-tempts-level-zone--level-4={level === 4}
-											></div>
+												on:click|stopPropagation={() => handleRingZoneClick(level)}
+												aria-label={`${$_('ring_bearer')}: ${ringBearerLevel}/${level}`}
+											></button>
 										{/if}
 									{/each}
 								</div>
@@ -566,6 +598,9 @@
 		position: absolute;
 		left: 6.5%;
 		right: 6.5%;
+		width: auto;
+		padding: 0;
+		pointer-events: auto;
 		border: 2px solid rgba(255, 214, 92, 0.95);
 		background: rgba(255, 188, 56, 0.16);
 		animation: ring-tempts-border-pulse 2.4s ease-in-out infinite;
@@ -579,6 +614,14 @@
 			0 0 18px rgba(255, 153, 24, 0.65);
 		border-radius: 3px;
 		isolation: isolate;
+	}
+
+	.ring-tempts-level-zone--inactive {
+		border-color: transparent;
+		background: transparent;
+		animation: none;
+		box-shadow: none;
+		filter: none;
 	}
 
 	@keyframes ring-tempts-border-pulse {
