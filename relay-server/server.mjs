@@ -17,6 +17,27 @@ const HTTPS_CERT_PATH = process.env.HTTPS_CERT_PATH;
 const PING_INTERVAL_MS = 15000;
 const MAX_BODY_SIZE = 1_000_000;
 
+const formatSocketPeer = (socket) => {
+	const address = socket?.remoteAddress || 'unknown-address';
+	const port = socket?.remotePort ? `:${socket.remotePort}` : '';
+	return `${address}${port}`;
+};
+
+const logIncomingRequest = (req, res) => {
+	const method = req.method || 'UNKNOWN';
+	const url = req.url || '/';
+	const peer = formatSocketPeer(req.socket);
+	const startedAt = Date.now();
+
+	console.log(`[relay] request ${method} ${url} from ${peer}`);
+	res.once('finish', () => {
+		const durationMs = Date.now() - startedAt;
+		console.log(
+			`[relay] response ${method} ${url} status=${res.statusCode} duration=${durationMs}ms from ${peer}`
+		);
+	});
+};
+
 let latestState = {
 	playerCount: 0,
 	currentTurn: -1,
@@ -81,6 +102,7 @@ const sendToAllClients = (data) => {
 const createServer = () => {
 	const requestHandler = (req, res) => {
 		const { method, url } = req;
+		logIncomingRequest(req, res);
 
 		if (!url) {
 			res.writeHead(400, { 'Content-Type': 'application/json' });
@@ -214,6 +236,15 @@ const createServer = () => {
 };
 
 const server = createServer();
+server.on('connection', (socket) => {
+	const peer = formatSocketPeer(socket);
+	console.log(`[relay] connection open from ${peer}`);
+
+	socket.once('close', () => {
+		console.log(`[relay] connection close from ${peer}`);
+	});
+});
+
 server.listen(PORT, HOST, () => {
 	const protocol = HTTPS_KEY_PATH && HTTPS_CERT_PATH ? 'https' : 'http';
 	console.log(`[relay] listening on ${protocol}://${HOST}:${PORT}`);
