@@ -1,7 +1,8 @@
 export type HorizontalSwipeDirection = 'left' | 'right';
+export type VerticalSwipeDirection = 'up' | 'down';
 
 export type SwipeDetail = {
-	direction: HorizontalSwipeDirection;
+	direction: HorizontalSwipeDirection | VerticalSwipeDirection;
 	deltaX: number;
 	deltaY: number;
 	elapsedMs: number;
@@ -20,7 +21,7 @@ export type SwipePoint = {
 	time: number;
 };
 
-export const PLAYER_DATA_PANELS = ['status_effects', 'commander', 'background'] as const;
+export const PLAYER_DATA_PANELS = ['background', 'status_effects', 'commander'] as const;
 
 export type PlayerDataPanel = (typeof PLAYER_DATA_PANELS)[number];
 
@@ -77,7 +78,7 @@ export const resolveSwipeDirection = (
 	threshold = 50,
 	dominanceRatio = 1.25,
 	flickVelocity = 0.35
-): HorizontalSwipeDirection | null => {
+): HorizontalSwipeDirection | VerticalSwipeDirection | null => {
 	const deltaX = end.x - start.x;
 	const deltaY = end.y - start.y;
 	const elapsedMs = Math.max(1, end.time - start.time);
@@ -87,8 +88,13 @@ export const resolveSwipeDirection = (
 	if (absoluteX < absoluteY * dominanceRatio) return null;
 	const velocity = absoluteX / elapsedMs;
 	if (absoluteX < threshold && velocity < flickVelocity) return null;
+	if (absoluteY < threshold && velocity < flickVelocity) return null;
 
-	return deltaX < 0 ? 'left' : 'right';
+	if (absoluteX > absoluteY) {
+		return deltaX < 0 ? 'left' : 'right';
+	} else {
+		return deltaY < 0 ? 'down' : 'up';
+	}
 };
 
 export const clampPanelIndex = (index: number, panelCount: number): number => {
@@ -99,9 +105,9 @@ export const clampPanelIndex = (index: number, panelCount: number): number => {
 export const getNextPanelIndex = (
 	currentIndex: number,
 	panelCount: number,
-	direction: HorizontalSwipeDirection
+	direction: HorizontalSwipeDirection | VerticalSwipeDirection
 ): number => {
-	const change = direction === 'left' ? 1 : -1;
+	const change = (direction === 'left' || direction === 'down') ? 1 : -1;
 	return clampPanelIndex(currentIndex + change, panelCount);
 };
 

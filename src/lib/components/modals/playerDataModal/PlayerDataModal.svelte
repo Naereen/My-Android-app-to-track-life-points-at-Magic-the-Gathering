@@ -45,6 +45,7 @@
 		swipe,
 		PLAYER_DATA_PANELS,
 		type HorizontalSwipeDirection,
+		type VerticalSwipeDirection,
 		type PlayerDataPanel
 	} from '$lib/actions/swipe';
 
@@ -61,10 +62,10 @@
 	};
 	let selectedColors: string[] = [];
 	let mode: PlayerDataPanel = 'status_effects';
-	let panelSlideDirection: 'left' | 'right' | 'none' = 'none';
+	let panelSlideDirection: 'left' | 'right' | 'up' | 'down' | 'none' = 'none';
 	const setPlayerDataMode = (
 		nextMode: PlayerDataPanel,
-		direction: 'left' | 'right' | 'none' = 'none'
+		direction: 'left' | 'right' | 'up' | 'down' | 'none' = 'none'
 	) => {
 		if (nextMode === mode) return;
 		panelSlideDirection = direction;
@@ -77,7 +78,7 @@
 		});
 	};
 
-	const navigatePlayerDataPanels = (direction: HorizontalSwipeDirection) => {
+	const navigatePlayerDataPanels = (direction: HorizontalSwipeDirection | VerticalSwipeDirection) => {
 		const availablePanels: PlayerDataPanel[] =
 			$appSettings.playerCount === 2
 				? PLAYER_DATA_PANELS.filter((panel) => panel !== 'commander')
@@ -86,7 +87,7 @@
 		if (currentIndex < 0) return;
 		const nextIndex = Math.max(
 			0,
-			Math.min(availablePanels.length - 1, currentIndex + (direction === 'left' ? 1 : -1))
+			Math.min(availablePanels.length - 1, currentIndex + ((direction === 'left' || direction === 'down') ? 1 : -1))
 		);
 		setPlayerDataMode(availablePanels[nextIndex], direction);
 	};
@@ -1243,7 +1244,9 @@
 			dominanceRatio: 1.25,
 			flickVelocity: 0.35
 		}}
-		class="bg-[#d8e5f7] max-w-3xl w-11/12 max-h-[85vh] opacity-100 rounded-[1.5rem] flex justify-center items-start text-black p-4 relative mt-4 overflow-auto player-data-swipe"
+		class="bg-[#d8e5f7] max-w-3xl w-11/12 max-h-[85vh] opacity-100 rounded-[1.5rem] flex justify-center items-start text-black p-4 relative mt-4 overflow-auto"
+		class:player-data-swipe-y-axis={modalPlayerOrientation === 'up' || modalPlayerOrientation === 'down'}
+		class:player-data-swipe-x-axis={modalPlayerOrientation === 'left' || modalPlayerOrientation === 'right'}
 		style={modalPanelStyle}
 		role="button"
 		on:keydown={() => null}
@@ -1492,8 +1495,8 @@
 							role="tabpanel"
 							aria-labelledby="player-data-tab-background"
 							class="mt-2 flex gap-2 items-center player-data-panel"
-							class:slide-left={panelSlideDirection === 'left'}
-							class:slide-right={panelSlideDirection === 'right'}
+							class:slide-left={panelSlideDirection === 'left' || panelSlideDirection == 'down'}
+							class:slide-right={panelSlideDirection === 'right' || panelSlideDirection == 'up'}
 						>
 							<button
 								class="px-3 py-1 rounded-full border"
@@ -1593,8 +1596,8 @@
 							role="tabpanel"
 							aria-labelledby="player-data-tab-status-effects"
 							class="mt-1 w-[95%] flex flex-col items-center text-center text-base player-data-panel"
-							class:slide-left={panelSlideDirection === 'left'}
-							class:slide-right={panelSlideDirection === 'right'}
+							class:slide-left={panelSlideDirection === 'left' || panelSlideDirection === 'down'}
+							class:slide-right={panelSlideDirection === 'right' || panelSlideDirection === 'up'}
 						>
 							<div class="grid grid-cols-2 gap-1 m-1 justify-left">
 								<label class="flex items-center gap-1"
@@ -2333,8 +2336,8 @@
 							role="tabpanel"
 							aria-labelledby="player-data-tab-commander"
 							class="mt-[-2] flex flex-col items-center justify-center text-center border-t pt-[-2] pb-[-8] mb-[-8] player-data-panel"
-							class:slide-left={panelSlideDirection === 'left'}
-							class:slide-right={panelSlideDirection === 'right'}
+							class:slide-left={panelSlideDirection === 'left' || panelSlideDirection === 'down'}
+							class:slide-right={panelSlideDirection === 'right' || panelSlideDirection === 'up'}
 						>
 							<div
 								class="flex items-center justify-center overflow-visible"
@@ -2477,18 +2480,24 @@
 	</div>
 
 	<style>
-		.player-data-swipe {
-			touch-action: pan-y;
-			-webkit-user-select: none;
-			user-select: none;
+		.player-data-swipe-y-axis {
+			touch-action: pan-x pan-y;
+			/* -webkit-user-select: none; */
+			/* user-select: none; */
+		}
+
+		.player-data-swipe-x-axis {
+			touch-action: pan-x;
+			/* -webkit-user-select: none; */
+			/* user-select: none; */
 		}
 
 		.player-data-panel.slide-left {
-			animation: player-panel-from-right 180ms ease-out both;
+			animation: player-panel-from-right 500ms ease-out both;
 		}
 
 		.player-data-panel.slide-right {
-			animation: player-panel-from-left 180ms ease-out both;
+			animation: player-panel-from-left 500ms ease-out both;
 		}
 
 		@keyframes player-panel-from-right {
