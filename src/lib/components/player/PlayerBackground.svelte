@@ -30,36 +30,13 @@
 		let scaleFactor = 1.0;
 		// FIXME: adapt the values of the scaleFactor!
 		if (fromMinimap && !fromPlayerDataModal) {
-			/*
-			if (numberOfPlayers === 3) {
-				scaleFactor = 1.25;
-			}
-			else if (numberOfPlayers === 4) {
-				if (layout === "one-two-one") {
-					scaleFactor = 2.0;
+			if (fromPlayerHorizontal) {
+				if ((rotation === -90 || rotation === 90)) {
+					scaleFactor = 2.10;
 				}
-				else if (layout === "two-by-two") {
-					scaleFactor = 1.65;
+				else {
+					scaleFactor = 1.00;
 				}
-			}
-			else if (numberOfPlayers === 5) {
-				scaleFactor = 2.15;
-			}
-			else if (numberOfPlayers === 6) {
-				scaleFactor = 2.30;
-			}
-			else if (numberOfPlayers === 7) {
-				scaleFactor = 2.45;
-			}
-			else if (numberOfPlayers === 8) {
-				scaleFactor = 2.60;
-			}
-			*/
-			if (!fromPlayerHorizontal) {
-				scaleFactor = 1.00;
-			}
-			if (fromPlayerHorizontal && (rotation === -90 || rotation === 90)) {
-				scaleFactor = 1.45;
 			}
 		}
 
@@ -142,6 +119,7 @@
 		else if (numberOfPlayers === 8) {
 			scaleFactor = 2.60;
 		}
+		// scaleFactor = 1.0;
 
 		if (!fromMinimap || fromPlayerDataModal) {
 			return "rotate(0deg)";
@@ -160,29 +138,29 @@
 		}
 		if (playerOrientation === 'up') {
 			if (!fromPlayerHorizontal && (minimapOrientation === 'up' || minimapOrientation === 'down')) {
-				return `rotate(0deg) scale(1)`;
+				return `rotate(0deg) scale(${scaleFactor})`;
 			}
 			else if (minimapOrientation === 'left') {
-				return `rotate(90deg) scale(1)`;
+				return `rotate(90deg) scale(${scaleFactor})`;
 			}
 			else if (minimapOrientation === 'right') {
-				return `rotate(-90deg) scale(1)`;
+				return `rotate(-90deg) scale(${scaleFactor})`;
 			}
 		}
 		if (playerOrientation === 'down') {
 			if (!fromPlayerHorizontal && (minimapOrientation === 'up' || minimapOrientation === 'down')) {
-				return `rotate(0deg) scale(1)`;
+				return `rotate(0deg) scale(${scaleFactor})`;
 			}
 			else if (minimapOrientation === 'left') {
-				return `rotate(-90deg) scale(1)`;
+				return `rotate(-90deg) scale(${scaleFactor})`;
 			}
 			else if (minimapOrientation === 'right') {
-				return `rotate(90deg) scale(1)`;
+				return `rotate(90deg) scale(${scaleFactor})`;
 			}
 		}
 		if (!fromPlayerHorizontal && playerOrientation === 'down') {
 			if (minimapOrientation === 'up' || minimapOrientation === 'down') {
-				return `rotate(-90deg) scale(1)`;
+				return `rotate(-90deg) scale(${scaleFactor})`;
 			}
 		}
 		return "rotate(0deg)";

@@ -715,7 +715,7 @@
 											class:-rotate-180={orientation === 'left' &&
 												$players[index].lifeTotal !== Infinity}
 											class:opacity-25={isDead}
-											style="text-shadow: 0 0 40px black;"
+											style="text-shadow: 2px 2px 3px rgba(0, 0, 0, 1), -2px -2px 3px rgba(0, 0, 0, 1), 2px -2px 3px rgba(0, 0, 0, 1), -2px 2px 3px rgba(0, 0, 0, 1), 0 0 40px rgba(0, 0, 0, 1);"
 											><LifeTotalValue
 												value={$players[index].lifeTotal}
 												underline={$appSettings.underlineSixAndNine}

@@ -378,6 +378,14 @@
 	$: minimapGridStyle = `grid-template-rows: repeat(${minimapRowCount}, minmax(0, 1fr)); grid-template-columns: repeat(${minimapColCount}, minmax(0, 1fr));`;
 	$: minimapContainerClass = `pointer-events-auto overflow-hidden rounded-md border border-black/70 p-0.5 ${backgroundClass}`;
 
+	// FIXME: adapt the values of the center/left/right or center/top/bottom positions of the images!
+	$: objectPositionY = fromPlayerDataModal
+		? 'center'
+		: fromPlayerHorizontal ? 'center' : 'center';
+	$: objectPositionX = fromPlayerDataModal
+		? 'center'
+		: fromPlayerHorizontal ? 'center' : 'center';
+
 	$: getTileBackgroundRotation = (targetIndex: number): number => {
 		const seatOrientation = seatOrientations[targetIndex] ?? 'up';
 		return getRelativeBackgroundRotation(
@@ -587,8 +595,8 @@
 						fallbackColor={$players[tile.targetIndex]?.backgroundImage
 							? 'black'
 							: colorToBg($players[tile.targetIndex]?.color ?? 'black')}
-						objectPositionY={getMinimapVerticalObjectPosition(tile.rowStart, minimapRowCount)}
-						objectPositionX={getMinimapHorizontalObjectPosition(tile.rowStart, minimapRowCount)}
+						objectPositionY={objectPositionY}
+						objectPositionX={objectPositionX}
 					/>
 					{#if fromPlayerDataModal && isPartnerSourcePlayer(tile.targetIndex)}
 						<span

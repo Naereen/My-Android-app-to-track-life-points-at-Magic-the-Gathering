@@ -622,7 +622,7 @@
 										class:-translate-y-5={$appSettings.playerCount === 6 ||
 											$appSettings.playerCount === 5}
 										class:-translate-y-4={$appSettings.playerCount === 4}
-										style="text-shadow: 0 0 40px black;"
+										style="text-shadow: 2px 2px 3px rgba(0, 0, 0, 1), -2px -2px 3px rgba(0, 0, 0, 1), 2px -2px 3px rgba(0, 0, 0, 1), -2px 2px 3px rgba(0, 0, 0, 1), 0 0 40px rgba(0, 0, 0, 1);"
 										><LifeTotalValue
 											value={$players[index].lifeTotal}
 											underline={$appSettings.underlineSixAndNine}
