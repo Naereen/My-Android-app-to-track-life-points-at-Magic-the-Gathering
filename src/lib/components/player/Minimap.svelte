@@ -13,6 +13,7 @@
 		backgroundRotationForOrientation,
 		getMinimapParentRotation,
 		getMinimapVerticalObjectPosition,
+		getMinimapHorizontalObjectPosition,
 		getRelativeBackgroundRotation,
 		getSplitSideFromPointer
 	} from './playerBackground';
@@ -202,23 +203,57 @@
 		}
 	};
 
-	const getThreePlayerViewerMatrix = (viewerIndex: number, threePlayerLayout: 'inverted' | 'classic' = 'classic', fromPlayerDataModal: boolean = false): MinimapMatrix => {
-		if (fromPlayerDataModal || threePlayerLayout === 'classic') {
-			if (viewerIndex === 1)
+	const getThreePlayerViewerMatrix = (viewerIndex: number, threePlayerLayout: 'inverted' | 'classic' = 'classic', fromPlayerDataModal: boolean = false, orientation: App.Player.Orientation = 'up'): MinimapMatrix => {
+		if (threePlayerLayout === 'classic') {
+			if (fromPlayerDataModal) {
+				if (viewerIndex === 1)
+					return [
+						[2, 0],
+						[1, 0]
+					];
+				if (viewerIndex === 2)
+					return [
+						[0, 1],
+						[0, 2]
+					];
 				return [
-					[1, 0],
-					[2, 0]
+					[1, 2],
+					[0, 0]
 				];
-			if (viewerIndex === 2)
+			}
+			else {
+				if (viewerIndex === 1)
+					return [
+						[1, 0],
+						[2, 0]
+					];
+				if (viewerIndex === 2)
+					return [
+						[2, 0],
+						[1, 0]
+					];
 				return [
-					[2, 0],
-					[1, 0]
+					[1, 2],
+					[0, 0]
 				];
-			return [
-				[1, 2],
-				[0, 0]
-			];
+			}
 		} else {
+			if (fromPlayerDataModal) {
+				if (viewerIndex === 1)
+					return [
+						[1, 2],
+						[1, 0]
+					];
+				if (viewerIndex === 2)
+					return [
+						[0, 1],
+						[2, 1]
+					];
+				return [
+					[1, 1],
+					[0, 2]
+				];
+			}
 			if (viewerIndex === 1)
 				return [
 					[2, 0],
@@ -277,8 +312,8 @@
 
 	$: canonicalMatrix = getCanonicalSeatMatrix(numberOfPlayers, layout);
 	$: minimapMatrix =
-		(numberOfPlayers === 3) && !fromPlayerDataModal
-			? getThreePlayerViewerMatrix(playerIndex, $appSettings.threePlayerLayout, fromPlayerDataModal)
+		(numberOfPlayers === 3)
+			? getThreePlayerViewerMatrix(playerIndex, $appSettings.threePlayerLayout, fromPlayerDataModal, orientation)
 			: rotateForViewer(canonicalMatrix, orientation, fromPlayerDataModal);
 	$: minimapRowCount = minimapMatrix.length;
 	$: minimapColCount = minimapMatrix[0]?.length ?? 1;
@@ -538,9 +573,8 @@
 						numberOfPlayers={numberOfPlayers}
 						layout={layout}
 						fallbackColor={$players[tile.targetIndex]?.backgroundImage ? 'black' : colorToBg($players[tile.targetIndex]?.color ?? 'black')}
-						objectPositionY={fromPlayerDataModal
-							? getMinimapVerticalObjectPosition(tile.rowStart, minimapRowCount)
-							: 'center'}
+						objectPositionY={fromPlayerDataModal ? getMinimapVerticalObjectPosition(tile.rowStart, minimapRowCount) : 'top'}
+						objectPositionX={fromPlayerDataModal ? getMinimapHorizontalObjectPosition(tile.rowStart, minimapRowCount) : 'center'}
 					/>
 					{#if fromPlayerDataModal && isPartnerSourcePlayer(tile.targetIndex)}
 						<span

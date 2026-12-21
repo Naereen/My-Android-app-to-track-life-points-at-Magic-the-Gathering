@@ -80,6 +80,15 @@ export const getMinimapVerticalObjectPosition = (
 	return 'top';
 };
 
+export const getMinimapHorizontalObjectPosition = (
+	rowStart: number,
+	rowCount: number
+): 'left' | 'center' | 'right' => {
+	void rowStart;
+	void rowCount;
+	return 'center';
+};
+
 export const getCommanderMinimapHeightRem = (
 	orientation: App.Player.Orientation,
 	scale: number

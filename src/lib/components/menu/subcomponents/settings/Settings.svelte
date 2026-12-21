@@ -958,7 +958,9 @@
 		{#if $appSettings.playerCount === 3}
 			<div class="px-4 pb-3">
 				<div class="flex gap-3 justify-center">
-					<div class="text-sm text-gray-400 mb-2">{$_('choose_3players_layout')}</div>
+					<div class="text-sm text-gray-400 mb-2">
+						{$_('choose_3players_layout')}
+					</div>
 				</div>
 				<div class="flex gap-3 justify-center">
 					<button
@@ -989,7 +991,7 @@
 								<div class="bg-gray-600 w-1/2 rounded-sm" />
 							</div>
 						</div>
-						<div class="mt-1 text-xs text-gray-300">1 / 2</div>
+						<div class="mt-1 text-xs text-gray-300">1 / 2 (exp.)</div>
 					</button>
 				</div>
 			</div>

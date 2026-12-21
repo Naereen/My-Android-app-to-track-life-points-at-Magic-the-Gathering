@@ -31,7 +31,7 @@
 		// FIXME: adapt the values of the scaleFactor!
 		if (fromMinimap && !fromPlayerDataModal) {
 			if (numberOfPlayers === 3) {
-				scaleFactor = 1.15;
+				scaleFactor = 1.25;
 			}
 			else if (numberOfPlayers === 4) {
 				if (layout === "one-two-one") {
@@ -59,65 +59,20 @@
 			return `rotate(0deg) scale(${scaleFactor})`;
 		}
 
-		if (!fromPlayerHorizontal && playerOrientation === 'up') {
-			if (minimapOrientation === 'right') {
-				return `rotate(0deg) scale(${scaleFactor})`;
-			}
-			else if (minimapOrientation === 'left') {
-				return `rotate(0deg) scale(${scaleFactor})`;
-			}
-			else if (minimapOrientation === 'up') {
-				return `rotate(0deg) scale(${scaleFactor})`;
-			}
-			else if (minimapOrientation === 'down') {
-				return `rotate(0deg) scale(${scaleFactor})`;
-			}
+		if (rotation === 0) {
+			if (fromPlayerHorizontal) return `rotate(0deg) scale(${scaleFactor})`;
+			return `rotate(0deg) scale(${scaleFactor})`;
+		}
+		if (rotation === 180) {
+			return `rotate(0deg) scale(${scaleFactor})`;
+		}
+		if (rotation === 90) {
+			return `rotate(0deg) scale(${scaleFactor})`;
+		}
+		if (rotation === -90) {
+			return `rotate(0deg) scale(${scaleFactor})`;
 		}
 
-		if (!fromPlayerHorizontal && playerOrientation === 'down') {
-			if (minimapOrientation === 'right') {
-				return `rotate(90deg) scale(${scaleFactor})`;
-			}
-			else if (minimapOrientation === 'left') {
-				return `rotate(90deg) scale(${scaleFactor})`;
-			}
-			else if (minimapOrientation === 'up') {
-				return `rotate(90deg) scale(${scaleFactor})`;
-			}
-			else if (minimapOrientation === 'down') {
-				return `rotate(90deg) scale(${scaleFactor})`;
-			}
-		}
-
-		if (fromPlayerHorizontal && playerOrientation === 'right') {
-			if (minimapOrientation === 'right') {
-				return `rotate(0deg) scale(${scaleFactor})`;
-			}
-			else if (minimapOrientation === 'left') {
-				return `rotate(180deg) scale(${scaleFactor})`;
-			}
-			else if (minimapOrientation === 'up') {
-				return `rotate(0deg) scale(${scaleFactor})`;
-			}
-			else if (minimapOrientation === 'down') {
-				return `rotate(0deg) scale(${scaleFactor})`;
-			}
-		}
-
-		if (fromPlayerHorizontal && playerOrientation === 'left') {
-			if (minimapOrientation === 'right') {
-				return `rotate(0deg) scale(${scaleFactor})`;
-			}
-			else if (minimapOrientation === 'left') {
-				return `rotate(180deg) scale(${scaleFactor})`;
-			}
-			else if (minimapOrientation === 'up') {
-				return `rotate(0deg) scale(${scaleFactor})`;
-			}
-			else if (minimapOrientation === 'down') {
-				return `rotate(0deg) scale(${scaleFactor})`;
-			}
-		}
 		return `rotate(0deg) scale(${scaleFactor})`;
 	};
 
@@ -175,6 +130,17 @@
 				return `rotate(-90deg) scale(1.1)`;
 			}
 		}
+		if (playerOrientation === 'down') {
+			if (!fromPlayerHorizontal && (minimapOrientation === 'up' || minimapOrientation === 'down')) {
+				return `rotate(0deg) scale(1)`;
+			}
+			else if (minimapOrientation === 'left') {
+				return `rotate(-90deg) scale(1.1)`;
+			}
+			else if (minimapOrientation === 'right') {
+				return `rotate(90deg) scale(1.1)`;
+			}
+		}
 		if (!fromPlayerHorizontal && playerOrientation === 'down') {
 			if (minimapOrientation === 'up' || minimapOrientation === 'down') {
 				return `rotate(-90deg) scale(1)`;
@@ -185,6 +151,12 @@
 
 	$: playerBackgroundDivTransformStyle = getPlayerBackgoundDivTransformStyle();
 	$: renderedImagesStyle = getRenderedImagesStyle();
+
+	// a function that truncates a string to just the initial
+	const getInitial = (name: string) => {
+		if (!name || name.length === 0) return '';
+		return name.charAt(0).toUpperCase();
+	};
 </script>
 
 <div
@@ -204,6 +176,11 @@
 		>
 			{#each renderedImages as image}
 				<div class="player-background__image">
+					<!-- <span style="font-size: 0.5rem;">
+						{getInitial(playerOrientation)} /
+						{getInitial(minimapOrientation)} /
+						{rotation}°
+					</span> -->
 					<img
 						src={image}
 						alt=""
