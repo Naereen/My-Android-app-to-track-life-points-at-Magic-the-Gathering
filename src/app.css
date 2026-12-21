@@ -77,6 +77,13 @@
 	}
 
 	/* Larger font size on larger screens */
+	@media (min-width: 481px) and (max-width: 599px) {
+		html {
+			font-size: medium;
+		}
+	}
+
+	/* Larger font size on larger screens */
 	@media (min-width: 600px) {
 		html {
 			font-size: normal;
