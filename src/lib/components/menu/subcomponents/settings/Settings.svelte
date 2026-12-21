@@ -1193,7 +1193,7 @@
 					on:contextmenu|preventDefault
 					draggable="false"
 				>
-					<span class="text-xl">{isFullscreen ? '🗗' : '⛶'}</span>
+					<span class="text-xl">{isFullscreen ? '🪟' : '⛶'}</span>
 					<span class="text-base font-medium">
 						{isFullscreen
 							? $_('exit_fullscreen') || 'Exit fullscreen'
