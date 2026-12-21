@@ -63,7 +63,7 @@
 			if (fromPlayerHorizontal) {
 				if (minimapOrientation === 'up') return `rotate(0deg) scale(${scaleFactor})`;
 				else if (minimapOrientation === 'down') return `rotate(0deg) scale(${scaleFactor})`;
-				else if (minimapOrientation === 'left') return `rotate(-90deg) scale(${scaleFactor})`;
+				else if (minimapOrientation === 'left') return `rotate(180deg) scale(${scaleFactor})`;
 				else if (minimapOrientation === 'right') return `rotate(0deg) scale(${scaleFactor})`;
 			}
 			return `rotate(0deg) scale(${scaleFactor})`;
@@ -73,7 +73,7 @@
 				if (minimapOrientation === 'up') return `rotate(0deg) scale(${scaleFactor})`;
 				else if (minimapOrientation === 'down') return `rotate(0deg) scale(${scaleFactor})`;
 				else if (minimapOrientation === 'left') return `rotate(0deg) scale(${scaleFactor})`;
-				else if (minimapOrientation === 'right') return `rotate(90deg) scale(${scaleFactor})`;
+				else if (minimapOrientation === 'right') return `rotate(0deg) scale(${scaleFactor})`;
 			}
 			return `rotate(0deg) scale(${scaleFactor})`;
 		}
@@ -82,7 +82,7 @@
 				if (minimapOrientation === 'up') return `rotate(180deg) scale(${scaleFactor})`;
 				else if (minimapOrientation === 'down') return `rotate(90deg) scale(${scaleFactor})`;
 				else if (minimapOrientation === 'left') return `rotate(180deg) scale(${scaleFactor})`;
-				else if (minimapOrientation === 'right') return `rotate(90deg) scale(${scaleFactor})`;
+				else if (minimapOrientation === 'right') return `rotate(0deg) scale(${scaleFactor})`;
 			} else {
 				if (minimapOrientation === 'up') return `rotate(0deg) scale(${scaleFactor})`;
 				else if (minimapOrientation === 'down') return `rotate(90deg) scale(${scaleFactor})`;
@@ -94,10 +94,9 @@
 			if (fromPlayerHorizontal) {
 				if (minimapOrientation === 'up') return `rotate(0deg) scale(${scaleFactor})`;
 				else if (minimapOrientation === 'down') return `rotate(0deg) scale(${scaleFactor})`;
-				else if (minimapOrientation === 'left') return `rotate(90deg) scale(${scaleFactor})`;
+				else if (minimapOrientation === 'left') return `rotate(0deg) scale(${scaleFactor})`;
 				else if (minimapOrientation === 'right') return `rotate(90deg) scale(${scaleFactor})`;
 			} else {
-
 				if (minimapOrientation === 'up') return `rotate(0deg) scale(${scaleFactor})`;
 				else if (minimapOrientation === 'down') return `rotate(90deg) scale(${scaleFactor})`;
 				else if (minimapOrientation === 'left') return `rotate(0deg) scale(${scaleFactor})`;
