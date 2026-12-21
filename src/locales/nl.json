@@ -320,6 +320,7 @@
 	"emblem_tap_next_face": "Tik om de achterkant te tonen.",
 	"emblem_tap_close": "Tik om te sluiten.",
 	"emblem_dungeon_reset": "Alle markeringen resetten",
+	"emblem_dungeon_drag_hint_summary": "Hoe markeringen te verplaatsen",
 	"emblem_dungeon_drag_hint": "Houd een markering ingedrukt en sleep die vervolgens ergens op de dungeon-afbeelding. Als die nog nooit is verplaatst, staat die al op een standaardplek. De positie wordt per speler en per dungeon opgeslagen.",
 	"emblem_dungeon_legend": "Legenda",
 	"emblem_no_image": "Geen afbeelding beschikbaar voor dit emblem.",

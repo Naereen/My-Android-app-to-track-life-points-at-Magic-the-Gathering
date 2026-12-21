@@ -320,6 +320,7 @@
 	"emblem_tap_next_face": "Arka yüzü göstermek için dokunun.",
 	"emblem_tap_close": "Kapatmak için dokunun.",
 	"emblem_dungeon_reset": "Tüm işaretleri sıfırla",
+	"emblem_dungeon_drag_hint_summary": "İşaretçiler nasıl hareket ettirilir",
 	"emblem_dungeon_drag_hint": "Bir işarete uzun basın, ardından onu zindan görselinde istediğiniz yere sürükleyin. Daha önce hiç taşınmadıysa zaten varsayılan bir konumda başlar. Konum oyuncu ve zindan bazında kaydedilir.",
 	"emblem_dungeon_legend": "Açıklama",
 	"emblem_no_image": "Bu amblem için görsel yok.",

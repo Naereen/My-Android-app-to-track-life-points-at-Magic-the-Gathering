@@ -320,6 +320,7 @@
 	"emblem_tap_next_face": "タップして裏面を表示。",
 	"emblem_tap_close": "タップして閉じる。",
 	"emblem_dungeon_reset": "すべてのマーカーをリセット",
+	"emblem_dungeon_drag_hint_summary": "マーカーの移動方法",
 	"emblem_dungeon_drag_hint": "マーカーを長押しして、ダンジョン画像内の好きな場所へドラッグしてください。位置はプレイヤーごと・ダンジョンごとに保存されます。",
 	"emblem_dungeon_legend": "凡例",
 	"emblem_no_image": "この紋章の画像はありません。",

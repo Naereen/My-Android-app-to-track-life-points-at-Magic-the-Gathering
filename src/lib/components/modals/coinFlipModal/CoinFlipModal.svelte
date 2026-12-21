@@ -56,22 +56,24 @@
 
 	const flipCoins = () => {
 		vibrate(20);
-		coinFlipStore.flipCoins();
 		// Play different sounds based on the number of coins flipped.
-		// Wait after the animation is finished, before playing these sounds, to avoid overlapping with the coin flip animation sound.
+		if (totalCoins === 1) {
+			playSingleCoinSound();
+		} else {
+			playManyCoinsSound();
+		}
+		// Delay on the animation after the sound is finished, to avoid overlapping with the coin flip animation sound.
 		setTimeout(() => {
-			if (totalCoins === 1) {
-				playSingleCoinSound();
-			} else {
-				playManyCoinsSound();
-			}
-		}, 1000);
+			coinFlipStore.flipCoins();
+		}, totalCoins === 1 ? 0 : 1500);
 	};
 
 	const flipUntilLose = (call: 'H' | 'T') => {
 		vibrate(20);
 		playManyCoinsSound();
-		coinFlipStore.flipUntilLose(call);
+		setTimeout(() => {
+			coinFlipStore.flipUntilLose(call);
+		}, 2000);
 	};
 
 	const resetStats = () => {
@@ -91,7 +93,7 @@
 		aria-label={$_('coin_flip_tracker_close') || 'Close coin flip tracker'}
 	></button>
 	<div
-		class="relative z-10 flex max-h-[80vh] w-full max-w-[28rem] flex-col overflow-hidden rounded-[2rem] border border-amber-200/20 bg-slate-950 text-white shadow-[0_30px_80px_rgba(0,0,0,0.6)]"
+		class="relative z-10 flex max-h-[85vh] w-full max-w-[28rem] flex-col overflow-hidden rounded-[2rem] border border-amber-200/20 bg-slate-950 text-white shadow-[0_30px_80px_rgba(0,0,0,0.6)]"
 		role="dialog"
 		aria-modal="true"
 	>

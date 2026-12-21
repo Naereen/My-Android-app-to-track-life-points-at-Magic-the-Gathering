@@ -320,6 +320,7 @@
 	"emblem_tap_next_face": "点击以显示背面。",
 	"emblem_tap_close": "点击关闭。",
 	"emblem_dungeon_reset": "重置所有标记",
+	"emblem_dungeon_drag_hint_summary": "如何移动标记",
 	"emblem_dungeon_drag_hint": "长按一个标记，然后将其拖到地下城图片上的任意位置。如果它从未被移动过，它会默认位于预设位置。位置会按玩家和地下城分别保存。",
 	"emblem_dungeon_legend": "图例",
 	"emblem_no_image": "此徽记没有可用图片。",

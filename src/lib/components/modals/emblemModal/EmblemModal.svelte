@@ -592,17 +592,22 @@
 						<div
 							class="mt-1 w-full rounded-xl border border-white/10 bg-black/35 px-3 py-2 text-center text-[11px] leading-snug text-gray-200"
 						>
-							{$_('emblem_dungeon_drag_hint')}
+							<details>
+								<summary>
+									{$_('emblem_dungeon_drag_hint_summary')}
+								</summary>
+								{$_('emblem_dungeon_drag_hint')}
+							</details>
 						</div>
 
 						<div
 							class="mt-1 w-full rounded-xl border border-white/10 bg-black/35 px-3 py-2 text-[11px] text-gray-200"
 						>
-							<div
+							<!-- <div
 								class="mb-1.5 text-center text-[10px] font-semibold uppercase tracking-wide text-gray-400"
 							>
 								{$_('emblem_dungeon_legend')}
-							</div>
+							</div> -->
 							<div class="flex flex-wrap justify-center gap-x-4 gap-y-1.5">
 								{#each activePlayers as player, index (player.id)}
 									<div class="flex items-center gap-1.5">

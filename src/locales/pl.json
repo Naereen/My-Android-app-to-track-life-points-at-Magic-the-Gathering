@@ -320,6 +320,7 @@
 	"emblem_tap_next_face": "Dotknij, aby pokazać odwrotną stronę.",
 	"emblem_tap_close": "Dotknij, aby zamknąć.",
 	"emblem_dungeon_reset": "Zresetuj wszystkie znaczniki",
+	"emblem_dungeon_drag_hint_summary": "Jak przesuwać znaczniki",
 	"emblem_dungeon_drag_hint": "Przytrzymaj znacznik, a następnie przeciągnij go w dowolne miejsce na obrazie lochu. Jeśli nigdy nie był przesuwany, już znajduje się w domyślnym miejscu. Pozycja jest zapisywana osobno dla każdego gracza i każdego lochu.",
 	"emblem_dungeon_legend": "Legenda",
 	"emblem_no_image": "Brak obrazu dla tego emblematu.",

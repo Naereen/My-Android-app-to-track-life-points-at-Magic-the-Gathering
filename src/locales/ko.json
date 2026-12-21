@@ -320,6 +320,7 @@
 	"emblem_tap_next_face": "뒷면을 보려면 탭하세요.",
 	"emblem_tap_close": "닫으려면 탭하세요.",
 	"emblem_dungeon_reset": "모든 마커 초기화",
+	"emblem_dungeon_drag_hint_summary": "마커 이동 방법",
 	"emblem_dungeon_drag_hint": "마커를 길게 누른 뒤 던전 이미지의 원하는 위치로 드래그하세요. 한 번도 이동하지 않았다면 이미 기본 위치에 있습니다. 위치는 플레이어별, 던전별로 저장됩니다.",
 	"emblem_dungeon_legend": "범례",
 	"emblem_no_image": "이 엠블럼에는 사용할 수 있는 이미지가 없습니다.",
