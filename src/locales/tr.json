@@ -382,6 +382,8 @@
 	"enter_fullscreen": "Tam ekrana geç",
 	"exit_fullscreen": "Tam ekrandan çık",
 	"additional_checkboxes_settings": "Ek seçenekler",
+	"one_player_mode": "Tek oyuncu modu",
+	"one_player_mode_help": "Kamera modu: Tüm oyun ayarlarını koruyarak ekranda tek bir oyuncuya odaklanır.",
 	"allow_negative_life": "Negatif cana izin ver",
 	"allow_negative_life_help": "Can ≤ 0 olduğunda oyuncu ölü olarak işaretlenmez",
 	"allow_negative_life_global": "Negatif cana izin ver (genel)",

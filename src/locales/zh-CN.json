@@ -382,6 +382,8 @@
 	"enter_fullscreen": "进入全屏",
 	"exit_fullscreen": "退出全屏",
 	"additional_checkboxes_settings": "更多选项",
+	"one_player_mode": "单人模式",
+	"one_player_mode_help": "镜头模式：聚焦一名玩家，同时保留所有游戏设置。",
 	"allow_negative_life": "允许负生命",
 	"allow_negative_life_help": "生命值 ≤ 0 时，玩家不会被标记为死亡",
 	"allow_negative_life_global": "允许负生命（全局）",

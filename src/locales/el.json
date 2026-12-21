@@ -382,6 +382,8 @@
 	"enter_fullscreen": "Πλήρης οθόνη",
 	"exit_fullscreen": "Έξοδος από πλήρη οθόνη",
 	"additional_checkboxes_settings": "Πρόσθετες επιλογές",
+	"one_player_mode": "Λειτουργία ενός παίκτη",
+	"one_player_mode_help": "Λειτουργία κάμερας: εστίαση σε έναν παίκτη χωρίς να αλλάξουν οι υπόλοιπες ρυθμίσεις του παιχνιδιού.",
 	"allow_negative_life": "Να επιτρέπονται αρνητικοί πόντοι ζωής",
 	"allow_negative_life_help": "Ο παίκτης δεν θεωρείται νεκρός όταν η ζωή είναι ≤ 0",
 	"allow_negative_life_global": "Να επιτρέπεται αρνητική ζωή (καθολικά)",

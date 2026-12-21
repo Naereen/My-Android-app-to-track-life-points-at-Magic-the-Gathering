@@ -382,6 +382,8 @@
 	"enter_fullscreen": "Volledig scherm openen",
 	"exit_fullscreen": "Volledig scherm verlaten",
 	"additional_checkboxes_settings": "Extra opties",
+	"one_player_mode": "Modus voor één speler",
+	"one_player_mode_help": "Cameramodus: richt de weergave op één speler zonder alle spelinstellingen te wijzigen.",
 	"allow_negative_life": "Negatief leven toestaan",
 	"allow_negative_life_help": "De speler wordt niet als dood gemarkeerd bij leven ≤ 0",
 	"allow_negative_life_global": "Negatief leven toestaan (globaal)",

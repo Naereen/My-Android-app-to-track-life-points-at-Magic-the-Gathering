@@ -380,6 +380,8 @@
 	"enter_fullscreen": "Vollbildmodus aktivieren",
 	"exit_fullscreen": "Vollbildmodus verlassen",
 	"additional_checkboxes_settings": "Zusätzliche Optionen",
+	"one_player_mode": "Einzelspieler-Modus",
+	"one_player_mode_help": "Kameramodus: Fokus auf einen Spieler, ohne die übrigen Spieleinstellungen zu ändern.",
 	"allow_negative_life": "Negative Lebenspunkte erlauben",
 	"allow_negative_life_help": "Der Spieler wird nicht als tot markiert, wenn die Lebenspunkte ≤ 0 sind",
 	"allow_negative_life_global": "Negative Lebenspunkte erlauben (global)",

@@ -382,6 +382,8 @@
 	"enter_fullscreen": "전체 화면",
 	"exit_fullscreen": "전체 화면 종료",
 	"additional_checkboxes_settings": "추가 옵션",
+	"one_player_mode": "1인 모드",
+	"one_player_mode_help": "카메라 모드: 모든 게임 설정을 유지하면서 한 명의 플레이어에 초점을 맞춥니다.",
 	"allow_negative_life": "음수 생명점 허용",
 	"allow_negative_life_help": "생명점이 0 이하인 플레이어를 죽은 것으로 표시하지 않습니다",
 	"allow_negative_life_global": "음수 생명점 허용(전체)",

@@ -380,6 +380,8 @@
 	"enter_fullscreen": "Ativar tela cheia",
 	"exit_fullscreen": "Sair da tela cheia",
 	"additional_checkboxes_settings": "Opções adicionais",
+	"one_player_mode": "Modo um jogador",
+	"one_player_mode_help": "Modo câmera: focaliza um jogador mantendo todas as configurações da partida.",
 	"allow_negative_life": "Permitir vida negativa",
 	"allow_negative_life_help": "O jogador não é marcado como morto quando a vida ≤ 0",
 	"allow_negative_life_global": "Permitir vida negativa (global)",

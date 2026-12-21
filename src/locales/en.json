@@ -382,6 +382,8 @@
 	"enter_fullscreen": "Enter fullscreen",
 	"exit_fullscreen": "Exit fullscreen",
 	"additional_checkboxes_settings": "Additional options",
+	"one_player_mode": "One player mode",
+	"one_player_mode_help": "Camera mode: focus on one player while preserving all game settings.",
 	"allow_negative_life": "Allow negative life",
 	"allow_negative_life_help": "Player is not marked dead when life ≤ 0",
 	"allow_negative_life_global": "Allow negative life (global)",

@@ -382,6 +382,8 @@
 	"enter_fullscreen": "Passer en plein écran",
 	"exit_fullscreen": "Quitter le plein écran",
 	"additional_checkboxes_settings": "Options supplémentaires",
+	"one_player_mode": "Mode un joueur",
+	"one_player_mode_help": "Mode caméra : se concentrer sur un joueur tout en conservant tous les réglages de la partie.",
 	"allow_negative_life": "Autoriser un total de vie négatif",
 	"allow_negative_life_help": "(Ne pas cacher un joueur aux PV négatifs)",
 	"allow_negative_life_global": "Autoriser la vie négative (global)",
