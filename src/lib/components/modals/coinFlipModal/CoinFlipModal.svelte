@@ -13,6 +13,7 @@
 		getTotalCoinsPerFlip
 	} from '$lib/store/coinFlipStore';
 	import { getCoinResultShortLabel } from '$lib/utils/coinFlipResultLabel';
+	import { playManyCoinsSound, playSingleCoinSound } from '$lib/utils/gameplaySound';
 	import { _ } from 'svelte-i18n';
 	import { vibrate } from '$lib/utils/haptics';
 
@@ -55,11 +56,17 @@
 
 	const flipCoins = () => {
 		vibrate(20);
+		if (totalCoins === 1) {
+			playSingleCoinSound();
+		} else {
+			playManyCoinsSound();
+		}
 		coinFlipStore.flipCoins();
 	};
 
 	const flipUntilLose = (call: 'H' | 'T') => {
 		vibrate(20);
+		playManyCoinsSound();
 		coinFlipStore.flipUntilLose(call);
 	};
 

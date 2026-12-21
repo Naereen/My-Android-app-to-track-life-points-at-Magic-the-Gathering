@@ -92,3 +92,25 @@ describe('first player selection sound', () => {
 		expect(playerSource).toContain('stopFirstPlayerSelectionSound();');
 	});
 });
+
+describe('coin gain sounds', () => {
+	it('bundles distinct single-coin and many-coins Mario Kart cues', () => {
+		const source = readFileSync(resolve(process.cwd(), 'src/lib/utils/gameplaySound.ts'), 'utf-8');
+
+		expect(source).toContain('/sounds/mario-kart-gameboy-advance-gain-a-coin.mp3');
+		expect(source).toContain('/sounds/mario-kart-gameboy-advance-gain-many-coins.mp3');
+	});
+
+	it('uses the single cue for dice-2 and the matching coin-menu series cue', () => {
+		const modalSource = readFileSync(resolve(process.cwd(), 'src/lib/store/modal.ts'), 'utf-8');
+		const coinModalSource = readFileSync(
+			resolve(process.cwd(), 'src/lib/components/modals/coinFlipModal/CoinFlipModal.svelte'),
+			'utf-8'
+		);
+
+		expect(modalSource).toContain("if (type === 'd2')");
+		expect(modalSource).toContain('playSingleCoinSound()');
+		expect(coinModalSource).toContain('if (totalCoins === 1)');
+		expect(coinModalSource).toContain('playManyCoinsSound()');
+	});
+});

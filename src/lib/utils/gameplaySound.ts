@@ -481,6 +481,46 @@ export const stopFirstPlayerSelectionSound = () => {
 	firstPlayerSelectionAudio.currentTime = 0;
 };
 
+let singleCoinAudio: HTMLAudioElement | null = null;
+let manyCoinsAudio: HTMLAudioElement | null = null;
+
+const playCoinAudio = (audio: HTMLAudioElement | null, src: string, volume: number) => {
+	if (typeof window === 'undefined' || !get(appSettings).soundEffectsEnabled) return null;
+
+	const baseUrl = import.meta.env.BASE_URL || '/';
+	const resolvedSrc = `${baseUrl.replace(/\/$/, '')}${src}`;
+
+	if (!audio) {
+		audio = new Audio(resolvedSrc);
+		audio.volume = volume;
+	} else {
+		audio.src = resolvedSrc;
+		audio.currentTime = 0;
+		audio.volume = volume;
+	}
+
+	void audio.play().catch(() => undefined);
+	return audio;
+};
+
+/** Plays the bundled coin-gain cue for one dice-2 or coin flip. */
+export const playSingleCoinSound = () => {
+	singleCoinAudio = playCoinAudio(
+		singleCoinAudio,
+		'/sounds/mario-kart-gameboy-advance-gain-a-coin.mp3',
+		0.1
+	);
+};
+
+/** Plays the bundled coin-gain cue for a series of coin flips. */
+export const playManyCoinsSound = () => {
+	manyCoinsAudio = playCoinAudio(
+		manyCoinsAudio,
+		'/sounds/mario-kart-gameboy-advance-gain-many-coins.mp3',
+		0.1
+	);
+};
+
 /**
  * Plays one aggregated commander-damage cue after a burst of quick taps.
  * The cue gets louder/longer as hit count grows, but remains a single audio event.

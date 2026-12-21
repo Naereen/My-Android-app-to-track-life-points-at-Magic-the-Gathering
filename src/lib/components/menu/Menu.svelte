@@ -550,9 +550,9 @@
 						on:contextmenu|preventDefault
 						draggable="false"
 					>
-						{#if $lastReplayableRandomizerType === 'd2'}
-							<Dtwo />
-						{:else if $lastReplayableRandomizerType === 'd4'}
+						<!-- {#if $lastReplayableRandomizerType === 'd2'}
+							<Dtwo /> -->
+						{#if $lastReplayableRandomizerType === 'd4'}
 							<Dfour />
 						{:else if $lastReplayableRandomizerType === 'd6'}
 							<Dsix />
@@ -564,10 +564,10 @@
 							<Dtwelve />
 						{:else if $lastReplayableRandomizerType === 'd20'}
 							<Dtwenty />
-						{:else if $lastReplayableRandomizerType === 'dplanar'}
-							<Dplanar />
-						{:else if $lastReplayableRandomizerType === 'randomPlayer' || $lastReplayableRandomizerType === 'randomOpponent'}
-							<RandomPlayer />
+						<!-- {:else if $lastReplayableRandomizerType === 'dplanar'}
+							<Dplanar /> -->
+						<!-- {:else if $lastReplayableRandomizerType === 'randomPlayer' || $lastReplayableRandomizerType === 'randomOpponent'}
+							<RandomPlayer /> -->
 						{:else}
 							<Dsix />
 						{/if}
