@@ -674,8 +674,9 @@
 		will-change: border-color, box-shadow, filter;
 		box-shadow:
 			inset 0 0 12px rgba(255, 231, 122, 0.8),
-			0 0 8px rgba(255, 196, 64, 0.95),
-			0 0 18px rgba(255, 153, 24, 0.65);
+			0 0 14px rgba(255, 196, 64, 0.95),
+			0 0 34px rgba(255, 153, 24, 0.75),
+			0 0 54px rgba(255, 120, 20, 0.45);
 		border-radius: 3px;
 		isolation: isolate;
 	}
@@ -695,16 +696,18 @@
 			filter: brightness(1.12) saturate(1.35);
 			box-shadow:
 				inset 0 0 12px rgba(255, 90, 45, 0.9),
-				0 0 10px rgba(255, 55, 45, 1),
-				0 0 22px rgba(220, 20, 20, 0.82);
+				0 0 16px rgba(255, 55, 45, 1),
+				0 0 38px rgba(220, 20, 20, 0.88),
+				0 0 58px rgba(180, 12, 12, 0.52);
 		}
 		50% {
 			border-color: rgba(255, 177, 67, 1);
 			filter: brightness(1.08) saturate(1.15);
 			box-shadow:
 				inset 0 0 12px rgba(255, 218, 112, 0.82),
-				0 0 10px rgba(255, 177, 67, 0.95),
-				0 0 20px rgba(255, 145, 32, 0.78);
+				0 0 18px rgba(255, 177, 67, 0.95),
+				0 0 42px rgba(255, 145, 32, 0.84),
+				0 0 64px rgba(255, 112, 24, 0.48);
 		}
 	}
 
@@ -750,8 +753,9 @@
 		will-change: border-color, box-shadow, filter;
 		box-shadow:
 			inset 0 0 10px rgba(184, 82, 18, 0.75),
-			0 0 8px rgba(184, 82, 18, 0.9),
-			0 0 18px rgba(32, 229, 255, 0.72);
+			0 0 14px rgba(184, 82, 18, 0.9),
+			0 0 34px rgba(32, 229, 255, 0.78),
+			0 0 54px rgba(32, 180, 255, 0.42);
 	}
 
 	@keyframes speed-level-border-pulse {
@@ -761,16 +765,18 @@
 			filter: brightness(0.9) saturate(1.25);
 			box-shadow:
 				inset 0 0 12px rgba(184, 82, 18, 0.9),
-				0 0 10px rgba(184, 82, 18, 1),
-				0 0 22px rgba(120, 54, 16, 0.82);
+				0 0 16px rgba(184, 82, 18, 1),
+				0 0 38px rgba(120, 54, 16, 0.88),
+				0 0 58px rgba(96, 42, 12, 0.48);
 		}
 		50% {
 			border-color: rgba(174, 236, 255, 1);
 			filter: brightness(1.12) saturate(1.15);
 			box-shadow:
 				inset 0 0 12px rgba(174, 236, 255, 0.95),
-				0 0 10px rgba(105, 232, 255, 1),
-				0 0 24px rgba(32, 229, 255, 0.88);
+				0 0 18px rgba(105, 232, 255, 1),
+				0 0 42px rgba(32, 229, 255, 0.9),
+				0 0 64px rgba(32, 180, 255, 0.52);
 		}
 	}
 

@@ -22,6 +22,7 @@ describe('Ring emblem overlay', () => {
 	it('pulses from intense red to orange', () => {
 		expect(modalSource).toContain('rgba(255, 45, 45, 1)');
 		expect(modalSource).toContain('rgba(255, 177, 67, 1)');
+		expect(modalSource).toContain('0 0 64px');
 	});
 
 	it('falls back to the maximum Ring level when no turn player is available', () => {
@@ -51,6 +52,7 @@ describe('Ring emblem overlay', () => {
 		expect(modalSource).toContain('@keyframes speed-level-border-pulse');
 		expect(modalSource).toContain('rgba(184, 82, 18, 1)');
 		expect(modalSource).toContain('rgba(174, 236, 255, 1)');
+		expect(modalSource).toContain('0 0 64px');
 		expect(modalSource).toContain(
 			'aliveActivePlayers = activePlayers.filter((player) => !player.isDead)'
 		);
