@@ -668,6 +668,7 @@
 					<div
 						class="grow h-4/9 w-full flex items-start justify-center pt-1 pointer-events-none"
 						class:hidden={$appState.isMenuOpen}
+						class:h-[30%]={doNotShowMinimap || numberOfPlayers <= 2}
 					>
 						<div
 							class="text-white text-xs rounded-full px-1 py-0 flex gap-0.5 items-center pointer-events-auto"

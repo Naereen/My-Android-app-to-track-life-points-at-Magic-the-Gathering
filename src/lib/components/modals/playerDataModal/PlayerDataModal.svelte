@@ -912,6 +912,19 @@
 	const RING_BEARER_MAX = 4;
 	const SPEED_MAX = 4;
 
+	const incrementNumericStatus = (stat: string, maximum: number = Infinity) => {
+		const current = Number(
+			stat === 'poison'
+				? ($players[$playerModalData.playerId - 1].poison ?? 0)
+				: ($players[$playerModalData.playerId - 1].statusEffects?.[stat] ?? 0)
+		);
+		if (stat === 'poison') {
+			setPlayerPoison($playerModalData.playerId, Math.min(maximum, current + 1));
+		} else {
+			setPlayerStatusNumeric($playerModalData.playerId, stat, Math.min(maximum, current + 1));
+		}
+	};
+
 	// Commander damage long-press behavior: apply +/-10 every 2s while holding.
 	const COMMANDER_LONG_PRESS_MS = 1000;
 	let commanderLongPressTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -1645,8 +1658,11 @@
 							<div class="w-full grid grid-cols-1 items-center text-center border-t pt-4">
 								{#if modalPlayerPartnerMode}
 									<div class="flex items-center gap-2">
-										<span class="w-60 text-left"
-											><CommandTax /> {String($_('command_tax'))} #1/2</span
+										<button
+											type="button"
+											class="w-60 text-left"
+											on:click={() => setCommandTaxDelta($playerModalData.playerId, 0, 1)}
+											><CommandTax /> {String($_('command_tax'))} #1/2</button
 										>
 										{#if getCommandTaxSourceValue($playerModalData.playerId, 0) > 0}
 											<button
@@ -1667,8 +1683,11 @@
 										>
 									</div>
 									<div class="flex items-center gap-2">
-										<span class="w-60 text-left"
-											><CommandTax /> {String($_('command_tax'))} #2/2</span
+										<button
+											type="button"
+											class="w-60 text-left"
+											on:click={() => setCommandTaxDelta($playerModalData.playerId, 1, 1)}
+											><CommandTax /> {String($_('command_tax'))} #2/2</button
 										>
 										{#if getCommandTaxSourceValue($playerModalData.playerId, 1) > 0}
 											<button
@@ -1689,7 +1708,12 @@
 									</div>
 								{:else}
 									<div class="flex items-center gap-2">
-										<span class="w-60 text-left"><CommandTax /> {String($_('command_tax'))}</span>
+										<button
+											type="button"
+											class="w-60 text-left"
+											on:click={() => setCommandTaxDelta($playerModalData.playerId, 0, 1)}
+											><CommandTax /> {String($_('command_tax'))}</button
+										>
 										{#if getCommandTaxSourceValue($playerModalData.playerId, 0) > 0}
 											<button
 												class="px-2 py-1 bg-gray-200 rounded"
@@ -1709,7 +1733,12 @@
 									</div>
 								{/if}
 								<div class="flex items-center gap-2">
-									<span class="w-60 text-left"><PoisonIcon /> {String($_('poison'))}</span>
+									<button
+										type="button"
+										class="w-60 text-left"
+										on:click={() => incrementNumericStatus('poison', POISON_MAX)}
+										><PoisonIcon /> {String($_('poison'))}</button
+									>
 									{#if ($players[$playerModalData.playerId - 1].poison ?? 0) > 0}
 										<button
 											class="px-2 py-1 bg-gray-200 rounded"
@@ -1738,7 +1767,12 @@
 								</div>
 
 								<div class="flex items-center gap-2">
-									<span class="w-60 text-left"><Energy /> {String($_('energy'))}</span>
+									<button
+										type="button"
+										class="w-60 text-left"
+										on:click={() => incrementNumericStatus('energy')}
+										><Energy /> {String($_('energy'))}</button
+									>
 									{#if ($players[$playerModalData.playerId - 1].statusEffects?.energy ?? 0) > 0}
 										<button
 											class="px-2 py-1 bg-gray-200 rounded"
@@ -1806,7 +1840,12 @@
 								</div>
 
 								<div class="flex items-center gap-2">
-									<span class="w-60 text-left"><Experience /> {String($_('experience'))}</span>
+									<button
+										type="button"
+										class="w-60 text-left"
+										on:click={() => incrementNumericStatus('experience')}
+										><Experience /> {String($_('experience'))}</button
+									>
 									{#if ($players[$playerModalData.playerId - 1].statusEffects?.experience ?? 0) > 0}
 										<button
 											class="px-2 py-1 bg-gray-200 rounded"
@@ -1876,7 +1915,12 @@
 								</div>
 
 								<div class="flex items-center gap-2">
-									<span class="w-60 text-left"><Rad /> {String($_('rad'))}</span>
+									<button
+										type="button"
+										class="w-60 text-left"
+										on:click={() => incrementNumericStatus('rad')}
+										><Rad /> {String($_('rad'))}</button
+									>
 									{#if ($players[$playerModalData.playerId - 1].statusEffects?.rad ?? 0) > 0}
 										<button
 											class="px-2 py-1 bg-gray-200 rounded"
@@ -1945,7 +1989,12 @@
 
 								{#if $appSettings.enableAcornMode}
 									<div class="flex items-center gap-2">
-										<span class="w-60 text-left"><Acorn /> {String($_('acorn'))}</span>
+										<button
+											type="button"
+											class="w-60 text-left"
+											on:click={() => incrementNumericStatus('acorn')}
+											><Acorn /> {String($_('acorn'))}</button
+										>
 										{#if ($players[$playerModalData.playerId - 1].statusEffects?.acorn ?? 0) > 0}
 											<button
 												class="px-2 py-1 bg-gray-200 rounded"
@@ -2016,7 +2065,12 @@
 
 								{#if $appSettings.enableTicketMode}
 									<div class="flex items-center gap-2">
-										<span class="w-60 text-left"><Ticket /> {String($_('ticket'))}</span>
+										<button
+											type="button"
+											class="w-60 text-left"
+											on:click={() => incrementNumericStatus('ticket')}
+											><Ticket /> {String($_('ticket'))}</button
+										>
 										{#if ($players[$playerModalData.playerId - 1].statusEffects?.ticket ?? 0) > 0}
 											<button
 												class="px-2 py-1 bg-gray-200 rounded"
@@ -2087,12 +2141,15 @@
 								{/if}
 
 								<div class="flex items-center gap-2">
-									<span class="w-60 text-left"
+									<button
+										type="button"
+										class="w-60 text-left"
+										on:click={() => incrementNumericStatus('ringBearer', RING_BEARER_MAX)}
 										><TheRingerBearer
 											isMax={$players[$playerModalData.playerId - 1].statusEffects?.ringBearer ===
 												4}
 										/>
-										{String($_('ring_bearer'))}</span
+										{String($_('ring_bearer'))}</button
 									>
 									{#if ($players[$playerModalData.playerId - 1].statusEffects?.ringBearer ?? 0) > 0}
 										<button
@@ -2133,12 +2190,15 @@
 								</div>
 
 								<div class="flex items-center gap-2">
-									<span class="w-60 text-left"
+									<button
+										type="button"
+										class="w-60 text-left"
+										on:click={() => incrementNumericStatus('startYourEngineSpeed', SPEED_MAX)}
 										><StartYourEngineSpeed
 											isMax={$players[$playerModalData.playerId - 1].statusEffects
 												?.startYourEngineSpeed === 4}
 										/>
-										{String($_('start_your_engine_speed'))}</span
+										{String($_('start_your_engine_speed'))}</button
 									>
 									{#if ($players[$playerModalData.playerId - 1].statusEffects?.startYourEngineSpeed ?? 0) > 0}
 										<button
