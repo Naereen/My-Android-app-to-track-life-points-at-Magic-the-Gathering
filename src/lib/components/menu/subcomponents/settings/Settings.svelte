@@ -148,7 +148,7 @@
 	onMount(() => {
 		const isCoarsePointer = window.matchMedia?.('(pointer: coarse)').matches ?? false;
 		const isMobileUa = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-		showFullscreenButton = !Capacitor.isNativePlatform();  // && (isCoarsePointer || isMobileUa);
+		showFullscreenButton = !Capacitor.isNativePlatform(); // && (isCoarsePointer || isMobileUa);
 
 		updateFullscreenState();
 		document.addEventListener('fullscreenchange', updateFullscreenState);
@@ -1213,20 +1213,20 @@
 		<hr class="border-gray-700 mx-4 mb-1" />
 
 		{#if showFullscreenButton}
-			<div class="px-4 py-3">
-				<button
-					class="w-full flex items-center gap-3 bg-gray-800 hover:bg-gray-700 text-white rounded-xl px-4 py-3 transition-colors"
-					on:click={toggleFullscreen}
-					on:contextmenu|preventDefault
-					draggable="false"
-				>
-					<span class="text-xl">{isFullscreen ? '🪟' : '⛶'}</span>
-					<span class="text-base font-medium">
-						{isFullscreen
-							? $_('exit_fullscreen') || 'Exit fullscreen'
-							: $_('enter_fullscreen') || 'Enter fullscreen'}
-					</span>
-				</button>
+			<div
+				class="flex w-full cursor-pointer items-center justify-between px-4 py-3 text-left text-white"
+			>
+				<span class="flex items-center gap-3 text-base font-medium">
+					<span class="text-xl">{isFullscreen ? 'x' : '⛶'}</span>
+					{isFullscreen
+						? $_('exit_fullscreen') || 'Exit fullscreen'
+						: $_('enter_fullscreen') || 'Enter fullscreen'}
+				</span>
+				<ToggleSwitch
+					checked={isFullscreen}
+					ariaLabel={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+					on:change={toggleFullscreen}
+				/>
 			</div>
 			<hr class="border-gray-800 mx-4" />
 		{/if}
@@ -1862,6 +1862,8 @@
 				>
 					{$_('about_documentation')}
 				</a>
+			</div>
+			<div class="text-sm">
 				<button
 					class="bg-yellow-800 hover:bg-yellow-700 text-white px-6 py-2 rounded-full text-sm font-medium"
 					on:click={openAchievementsModal}
