@@ -36,7 +36,7 @@
 	import Minimap, { getSeatOrientations } from '$lib/components/player/Minimap.svelte';
 	import { getCommanderMinimapHeightRem } from '$lib/components/player/playerBackground';
 	import { colorToBg } from '$lib/components/colorToBg';
-	import { playCommanderDamageBurst, playEngineRevSound } from '$lib/utils/gameplaySound';
+	import { playCommanderDamageBurst } from '$lib/utils/gameplaySound';
 	import { _ } from 'svelte-i18n';
 	import { appSettings, getPoisonLethalLimit } from '$lib/store/appSettings';
 	import { vibrate } from '$lib/utils/haptics';
@@ -893,14 +893,8 @@
 		if (editingStat === 'poison') {
 			setPlayerPoison($playerModalData.playerId, Math.max(0, v));
 		} else {
-			const current = Number(
-				$players[$playerModalData.playerId - 1].statusEffects?.[editingStat] ?? 0
-			);
 			const next = Math.max(0, v);
 			setPlayerStatusNumeric($playerModalData.playerId, editingStat, next);
-			if (editingStat === 'startYourEngineSpeed' && next > current) {
-				playEngineRevSound();
-			}
 		}
 		editingStat = null;
 	};
@@ -929,9 +923,6 @@
 			setPlayerPoison($playerModalData.playerId, Math.min(maximum, current + 1));
 		} else {
 			setPlayerStatusNumeric($playerModalData.playerId, stat, Math.min(maximum, current + 1));
-			if (stat === 'startYourEngineSpeed' && current < maximum) {
-				playEngineRevSound();
-			}
 		}
 	};
 

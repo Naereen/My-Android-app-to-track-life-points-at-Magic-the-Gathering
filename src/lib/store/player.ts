@@ -14,7 +14,11 @@ import {
 	playFirstPlayerSelectionSound,
 	playGameplaySound,
 	playLifeTapBurstSound,
+	playEngineRevSound,
+	playMaxRingLevelSound,
+	playMaxSpeedSound,
 	playPunchSound,
+	playRingLevelUpSound,
 	stopFirstPlayerSelectionSound
 } from '$lib/utils/gameplaySound';
 import { addGameHistoryEntry, clearGameHistory, gameHistory } from './gameHistory';
@@ -1238,7 +1242,20 @@ export const setPlayerStatusNumeric = (
 			}
 		});
 
-		playGameplaySound(value > previous ? 'statusUp' : 'statusDown');
+		if (key !== 'ringBearer' && key !== 'startYourEngineSpeed') {
+			playGameplaySound(value > previous ? 'statusUp' : 'statusDown');
+		}
+		if (value > previous) {
+			if (key === 'ringBearer') {
+				if (value === 4) playMaxRingLevelSound();
+				else if (value >= 1 && value <= 3) playRingLevelUpSound();
+			} else if (key === 'startYourEngineSpeed') {
+				if (value === 4) playMaxSpeedSound();
+				else playEngineRevSound();
+			}
+		} else if (value < previous && (key === 'ringBearer' || key === 'startYourEngineSpeed')) {
+			playGameplaySound('statusDown');
+		}
 	}
 };
 

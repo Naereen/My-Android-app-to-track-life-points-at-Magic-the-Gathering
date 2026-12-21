@@ -25,7 +25,11 @@ vi.mock('$lib/utils/gameplaySound', () => ({
 	playRoosterMorningCall: vi.fn(),
 	playWolfNightHowling: vi.fn(),
 	playJournalPagesFlipping: vi.fn(),
-	playCuttingWood: vi.fn()
+	playCuttingWood: vi.fn(),
+	playEngineRevSound: vi.fn(),
+	playRingLevelUpSound: vi.fn(),
+	playMaxRingLevelSound: vi.fn(),
+	playMaxSpeedSound: vi.fn()
 }));
 
 import { appSettings } from './appSettings';

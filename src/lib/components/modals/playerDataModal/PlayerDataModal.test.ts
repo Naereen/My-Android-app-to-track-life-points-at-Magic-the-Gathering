@@ -27,10 +27,9 @@ describe('PlayerDataModal status effect labels', () => {
 		expect(modalSource).toContain("incrementNumericStatus('poison', POISON_MAX)");
 	});
 
-	it('plays the engine rev cue when Speed increases from the data modal', () => {
-		expect(modalSource).toContain('playEngineRevSound()');
-		expect(modalSource).toContain("editingStat === 'startYourEngineSpeed' && next > current");
-		expect(modalSource).toContain("stat === 'startYourEngineSpeed' && current < maximum");
+	it('routes Speed and Ring level changes through the central numeric status setter', () => {
 		expect(modalSource).toContain("incrementNumericStatus('startYourEngineSpeed', SPEED_MAX)");
+		expect(modalSource).toContain("incrementNumericStatus('ringBearer', RING_BEARER_MAX)");
+		expect(modalSource).not.toContain('playEngineRevSound()');
 	});
 });

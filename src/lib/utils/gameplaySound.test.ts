@@ -194,3 +194,23 @@ describe('commander damage punch sound', () => {
 		expect(playerSource).toContain('if (delta > 0) playPunchSound()');
 	});
 });
+
+describe('ring and speed level-up sounds', () => {
+	it('bundles distinct regular Ring, max Ring, and max Speed cues', () => {
+		const source = readFileSync(resolve(process.cwd(), 'src/lib/utils/gameplaySound.ts'), 'utf-8');
+
+		expect(source).toContain('mario-kart-gameboy-advance-levelup-the-ring.mp3');
+		expect(source).toContain('mario-kart-gameboy-advance-maxlevel-the-ring.mp3');
+		expect(source).toContain('mario-kart-gameboy-advance-max-speed.mp3');
+	});
+
+	it('plays level sounds from the central numeric status setter', () => {
+		const playerSource = readFileSync(resolve(process.cwd(), 'src/lib/store/player.ts'), 'utf-8');
+
+		expect(playerSource).toContain("key === 'ringBearer'");
+		expect(playerSource).toContain('playMaxRingLevelSound()');
+		expect(playerSource).toContain('playRingLevelUpSound()');
+		expect(playerSource).toContain("key === 'startYourEngineSpeed'");
+		expect(playerSource).toContain('playMaxSpeedSound()');
+	});
+});

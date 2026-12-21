@@ -447,6 +447,57 @@ export const playEngineRevSound = () => {
 	void engineRevAudio.play().catch(() => undefined);
 };
 
+let ringLevelUpAudio: HTMLAudioElement | null = null;
+let maxRingLevelAudio: HTMLAudioElement | null = null;
+let maxSpeedAudio: HTMLAudioElement | null = null;
+
+const playBundledCue = (
+	audio: HTMLAudioElement | null,
+	filename: string,
+	volume = 0.1
+): HTMLAudioElement | null => {
+	if (typeof window === 'undefined' || typeof Audio === 'undefined') return audio;
+	if (!get(appSettings).soundEffectsEnabled) return audio;
+
+	const baseUrl = import.meta.env.BASE_URL || '/';
+	const src = `${baseUrl.replace(/\/$/, '')}/sounds/${filename}`;
+
+	if (!audio) {
+		audio = new Audio(src);
+		audio.volume = volume;
+	} else {
+		audio.src = src;
+		audio.currentTime = 0;
+		audio.volume = volume;
+	}
+
+	void audio.play().catch(() => undefined);
+	return audio;
+};
+
+/** Plays the regular Ring-level-up cue for levels 1 through 3. */
+export const playRingLevelUpSound = () => {
+	ringLevelUpAudio = playBundledCue(
+		ringLevelUpAudio,
+		'mario-kart-gameboy-advance-levelup-the-ring.mp3',
+		0.1
+	);
+};
+
+/** Plays the special cue when The Ring reaches level 4. */
+export const playMaxRingLevelSound = () => {
+	maxRingLevelAudio = playBundledCue(
+		maxRingLevelAudio,
+		'mario-kart-gameboy-advance-maxlevel-the-ring.mp3',
+		0.1
+	);
+};
+
+/** Plays the special cue when Start Your Engines reaches level 4. */
+export const playMaxSpeedSound = () => {
+	maxSpeedAudio = playBundledCue(maxSpeedAudio, 'mario-kart-gameboy-advance-max-speed.mp3', 0.1);
+};
+
 let firstPlayerSelectionAudio: HTMLAudioElement | null = null;
 
 /**

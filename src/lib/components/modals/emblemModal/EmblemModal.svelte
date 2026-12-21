@@ -14,7 +14,7 @@
 		forceDungeonMeeplesRedraw
 	} from '$lib/store/emblem';
 	import { LIFE_HISTORY_CHART_COLORS } from '$lib/store/lifeHistory';
-	import { playEngineRevSound, playGameplaySound } from '$lib/utils/gameplaySound';
+	import { playGameplaySound } from '$lib/utils/gameplaySound';
 	import { vibrate } from '$lib/utils/haptics';
 	import { _ } from 'svelte-i18n';
 
@@ -388,9 +388,6 @@
 		if (!speedTargetPlayer) return;
 		const nextLevel = Math.min(4, Math.max(0, Math.floor(targetLevel)));
 		setPlayerStatusNumeric(speedTargetPlayer.id, 'startYourEngineSpeed', nextLevel);
-		if (nextLevel > speedLevel) {
-			playEngineRevSound();
-		}
 		if (nextLevel < 4) {
 			currentFaceIndex = 0;
 		} else {

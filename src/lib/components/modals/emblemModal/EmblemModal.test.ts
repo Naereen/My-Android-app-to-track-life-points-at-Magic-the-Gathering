@@ -74,8 +74,6 @@ describe('Ring emblem overlay', () => {
 		expect(modalSource).toContain('speed-level-circle--level-2');
 		expect(modalSource).toContain('speed-level-circle--level-3');
 		expect(modalSource).toContain('speed-level-circle--level-4');
-		expect(modalSource).toContain('playEngineRevSound()');
-		expect(modalSource).toContain('nextLevel > speedLevel');
 		expect(modalSource).toContain('@keyframes speed-level-border-pulse');
 		expect(modalSource).toContain('rgba(184, 82, 18, 1)');
 		expect(modalSource).toContain('rgba(174, 236, 255, 1)');

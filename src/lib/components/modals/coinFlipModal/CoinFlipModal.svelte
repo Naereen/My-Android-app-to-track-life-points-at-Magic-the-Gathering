@@ -186,8 +186,11 @@
 							<div
 								class="flex h-10 w-10 items-center justify-center rounded-full border border-amber-200/25 bg-amber-300/20 text-lg shadow-[inset_0_1px_6px_rgba(255,255,255,0.22)]"
 								aria-hidden="true"
-							>
-								{index % 2 === 0 ? 'H' : 'T'}
+							>{
+								index % 2 === 0 ?
+								($_('coin_result_head_short') || 'H') :
+								($_('coin_result_tail_short') || 'T')
+							}
 							</div>
 						{/each}
 					</div>
