@@ -8,6 +8,9 @@ import {
 	getDefaultGlobalGameTimerDuration,
 	getDefaultStartingLifeTotal,
 	getPoisonLethalLimit,
+	getPoisonBubbleCount,
+	isPoisonBubbling,
+	isLifeInDanger,
 	isPlayerInDanger,
 	setPlayerCount,
 	setRequireTouchBeforeRandomStart,
@@ -92,11 +95,28 @@ describe('danger thresholds', () => {
 		expect(getDangerPoisonThreshold(15)).toBe(12);
 	});
 
+	it('starts bubbling poison at 6 counters and scales with severity', () => {
+		expect(isPoisonBubbling(5)).toBe(false);
+		expect(isPoisonBubbling(6)).toBe(true);
+		expect(getPoisonBubbleCount(5, 40)).toBe(0);
+		expect(getPoisonBubbleCount(6, 40)).toBe(4);
+		expect(getPoisonBubbleCount(10, 40)).toBe(12);
+		expect(getPoisonBubbleCount(15, 30)).toBe(12);
+	});
+
 	it('flags danger when life or poison reaches the threshold', () => {
 		expect(isPlayerInDanger(8, 0, 20)).toBe(true);
 		expect(isPlayerInDanger(9, 8, 20)).toBe(true);
 		expect(isPlayerInDanger(10, 0, 40)).toBe(true);
 		expect(isPlayerInDanger(11, 7, 40)).toBe(false);
+	});
+
+	it('distinguishes life danger from poison-only danger', () => {
+		expect(isLifeInDanger(10, 40)).toBe(true);
+		expect(isLifeInDanger(11, 40)).toBe(false);
+		expect(getDangerFlameCount(40, 8, 40)).toBe(0);
+		expect(getDangerFlameCount(40, 9, 40)).toBe(0);
+		expect(getDangerFlameCount(1, 8, 40)).toBe(12);
 	});
 
 	it('scales flames with life danger and clamps negative life', () => {
@@ -107,14 +127,6 @@ describe('danger thresholds', () => {
 		expect(getDangerFlameCount(-10, 0, 40)).toBe(12);
 		expect(getDangerFlameCount(8, 0, 20)).toBe(2);
 		expect(getDangerFlameCount(1, 0, 20)).toBe(12);
-	});
-
-	it('scales poison danger and uses the more severe threat', () => {
-		expect(getDangerFlameCount(40, 8, 40)).toBe(2);
-		expect(getDangerFlameCount(40, 9, 40)).toBe(12);
-		expect(getDangerFlameCount(1, 8, 40)).toBe(12);
-		expect(getDangerFlameCount(30, 13, 30)).toBe(7);
-		expect(getDangerFlameCount(30, 14, 30)).toBe(12);
 	});
 });
 

@@ -20,7 +20,13 @@
 	import StartYourEngineSpeed from '$lib/assets/icons/StartYourEngineSpeed.svelte';
 	import CommanderDamage from '$lib/assets/icons/CommanderDamage.svelte';
 	import { _ } from 'svelte-i18n';
-	import { appSettings, getPoisonLethalLimit, isPlayerInDanger } from '$lib/store/appSettings';
+	import {
+		appSettings,
+		getPoisonLethalLimit,
+		isLifeInDanger,
+		isPoisonBubbling,
+		isPlayerInDanger
+	} from '$lib/store/appSettings';
 	import { appState } from '$lib/store/appState';
 	import { turnTimer } from '$lib/store/turnTimer';
 	import { openPlayerModal } from '$lib/store/modal';
@@ -50,6 +56,8 @@
 	import { lifeTotalInput, parseLifeTotal } from '$lib/utils/lifeTotal';
 	import PlayerBackground from './PlayerBackground.svelte';
 	import DangerFlames from './DangerFlames.svelte';
+	import BubblingPoison from './BubblingPoison.svelte';
+	import { backgroundRotationForOrientation } from './playerBackground';
 
 	export let doNotShowMinimap: boolean = false; // for testing purposes, to hide the minimap in the player component
 	export let orientation: App.Player.Orientation = 'up';
@@ -80,6 +88,8 @@
 		$players[index].poison ?? 0,
 		$appSettings.startingLifeTotal
 	);
+	$: isLifeDanger = isLifeInDanger($players[index].lifeTotal, $appSettings.startingLifeTotal);
+	$: isPoisonDanger = isPoisonBubbling(poisonCount) && !isLifeDanger;
 	const showSkulIfDead = false;
 	$: isDead =
 		($players[index].lifeTotal <= 0 &&
@@ -405,20 +415,29 @@
 	<PlayerBackground
 		images={$players[index].backgroundImage}
 		fallbackColor={bg}
-		objectPositionY='center'
+		objectPositionY="center"
 	/>
 	<!-- Overlay au-dessus du background (non-interactif) -->
 	<div
 		class="bg-rotated-overlay"
 		class:highlight={$players[index].highlighted}
-		class:danger={isInDanger && !isDead}
+		class:danger={isLifeDanger && !isDead}
+		class:poisonDanger={isPoisonDanger && !isDead}
 		class:dead={isDead}
 		aria-hidden="true"
 	></div>
-	{#if isInDanger && !isDead}
+	{#if isLifeDanger && !isDead}
 		<DangerFlames
+			rotation={backgroundRotationForOrientation(orientation)}
 			lifeTotal={$players[index].lifeTotal}
 			poison={$players[index].poison ?? 0}
+			startingLifeTotal={$appSettings.startingLifeTotal}
+		/>
+	{/if}
+	{#if !isLifeInDanger && poisonCount >= 3 && !isDead}
+		<BubblingPoison
+			rotation={backgroundRotationForOrientation(orientation)}
+			poison={poisonCount}
 			startingLifeTotal={$appSettings.startingLifeTotal}
 		/>
 	{/if}
@@ -679,7 +698,13 @@
 						>
 							{#if numberOfPlayers >= 3 && doNotShowMinimap === false}
 								<div class="ml-2 mr-2">
-									<Minimap playerIndex={index} {orientation} {layout} fromPlayerDataModal={false} fromPlayerHorizontal={false} />
+									<Minimap
+										playerIndex={index}
+										{orientation}
+										{layout}
+										fromPlayerDataModal={false}
+										fromPlayerHorizontal={false}
+									/>
 								</div>
 							{/if}
 							{#if commandTaxCount > 0}

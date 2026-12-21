@@ -4,6 +4,7 @@ export const backgroundRotationForOrientation = (orientation: App.Player.Orienta
 	if (orientation === 'right') return 90;
 	if (orientation === 'down') return 180;
 	if (orientation === 'left') return -90;
+	if (orientation === 'up') return 0;
 	return 0;
 };
 

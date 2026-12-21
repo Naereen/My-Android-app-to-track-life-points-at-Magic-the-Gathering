@@ -251,9 +251,31 @@
 		animation: player-danger-pulse 4s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
 	}
 
+	.bg-rotated-overlay.poisonDanger,
+	.bg-rotated-horizontal-overlay.poisonDanger {
+		background: radial-gradient(
+			circle at center,
+			rgba(174, 255, 64, 0) 0%,
+			rgba(174, 255, 64, 0.03) 26%,
+			rgba(174, 255, 64, 0.12) 48%,
+			rgba(117, 198, 38, 0.28) 72%,
+			rgba(70, 130, 22, 0.46) 100%
+		);
+		mix-blend-mode: normal;
+		transform: scale(0.96);
+		transform-origin: center;
+		backface-visibility: hidden;
+		border: 1px solid rgba(174, 255, 64, 0.38);
+		box-shadow: inset 0 0 20px rgba(174, 255, 64, 0.12);
+		will-change: opacity, transform, filter, box-shadow;
+		animation: player-poison-danger-pulse 4s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.bg-rotated-overlay.danger,
-		.bg-rotated-horizontal-overlay.danger {
+		.bg-rotated-horizontal-overlay.danger,
+		.bg-rotated-overlay.poisonDanger,
+		.bg-rotated-horizontal-overlay.poisonDanger {
 			animation: none;
 			opacity: 0.72;
 		}
@@ -347,18 +369,66 @@
 			filter: saturate(1.05) brightness(0.96);
 			box-shadow: inset 0 0 28px rgba(255, 48, 48, 0.24);
 		}
+	}
+
+	@keyframes player-poison-danger-pulse {
+		0%,
+		100% {
+			opacity: 0.52;
+			transform: scale(1);
+			filter: saturate(0.9) brightness(0.88);
+			box-shadow: inset 0 0 20px rgba(174, 255, 64, 0.12);
+		}
+		9% {
+			opacity: 0.82;
+			transform: scale(1.11);
+			filter: saturate(1.25) brightness(1.08);
+			box-shadow: inset 0 0 42px rgba(174, 255, 64, 0.42);
+		}
+		18% {
+			opacity: 0.62;
+			transform: scale(1);
+			filter: saturate(1) brightness(0.92);
+			box-shadow: inset 0 0 26px rgba(174, 255, 64, 0.2);
+		}
+		29% {
+			opacity: 0.96;
+			transform: scale(1);
+			filter: saturate(1.55) brightness(1.18);
+			box-shadow: inset 0 0 58px rgba(146, 232, 48, 0.58);
+		}
+		43% {
+			opacity: 0.58;
+			transform: scale(1);
+			filter: saturate(0.95) brightness(0.9);
+			box-shadow: inset 0 0 22px rgba(174, 255, 64, 0.16);
+		}
+		58% {
+			opacity: 0.88;
+			transform: scale(1);
+			filter: saturate(1.35) brightness(1.12);
+			box-shadow: inset 0 0 46px rgba(158, 245, 52, 0.48);
+		}
+		74% {
+			opacity: 0.66;
+			transform: scale(1);
+			filter: saturate(1.05) brightness(0.96);
+			box-shadow: inset 0 0 28px rgba(174, 255, 64, 0.24);
+		}
 		88% {
 			opacity: 0.78;
 			transform: scale(1);
 			filter: saturate(1.22) brightness(1.04);
-			box-shadow: inset 0 0 38px rgba(255, 48, 48, 0.36);
+			box-shadow: inset 0 0 38px rgba(174, 255, 64, 0.36);
 		}
 	}
 
 	/* Assurer que le contenu reste au-dessus du background */
 	.bg-rotated > *:not(.bg-rotated-overlay):not(.player-background):not(.danger-flames),
 	.bg-rotated-horizontal
-		> *:not(.bg-rotated-horizontal-overlay):not(.player-background):not(.danger-flames) {
+		> *:not(.bg-rotated-horizontal-overlay):not(.player-background):not(.danger-flames):not(
+			.bubbling-poison
+		) {
 		position: relative;
 		z-index: 50;
 	}

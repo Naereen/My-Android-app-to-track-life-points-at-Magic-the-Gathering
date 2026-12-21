@@ -68,8 +68,17 @@ describe('long-press life total animation wiring', () => {
 			expect(layout).toContain('poison={$players[index].poison ?? 0}');
 			expect(layout).toContain('startingLifeTotal={$appSettings.startingLifeTotal}');
 		}
-		expect(vertical).toContain('{#if isInDanger && !isDead}');
-		expect(horizontal).toContain('{#if isInDanger && !isDead}');
+		expect(vertical).toContain('{#if isLifeDanger && !isDead}');
+		expect(horizontal).toContain('{#if isLifeDanger && !isDead}');
+		expect(vertical).toContain('{#if poisonCount >= 3 && !isDead}');
+		expect(horizontal).toContain('{#if poisonCount >= 3 && !isDead}');
+		expect(vertical).toContain('class:poisonDanger={isPoisonDanger && !isDead}');
+		expect(horizontal).toContain('class:poisonDanger={isPoisonDanger && !isDead}');
+
+		const appCss = readRepoFile('src/app.css');
+		expect(appCss).toContain('.bg-rotated-overlay.poisonDanger');
+		expect(appCss).toContain('.bg-rotated-horizontal-overlay.poisonDanger');
+		expect(appCss).toContain('@keyframes player-poison-danger-pulse');
 	});
 
 	it('defines the vibration animation class and keyframes in global CSS', () => {

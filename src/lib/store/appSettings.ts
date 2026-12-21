@@ -251,6 +251,10 @@ export const getDangerLifeThreshold = (startingLifeTotal: number): number => {
 		: Math.ceil(startingLifeTotal / 4);
 };
 
+export const isLifeInDanger = (lifeTotal: number, startingLifeTotal: number): boolean => {
+	return lifeTotal <= getDangerLifeThreshold(startingLifeTotal);
+};
+
 /**
  * Returns the poison warning threshold used for the panel danger effect.
  * @param {number} poisonLethalLimit Poison counters needed to lose.
@@ -258,6 +262,21 @@ export const getDangerLifeThreshold = (startingLifeTotal: number): number => {
  */
 export const getDangerPoisonThreshold = (poisonLethalLimit: number): number => {
 	return Math.ceil(poisonLethalLimit * 0.8);
+};
+
+export const POISON_BUBBLING_THRESHOLD = 6;
+
+export const isPoisonBubbling = (poison: number): boolean => {
+	return poison >= POISON_BUBBLING_THRESHOLD;
+};
+
+export const getPoisonBubbleCount = (poison: number, startingLifeTotal: number): number => {
+	if (!isPoisonBubbling(poison)) return 0;
+
+	const poisonLimit = getPoisonLethalLimit(startingLifeTotal);
+	const severity =
+		(poison - POISON_BUBBLING_THRESHOLD) / Math.max(1, poisonLimit - POISON_BUBBLING_THRESHOLD);
+	return 4 + Math.round(8 * Math.max(0, Math.min(1, severity)));
 };
 
 /**
@@ -273,7 +292,7 @@ export const isPlayerInDanger = (
 	startingLifeTotal: number
 ): boolean => {
 	return (
-		lifeTotal <= getDangerLifeThreshold(startingLifeTotal) ||
+		isLifeInDanger(lifeTotal, startingLifeTotal) ||
 		poison >= getDangerPoisonThreshold(getPoisonLethalLimit(startingLifeTotal))
 	);
 };
@@ -283,17 +302,14 @@ export const isPlayerInDanger = (
  */
 export const getDangerFlameCount = (
 	lifeTotal: number,
-	poison: number,
+	_poison: number,
 	startingLifeTotal: number
 ): number => {
-	if (!isPlayerInDanger(lifeTotal, poison, startingLifeTotal)) return 0;
+	if (!isLifeInDanger(lifeTotal, startingLifeTotal)) return 0;
 
 	const lifeThreshold = getDangerLifeThreshold(startingLifeTotal);
-	const poisonLimit = getPoisonLethalLimit(startingLifeTotal);
-	const poisonThreshold = getDangerPoisonThreshold(poisonLimit);
 	const lifeDanger = (lifeThreshold - lifeTotal) / Math.max(1, lifeThreshold - 1);
-	const poisonDanger = (poison - poisonThreshold) / Math.max(1, poisonLimit - 1 - poisonThreshold);
-	const severity = Math.max(0, Math.min(1, Math.max(lifeDanger, poisonDanger)));
+	const severity = Math.max(0, Math.min(1, lifeDanger));
 	return 2 + Math.round(10 * severity);
 };
 
