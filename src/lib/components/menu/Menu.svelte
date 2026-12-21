@@ -1,5 +1,13 @@
 <script lang="ts">
 	import Dsix from '$lib/assets/icons/Dsix.svelte';
+	import Dtwo from '$lib/assets/icons/Dtwo.svelte';
+	import Dfour from '$lib/assets/icons/Dfour.svelte';
+	import Deight from '$lib/assets/icons/Deight.svelte';
+	import Dten from '$lib/assets/icons/Dten.svelte';
+	import Dtwelve from '$lib/assets/icons/Dtwelve.svelte';
+	import Dtwenty from '$lib/assets/icons/Dtwenty.svelte';
+	import Dplanar from '$lib/assets/icons/Dplanar.svelte';
+	import RandomPlayer from '$lib/assets/icons/RandomPlayer.svelte';
 	import ManaPentagon from '$lib/assets/icons/ManaPentagon.svelte';
 	import Reset from '$lib/assets/icons/Reset.svelte';
 	import {
@@ -15,7 +23,7 @@
 	} from '$lib/store/appSettings';
 	import { resetLifeTotals, spinToSelectRandomPlayer } from '$lib/store/player';
 	import { appState, toggleIsMenuOpen, nextTurn, prevTurn } from '$lib/store/appState';
-	import { replayLastRandomizerRoll } from '$lib/store/modal';
+	import { lastReplayableRandomizerType, replayLastRandomizerRoll } from '$lib/store/modal';
 	import CircularButton from '../shared/circularButton/CircularButton.svelte';
 	import Randomizer from './subcomponents/randomizer/Randomizer.svelte';
 	import EmblemMenu from './subcomponents/emblem/EmblemMenu.svelte';
@@ -542,7 +550,27 @@
 						on:contextmenu|preventDefault
 						draggable="false"
 					>
-						<Dsix />
+						{#if $lastReplayableRandomizerType === 'd2'}
+							<Dtwo />
+						{:else if $lastReplayableRandomizerType === 'd4'}
+							<Dfour />
+						{:else if $lastReplayableRandomizerType === 'd6'}
+							<Dsix />
+						{:else if $lastReplayableRandomizerType === 'd8'}
+							<Deight />
+						{:else if $lastReplayableRandomizerType === 'd10'}
+							<Dten />
+						{:else if $lastReplayableRandomizerType === 'd12'}
+							<Dtwelve />
+						{:else if $lastReplayableRandomizerType === 'd20'}
+							<Dtwenty />
+						{:else if $lastReplayableRandomizerType === 'dplanar'}
+							<Dplanar />
+						{:else if $lastReplayableRandomizerType === 'randomPlayer' || $lastReplayableRandomizerType === 'randomOpponent'}
+							<RandomPlayer />
+						{:else}
+							<Dsix />
+						{/if}
 					</button>
 				</div>
 			{/if}

@@ -21,7 +21,7 @@ type RandomizerModalState = {
 	backgroundImage?: string | string[] | null;
 };
 
-type ReplayableRandomizerType =
+export type RandomizerType =
 	| 'd2'
 	| 'd4'
 	| 'd6'
@@ -30,7 +30,9 @@ type ReplayableRandomizerType =
 	| 'd12'
 	| 'd20'
 	| 'dplanar'
-	| 'custom';
+	| 'custom'
+	| 'randomPlayer'
+	| 'randomOpponent';
 
 const initialRandomizerModalState: RandomizerModalState = {
 	isOpen: false,
@@ -43,7 +45,7 @@ const initialRandomizerModalState: RandomizerModalState = {
 
 export const randomizerModalData = writable<RandomizerModalState>(initialRandomizerModalState);
 
-const replayableRandomizerTypes: ReplayableRandomizerType[] = [
+const replayableRandomizerTypes: RandomizerType[] = [
 	'd2',
 	'd4',
 	'd6',
@@ -52,18 +54,20 @@ const replayableRandomizerTypes: ReplayableRandomizerType[] = [
 	'd12',
 	'd20',
 	'dplanar',
-	'custom'
+	'custom',
+	'randomPlayer',
+	'randomOpponent'
 ];
 
-const isReplayableRandomizerType = (type: string): type is ReplayableRandomizerType => {
-	return replayableRandomizerTypes.includes(type as ReplayableRandomizerType);
+const isReplayableRandomizerType = (type: string): type is RandomizerType => {
+	return replayableRandomizerTypes.includes(type as RandomizerType);
 };
 
-const isPersistedReplayableRandomizerType = (value: unknown): value is ReplayableRandomizerType => {
+const isPersistedReplayableRandomizerType = (value: unknown): value is RandomizerType => {
 	return typeof value === 'string' && isReplayableRandomizerType(value);
 };
 
-export const lastReplayableRandomizerType = persist<ReplayableRandomizerType | null>(
+export const lastReplayableRandomizerType = persist<RandomizerType | null>(
 	'lastReplayableRandomizerType',
 	null
 );
@@ -167,6 +171,13 @@ export const generateRandomNumber = (type: string) => {
 export const replayLastRandomizerRoll = () => {
 	const lastType = get(lastReplayableRandomizerType);
 	if (!lastType) return false;
+	if (lastType === 'randomPlayer') {
+		selectRandomPlayer();
+		return true;
+	}
+	if (lastType === 'randomOpponent') {
+		return false;
+	}
 	generateRandomNumber(lastType);
 	return true;
 };
@@ -195,6 +206,7 @@ export const selectRandomPlayer = (randomIndex: number | null = null) => {
 				? pickWeightedIndex(settings.startingPlayerProbabilities ?? [], activePlayers.length)
 				: secureRandomInt(0, activePlayers.length - 1);
 	const selectedPlayer = activePlayers[index];
+	lastReplayableRandomizerType.set('randomPlayer');
 
 	randomizerModalData.set({
 		isOpen: true,
@@ -223,6 +235,7 @@ export const selectRandomOpponent = (activePlayerId: number) => {
 
 	const randomIndex = secureRandomInt(0, activePlayers.length - 1);
 	const selectedPlayer = activePlayers[randomIndex];
+	lastReplayableRandomizerType.set('randomOpponent');
 
 	randomizerModalData.set({
 		isOpen: true,
@@ -441,7 +454,7 @@ export const respondConfirm = (
 			} else {
 				current.resolve(value);
 			}
-		} catch (e) {
+		} catch {
 			// ignore
 		}
 	}

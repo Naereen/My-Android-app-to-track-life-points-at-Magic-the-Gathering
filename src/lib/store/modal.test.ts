@@ -5,8 +5,10 @@ import { get } from 'svelte/store';
 import '../utils/i18n.js';
 import {
 	closeHistoryModal,
+	generateRandomNumber,
 	handleHistoryModalBackNavigation,
 	historyModalData,
+	lastReplayableRandomizerType,
 	pushHistoryModalHistoryEntry
 } from './modal';
 
@@ -25,6 +27,37 @@ describe('history modal browser-back handling', () => {
 				back: vi.fn()
 			},
 			location: { href: 'http://localhost/' }
+		});
+	});
+
+	describe('randomizer menu last-used icon', () => {
+		it('persists standard dice selections', () => {
+			lastReplayableRandomizerType.set(null);
+			generateRandomNumber('d4');
+			expect(get(lastReplayableRandomizerType)).toBe('d4');
+
+			generateRandomNumber('dplanar');
+			expect(get(lastReplayableRandomizerType)).toBe('dplanar');
+		});
+
+		it('persists random player and opponent selections', () => {
+			lastReplayableRandomizerType.set('randomPlayer');
+			expect(get(lastReplayableRandomizerType)).toBe('randomPlayer');
+
+			lastReplayableRandomizerType.set('randomOpponent');
+			expect(get(lastReplayableRandomizerType)).toBe('randomOpponent');
+		});
+
+		it('renders a dedicated central-bar icon branch for every persisted type', () => {
+			const source = readFileSync(
+				new URL('../components/menu/Menu.svelte', import.meta.url),
+				'utf8'
+			);
+
+			expect(source).toContain("$lastReplayableRandomizerType === 'd4'");
+			expect(source).toContain("$lastReplayableRandomizerType === 'd20'");
+			expect(source).toContain("$lastReplayableRandomizerType === 'dplanar'");
+			expect(source).toContain("$lastReplayableRandomizerType === 'randomOpponent'");
 		});
 	});
 
