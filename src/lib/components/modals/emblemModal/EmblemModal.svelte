@@ -56,6 +56,29 @@
 				`${selected.name} ${faces.map((face) => `${face.name} ${face.oracleText ?? ''}`).join(' ')}`
 			)
 	);
+	$: isStartYourEnginesCard = Boolean(
+		selected &&
+			/(Start Your Engines|Max Speed)/i.test(
+				`${selected.name} ${faces.map((face) => `${face.name} ${face.oracleText ?? ''}`).join(' ')}`
+			)
+	);
+	$: aliveActivePlayers = activePlayers.filter((player) => !player.isDead);
+	$: speedTargetPlayer =
+		$appSettings.showNextPlayerButton && activePlayer && !activePlayer.isDead
+			? activePlayer
+			: aliveActivePlayers.reduce(
+					(highest, player) => {
+						const highestLevel = Number(highest?.statusEffects?.startYourEngineSpeed ?? 0);
+						const playerLevel = Number(player.statusEffects?.startYourEngineSpeed ?? 0);
+						return playerLevel > highestLevel ? player : highest;
+					},
+					null as App.Player.Data | null
+				);
+	$: rawSpeedLevel = speedTargetPlayer?.statusEffects?.startYourEngineSpeed ?? 0;
+	$: speedLevel = Math.min(
+		4,
+		Math.max(0, Number.isFinite(rawSpeedLevel) ? Math.floor(rawSpeedLevel) : 0)
+	);
 	$: isDungeonCard = Boolean(selected?.faces?.some((face) => /dungeon/i.test(face.typeLine ?? '')));
 	$: selectedDungeonId = isDungeonCard ? (selected?.id ?? null) : null;
 	$: selectedDungeonMeeples = selectedDungeonId
@@ -63,7 +86,7 @@
 		: {};
 
 	$: if ($emblemModalOpen && !wasOpen) {
-		currentFaceIndex = 0;
+		currentFaceIndex = isStartYourEnginesCard && speedLevel === 4 ? 1 : 0;
 		wasOpen = true;
 	}
 
@@ -349,6 +372,18 @@
 			setRingLevel(zoneLevel);
 		}
 	};
+
+	const setSpeedLevel = (targetLevel: number) => {
+		if (!speedTargetPlayer) return;
+		const nextLevel = Math.min(4, Math.max(0, Math.floor(targetLevel)));
+		setPlayerStatusNumeric(speedTargetPlayer.id, 'startYourEngineSpeed', nextLevel);
+		if (nextLevel < 4) {
+			currentFaceIndex = 0;
+		} else {
+			currentFaceIndex = 1;
+		}
+		vibrate(20);
+	};
 </script>
 
 <div class="bg-black/80 absolute w-full h-full top-0 left-0 flex justify-center items-center z-50">
@@ -436,6 +471,35 @@
 											></button>
 										{/if}
 									{/each}
+								</div>
+							{/if}
+
+							{#if isStartYourEnginesCard && currentFaceIndex === 0}
+								<div class="speed-level-overlay pointer-events-none absolute inset-0">
+									{#each [1, 2, 3] as level}
+										<button
+											type="button"
+											class="speed-level-circle"
+											class:speed-level-circle--inactive={speedLevel < level}
+											class:speed-level-circle--level-1={level === 1}
+											class:speed-level-circle--level-2={level === 2}
+											class:speed-level-circle--level-3={level === 3}
+											on:click|stopPropagation={() => setSpeedLevel(level)}
+											aria-label={`${$_('start_your_engine_speed')}: ${level}`}
+										></button>
+									{/each}
+								</div>
+							{/if}
+
+							{#if isStartYourEnginesCard && currentFaceIndex === 1}
+								<div class="speed-level-overlay pointer-events-none absolute inset-0">
+									<button
+										type="button"
+										class="speed-level-circle"
+										class:speed-level-circle--level-4={speedLevel === 4}
+										on:click|stopPropagation={() => setSpeedLevel(4)}
+										aria-label={`${$_('start_your_engine_speed')}: 4`}
+									></button>
 								</div>
 							{/if}
 
@@ -661,7 +725,82 @@
 
 	.ring-tempts-level-zone--level-4 {
 		top: 79.808%;
-		height: 12.821%;
+		height: 10.684%;
+	}
+
+	.speed-level-overlay {
+		z-index: 10;
+		border-radius: 0.75rem;
+		overflow: hidden;
+	}
+
+	.speed-level-circle {
+		position: absolute;
+		width: 21%;
+		aspect-ratio: 1;
+		padding: 0;
+		pointer-events: auto;
+		border: 2px solid rgba(184, 82, 18, 1);
+		border-radius: 50%;
+		background: rgba(184, 82, 18, 0.12);
+		animation: speed-level-border-pulse 2.4s ease-in-out infinite;
+		animation-play-state: running;
+		backface-visibility: hidden;
+		transform: translateZ(0);
+		will-change: border-color, box-shadow, filter;
+		box-shadow:
+			inset 0 0 10px rgba(184, 82, 18, 0.75),
+			0 0 8px rgba(184, 82, 18, 0.9),
+			0 0 18px rgba(32, 229, 255, 0.72);
+	}
+
+	@keyframes speed-level-border-pulse {
+		0%,
+		100% {
+			border-color: rgba(184, 82, 18, 1);
+			filter: brightness(0.9) saturate(1.25);
+			box-shadow:
+				inset 0 0 12px rgba(184, 82, 18, 0.9),
+				0 0 10px rgba(184, 82, 18, 1),
+				0 0 22px rgba(120, 54, 16, 0.82);
+		}
+		50% {
+			border-color: rgba(174, 236, 255, 1);
+			filter: brightness(1.12) saturate(1.15);
+			box-shadow:
+				inset 0 0 12px rgba(174, 236, 255, 0.95),
+				0 0 10px rgba(105, 232, 255, 1),
+				0 0 24px rgba(32, 229, 255, 0.88);
+		}
+	}
+
+	.speed-level-circle--inactive {
+		border-color: transparent;
+		background: transparent;
+		animation: none;
+		box-shadow: none;
+		filter: none;
+	}
+
+	.speed-level-circle--level-1 {
+		left: 39.5%;
+		top: 4.9%;
+	}
+
+	.speed-level-circle--level-2 {
+		left: 39.5%;
+		top: 20.5%;
+	}
+
+	.speed-level-circle--level-3 {
+		left: 39.5%;
+		top: 36.2%;
+	}
+
+	.speed-level-circle--level-4 {
+		left: 69.3%;
+		top: 73.1%;
+		width: 21%;
 	}
 
 	.meeple-marker {

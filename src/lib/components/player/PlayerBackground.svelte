@@ -35,7 +35,7 @@
 			}
 			else if (numberOfPlayers === 4) {
 				if (layout === "one-two-one") {
-					scaleFactor = 2.15;
+					scaleFactor = 2.0;
 				}
 				else if (layout === "two-by-two") {
 					scaleFactor = 1.65;
@@ -116,7 +116,7 @@
 		}
 		else if (numberOfPlayers === 4) {
 			if (layout === "one-two-one") {
-				scaleFactor = 2.15;
+				scaleFactor = 1.65;
 			}
 			else if (layout === "two-by-two") {
 				scaleFactor = 1.65;

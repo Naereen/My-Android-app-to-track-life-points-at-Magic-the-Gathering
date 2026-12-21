@@ -38,6 +38,26 @@ describe('Ring emblem overlay', () => {
 		expect(modalSource).toContain('if (zoneLevel === ringBearerLevel + 1)');
 	});
 
+	it('opens the Start Your Engines face at speed 0-3 and Max Speed at speed 4', () => {
+		expect(modalSource).toContain('isStartYourEnginesCard && speedLevel === 4 ? 1 : 0');
+		expect(modalSource).toContain('startYourEngineSpeed');
+	});
+
+	it('adds clickable circular speed overlays with an alive-player maximum fallback', () => {
+		expect(modalSource).toContain('speed-level-circle--level-1');
+		expect(modalSource).toContain('speed-level-circle--level-2');
+		expect(modalSource).toContain('speed-level-circle--level-3');
+		expect(modalSource).toContain('speed-level-circle--level-4');
+		expect(modalSource).toContain('@keyframes speed-level-border-pulse');
+		expect(modalSource).toContain('rgba(184, 82, 18, 1)');
+		expect(modalSource).toContain('rgba(174, 236, 255, 1)');
+		expect(modalSource).toContain(
+			'aliveActivePlayers = activePlayers.filter((player) => !player.isDead)'
+		);
+		expect(modalSource).toContain('$appSettings.showNextPlayerButton');
+		expect(modalSource).toContain('setPlayerStatusNumeric(speedTargetPlayer.id');
+	});
+
 	it('uses the exact normalized level geometry', () => {
 		expect(modalSource).toContain('left: 6.5%');
 		expect(modalSource).toContain('right: 6.5%');
