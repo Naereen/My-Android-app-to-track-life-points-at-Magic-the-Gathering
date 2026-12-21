@@ -37,8 +37,11 @@
 				/>
 			</svg>
 		{/each}
-		{#each [12, 31, 52, 73, 91] as left}
+		{#each [12, 31, 40, 52, 60, 73, 82, 91] as left}
 			<span class="ember" style:left={`${left}%`}></span>
+		{/each}
+		{#each [12, 31, 40, 52, 60, 73, 82, 91] as right}
+			<span class="ember" style:right={`${right}%`}></span>
 		{/each}
 	</div>
 </div>

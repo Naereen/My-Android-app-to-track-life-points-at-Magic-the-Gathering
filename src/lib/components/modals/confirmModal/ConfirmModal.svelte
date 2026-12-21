@@ -147,8 +147,10 @@
 							aria-pressed={winnerRadioValue === i}
 						>
 							<span class="min-w-0 truncate text-base font-semibold">{player.playerName}</span>
+							{#if winnerRadioValue === i}
+								<Crown />
+							{/if}
 							<span class="ml-3 flex items-center gap-1 text-xl font-bold">
-								{#if winnerRadioValue === i}<Crown />{/if}
 								{formatLifeTotalLabel(player.lifeTotal)}
 							</span>
 						</button>
@@ -158,7 +160,7 @@
 						type="button"
 						class="col-span-2 flex min-h-[58px] items-center justify-center gap-2 rounded-xl border text-base font-semibold transition-all"
 						class:border-purple-300={winnerRadioValue === resetPlayerCount}
-						class:bg-purple-500={winnerRadioValue === resetPlayerCount}
+						class:bg-purple-900={winnerRadioValue === resetPlayerCount}
 						class:text-white={winnerRadioValue === resetPlayerCount}
 						class:ring-2={winnerRadioValue === resetPlayerCount}
 						class:ring-purple-200={winnerRadioValue === resetPlayerCount}
@@ -179,7 +181,7 @@
 
 				{#if $confirmModalData.radioOptions && $confirmModalData.radioOptions.length > 0}
 					<div class="mt-4 px-5 sm:px-8">
-						<p class="mb-2 text-sm font-semibold text-gray-300">
+						<p class="mb-2 text-xl font-semibold text-gray-300">
 							{$confirmModalData.radioGroupLabel}
 						</p>
 						<div class="grid grid-cols-3 gap-2">
