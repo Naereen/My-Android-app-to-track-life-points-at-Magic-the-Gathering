@@ -405,6 +405,7 @@
 	<PlayerBackground
 		images={$players[index].backgroundImage}
 		fallbackColor={bg}
+		objectPositionY='center'
 	/>
 	<!-- Overlay au-dessus du background (non-interactif) -->
 	<div

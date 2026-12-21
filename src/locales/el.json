@@ -75,6 +75,7 @@
 	"reset_player_profiles_checkbox": "Να επανέλθουν και τα προφίλ των παικτών (χρώματα);",
 	"reset_player_profiles_checkbox_plus_randomize_seats": "Να ανακατευτούν και οι θέσεις των παικτών;",
 	"reset_player_profiles_checkbox_plus_clear_profile": "Να καθαριστούν και τα προφίλ των παικτών (όνομα και φόντο);",
+	"reset_player_profiles_checkbox_plus_random_profiles": "Επανεκκίνηση με τυχαία ονόματα και φόντα Planeswalker",
 	"reset_game_who_starts": "Ποιος ξεκινά;",
 	"reset_game_player1_starts": "⬇️ Ο {player} ξεκινά",
 	"reset_game_player2_starts": "⬆️ Ο {player} ξεκινά",

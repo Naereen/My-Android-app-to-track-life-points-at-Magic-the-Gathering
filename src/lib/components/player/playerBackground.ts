@@ -71,17 +71,17 @@ export const getBackgroundImages = (
 	return returnedImages;
 };
 
-// FIXME: remove this useless function (constant to 'center')?
+// FIXME: should I remove this useless function (which is now a simple constant)
 export const getMinimapVerticalObjectPosition = (
 	rowStart: number,
 	rowCount: number
 ): 'top' | 'center' | 'bottom' => {
 	void rowStart;
 	void rowCount;
-	return 'center';
+	return 'top';
 };
 
-// FIXME: remove this useless function (constant to 'center')?
+// FIXME: should I remove this useless function (which is now a simple constant)
 export const getMinimapHorizontalObjectPosition = (
 	rowStart: number,
 	rowCount: number

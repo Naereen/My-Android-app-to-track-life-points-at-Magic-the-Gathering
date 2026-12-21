@@ -75,6 +75,7 @@
 	"reset_player_profiles_checkbox": "Także zresetuj profile graczy (kolory)",
 	"reset_player_profiles_checkbox_plus_randomize_seats": "Także wylosować miejsca graczy?",
 	"reset_player_profiles_checkbox_plus_clear_profile": "Także wyczyścić profile graczy (imię i tło)?",
+	"reset_player_profiles_checkbox_plus_random_profiles": "Uruchom ponownie z losowymi nazwami i tłami Planeswalker",
 	"reset_game_who_starts": "Kto zaczyna?",
 	"reset_game_player1_starts": "{player} zaczyna",
 	"reset_game_player2_starts": "{player} zaczyna",

@@ -75,6 +75,7 @@
 	"reset_player_profiles_checkbox": "Ayrıca oyuncu profillerini de sıfırla (renkler)",
 	"reset_player_profiles_checkbox_plus_randomize_seats": "Oyuncu yerlerini de rastgele yap?",
 	"reset_player_profiles_checkbox_plus_clear_profile": "Oyuncu profillerini de temizle (isim ve arka plan)?",
+	"reset_player_profiles_checkbox_plus_random_profiles": "Rastgele Planeswalker isimleri ve arka planlarıyla yeniden başlat",
 	"reset_game_who_starts": "Kim başlayacak?",
 	"reset_game_player1_starts": "{player} başlar",
 	"reset_game_player2_starts": "{player} başlar",

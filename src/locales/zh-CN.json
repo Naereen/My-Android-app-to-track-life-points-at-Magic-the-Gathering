@@ -75,6 +75,7 @@
 	"reset_player_profiles_checkbox": "同时重置玩家资料（颜色）",
 	"reset_player_profiles_checkbox_plus_randomize_seats": "还要随机分配玩家座位吗？",
 	"reset_player_profiles_checkbox_plus_clear_profile": "还要清除玩家资料（名字和背景）吗？",
+	"reset_player_profiles_checkbox_plus_random_profiles": "使用随机鹏洛客名称和背景重新开始",
 	"reset_game_who_starts": "由谁先开始？",
 	"reset_game_player1_starts": "{player} 先开始",
 	"reset_game_player2_starts": "{player} 先开始",

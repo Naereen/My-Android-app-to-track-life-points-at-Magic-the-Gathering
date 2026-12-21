@@ -75,6 +75,7 @@
 	"reset_player_profiles_checkbox": "Также сбросить профили игроков (цвета)",
 	"reset_player_profiles_checkbox_plus_randomize_seats": "Также перемешать места игроков?",
 	"reset_player_profiles_checkbox_plus_clear_profile": "Также очистить профили игроков (имя и фон)?",
+	"reset_player_profiles_checkbox_plus_random_profiles": "Начать заново со случайными именами и фонами Planeswalker",
 	"reset_game_who_starts": "Кто начинает?",
 	"reset_game_player1_starts": "Начинает {player}",
 	"reset_game_player2_starts": "Начинает {player}",

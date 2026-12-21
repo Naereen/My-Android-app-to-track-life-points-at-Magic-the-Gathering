@@ -75,6 +75,7 @@
 	"reset_player_profiles_checkbox": "Ook spelerprofielen (kleuren) resetten",
 	"reset_player_profiles_checkbox_plus_randomize_seats": "Ook de zitplaatsen van spelers willekeurig maken?",
 	"reset_player_profiles_checkbox_plus_clear_profile": "Ook spelerprofielen wissen (naam en achtergrond)?",
+	"reset_player_profiles_checkbox_plus_random_profiles": "Herstarten met willekeurige Planeswalker-namen en achtergronden",
 	"reset_game_who_starts": "Wie begint?",
 	"reset_game_player1_starts": "{player} begint",
 	"reset_game_player2_starts": "{player} begint",

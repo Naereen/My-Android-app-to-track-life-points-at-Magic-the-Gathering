@@ -75,6 +75,7 @@
 	"reset_player_profiles_checkbox": "プレイヤープロフィール（色）もリセットする",
 	"reset_player_profiles_checkbox_plus_randomize_seats": "さらにプレイヤー席をランダムにしますか？",
 	"reset_player_profiles_checkbox_plus_clear_profile": "さらにプレイヤープロフィール（名前と背景）も消去する",
+	"reset_player_profiles_checkbox_plus_random_profiles": "ランダムなプレインズウォーカー名と背景で再開",
 	"reset_game_who_starts": "誰から始めますか？",
 	"reset_game_player1_starts": "{player} から開始",
 	"reset_game_player2_starts": "{player} から開始",

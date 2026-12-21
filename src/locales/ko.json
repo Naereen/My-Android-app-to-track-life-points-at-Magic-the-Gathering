@@ -75,6 +75,7 @@
 	"reset_player_profiles_checkbox": "플레이어 프로필(색상)도 초기화",
 	"reset_player_profiles_checkbox_plus_randomize_seats": "플레이어 자리도 무작위로 배정할까요?",
 	"reset_player_profiles_checkbox_plus_clear_profile": "플레이어 프로필(이름과 배경)도 지울까요?",
+	"reset_player_profiles_checkbox_plus_random_profiles": "무작위 Planeswalker 이름과 배경으로 재시작",
 	"reset_game_who_starts": "누가 먼저 시작하나요?",
 	"reset_game_player1_starts": "{player} 시작",
 	"reset_game_player2_starts": "{player} 시작",

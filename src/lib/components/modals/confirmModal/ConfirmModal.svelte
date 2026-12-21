@@ -61,8 +61,17 @@
 			: (checkboxValues[0] ?? false);
 	}
 
-	const confirmReset = (shuffleSeats: boolean, clearProfiles: boolean) => {
-		respondConfirm(true, [false, shuffleSeats, clearProfiles], radioValue, winnerRadioValue);
+	const confirmReset = (
+		shuffleSeats: boolean,
+		clearProfiles: boolean,
+		randomizeProfiles: boolean = false
+	) => {
+		respondConfirm(
+			true,
+			[false, shuffleSeats, clearProfiles, randomizeProfiles],
+			radioValue,
+			winnerRadioValue
+		);
 	};
 
 	$: resetTitle = String($_('reset_game_restart_title') || 'Restart game');
@@ -78,6 +87,10 @@
 	);
 	$: clearProfilesActionLabel = String(
 		$_('reset_player_profiles_checkbox_plus_clear_profile') || 'Reset and clear player profiles'
+	);
+	$: randomizeProfilesActionLabel = String(
+		$_('reset_player_profiles_checkbox_plus_random_profiles') ||
+			'Reset with random Planeswalker profiles'
 	);
 	$: cancelActionLabel = cancelText;
 	$: resetPlayerCount =
@@ -196,28 +209,35 @@
 				<div class="flex flex-col gap-3 px-5 pb-5 sm:px-8">
 					<button
 						type="button"
-						class="min-h-[54px] rounded-xl bg-emerald-700 px-4 text-lg font-bold text-white shadow-lg hover:bg-emerald-600"
+						class="min-h-[42px] rounded-xl bg-emerald-700 px-4 text-lg font-bold text-white shadow-lg hover:bg-emerald-600"
 						on:click={() => confirmReset(false, false)}
 					>
 						↻ {resetActionLabel}
 					</button>
 					<button
 						type="button"
-						class="min-h-[54px] rounded-xl bg-slate-700 px-4 text-base font-bold text-white shadow-lg hover:bg-slate-600"
+						class="min-h-[42px] rounded-xl bg-slate-700 px-4 text-base font-bold text-white shadow-lg hover:bg-slate-600"
 						on:click={() => confirmReset(true, false)}
 					>
 						⇄ {shuffleActionLabel}
 					</button>
 					<button
 						type="button"
-						class="min-h-[54px] rounded-xl bg-slate-800 px-4 text-base font-bold text-white shadow-lg hover:bg-slate-700"
+						class="min-h-[42px] rounded-xl bg-slate-800 px-4 text-base font-bold text-white shadow-lg hover:bg-slate-700"
 						on:click={() => confirmReset(false, true)}
 					>
 						⌫ {clearProfilesActionLabel}
 					</button>
 					<button
 						type="button"
-						class="min-h-[54px] rounded-xl border border-gray-600 bg-gray-900 px-4 text-lg font-bold text-gray-100"
+						class="min-h-[42px] rounded-xl bg-orange-800 px-4 text-base font-bold text-white shadow-lg hover:bg-orange-700"
+						on:click={() => confirmReset(false, false, true)}
+					>
+						🎲 {randomizeProfilesActionLabel}
+					</button>
+					<button
+						type="button"
+						class="min-h-[42px] rounded-xl border border-gray-600 bg-gray-900 px-4 text-lg font-bold text-gray-100"
 						on:click={() => respondConfirm(false, getCheckboxValue(), radioValue, winnerRadioValue)}
 					>
 						× {cancelActionLabel}

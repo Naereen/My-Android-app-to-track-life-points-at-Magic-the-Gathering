@@ -1580,6 +1580,7 @@ export const resetLifeTotals = async (alreadyConfirmed: boolean) => {
 	let resetProfiles = false;
 	let randomizeSeats = false;
 	let clearProfiles = false;
+	let randomizeProfiles = false;
 	// For 2-player mode: 0 = Player 1 starts, 1 = Player 2 starts, 2 = Random
 	let startingPlayerChoice: number = 2;
 	const playerCount = get(appSettings).playerCount;
@@ -1669,6 +1670,9 @@ export const resetLifeTotals = async (alreadyConfirmed: boolean) => {
 			}
 			if (Array.isArray(result.checkboxValue) && result.checkboxValue.length >= 3) {
 				clearProfiles = result.checkboxValue[2] || false;
+			}
+			if (Array.isArray(result.checkboxValue) && result.checkboxValue.length >= 4) {
+				randomizeProfiles = result.checkboxValue[3] || false;
 			}
 			if (typeof result.checkboxValue === 'boolean') {
 				// Backwards compatibility: if checkboxValue is just a boolean, use it to decide whether to reset profiles
@@ -1760,8 +1764,9 @@ export const resetLifeTotals = async (alreadyConfirmed: boolean) => {
 	lifeChangeHistoryResetKey.update((value) => value + 1);
 
 	// Reset life totals and optionally profiles for all players
+	const randomProfileNames = randomizeProfiles ? generateUniqueRandomPlayerNames(playerCount) : [];
 	players.update((currentPlayers) => {
-		return currentPlayers.map((player) => {
+		return currentPlayers.map((player, index) => {
 			// Clear any existing timer for this player
 			if (resetTimers[player.id]) {
 				clearTimeout(resetTimers[player.id]);
@@ -1804,6 +1809,25 @@ export const resetLifeTotals = async (alreadyConfirmed: boolean) => {
 				updatedPlayer.backgroundImage = null;
 			}
 
+			if (randomizeProfiles && index < playerCount) {
+				const first_choices = ['white', 'blue', 'black', 'red', 'green'];
+				const second_choices = [
+					'mud',
+					'metalicgray',
+					'gold',
+					'purple',
+					'pink',
+					'orange',
+					'lightgreen'
+				];
+				updatedPlayer.playerName =
+					randomProfileNames[index] || `${get(_)('player') || 'Player'} ${player.id}`;
+				updatedPlayer.color = `${first_choices[secureRandomInt(0, first_choices.length - 1)]},${second_choices[secureRandomInt(0, second_choices.length - 1)]}`;
+				updatedPlayer.backgroundImage = null;
+				updatedPlayer.backgroundArtist = null;
+				updatedPlayer.backgroundSet = null;
+			}
+
 			// If clearProfiles is enabled, reset color to white and backgroundImage to null, regardless of resetProfiles value
 			if (clearProfiles) {
 				updatedPlayer.color = 'white';
@@ -1816,6 +1840,16 @@ export const resetLifeTotals = async (alreadyConfirmed: boolean) => {
 			return updatedPlayer;
 		});
 	});
+
+	if (randomizeProfiles) {
+		const randomizedPlayers = get(players).slice(0, playerCount);
+		for (const player of randomizedPlayers) {
+			const payload = await fetchScryfallImageForName(player.playerName);
+			if (payload?.imageUrl) {
+				setPlayerBackgroundImage(player.id, payload);
+			}
+		}
+	}
 
 	// Shuffle the array of players, if randomizeSeats is enabled
 	if (randomizeSeats) {
