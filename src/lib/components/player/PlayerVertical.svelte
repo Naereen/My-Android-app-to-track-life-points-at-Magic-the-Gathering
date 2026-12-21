@@ -665,7 +665,7 @@
 						</div>
 					</div>
 					<div
-						class="grow h-1/3 w-full flex items-start justify-center pt-1 pointer-events-none"
+						class="grow h-4/9 w-full flex items-start justify-center pt-1 pointer-events-none"
 						class:hidden={$appState.isMenuOpen}
 					>
 						<div

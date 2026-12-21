@@ -197,7 +197,7 @@
 					? 'one-two-one'
 					: 'two-by-two'
 				: '';
-	let commanderMinimapScale = 3.5;
+	// let commanderMinimapScale = 3.5;
 	$: commanderMinimapScale =
 		$appSettings.playerCount <= 2
 			? 5.5 // FIXME: no Minimap for 2 players!
@@ -322,7 +322,7 @@
 	$: isQuarterTurnModal = modalRotation === '90deg' || modalRotation === '-90deg';
 	$: extendsVerticalCommanderMinimap =
 		mode === 'commander' && (modalPlayerOrientation === 'up' || modalPlayerOrientation === 'down');
-	$: modalPanelStyle = `transform: rotate(${modalRotation}); transform-origin: center center; width: ${isQuarterTurnModal ? 'min(75vh, 44rem)' : '80%'}; max-width: ${isQuarterTurnModal ? '84vh' : '48rem'}; max-height: ${isQuarterTurnModal ? '78vw' : extendsVerticalCommanderMinimap ? 'min(calc(90vh + 5rem), calc(100vh - 1rem))' : '90vh'};`;
+	$: modalPanelStyle = `transform: rotate(${modalRotation}); transform-origin: center center; width: ${isQuarterTurnModal ? 'min(75vh, 44rem)' : '80%'}; max-width: ${isQuarterTurnModal ? '84vh' : '48rem'}; max-height: ${isQuarterTurnModal ? '81vw' : extendsVerticalCommanderMinimap ? 'min(calc(90vh + 5rem), calc(100vh - 1rem))' : '90vh'};`;
 
 	let playerModalScrollEl: HTMLDivElement | null = null;
 	let lastAutoScrollKey: string | null = null;

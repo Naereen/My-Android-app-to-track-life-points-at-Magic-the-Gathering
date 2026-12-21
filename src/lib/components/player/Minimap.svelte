@@ -202,21 +202,38 @@
 		}
 	};
 
-	const getThreePlayerViewerMatrix = (viewerIndex: number): MinimapMatrix => {
-		if (viewerIndex === 1)
+	const getThreePlayerViewerMatrix = (viewerIndex: number, threePlayerLayout: 'inverted' | 'classic' = 'classic', fromPlayerDataModal: boolean = false): MinimapMatrix => {
+		if (fromPlayerDataModal || threePlayerLayout === 'classic') {
+			if (viewerIndex === 1)
+				return [
+					[1, 0],
+					[2, 0]
+				];
+			if (viewerIndex === 2)
+				return [
+					[2, 0],
+					[1, 0]
+				];
+			return [
+				[1, 2],
+				[0, 0]
+			];
+		} else {
+			if (viewerIndex === 1)
+				return [
+					[2, 0],
+					[1, 1]
+				];
+			if (viewerIndex === 2)
+				return [
+					[1, 2],
+					[1, 0]
+				];
 			return [
 				[1, 0],
-				[2, 0]
+				[1, 2]
 			];
-		if (viewerIndex === 2)
-			return [
-				[2, 0],
-				[1, 0]
-			];
-		return [
-			[1, 2],
-			[0, 0]
-		];
+		}
 	};
 
 	const computeTilePlacements = (
@@ -261,7 +278,7 @@
 	$: canonicalMatrix = getCanonicalSeatMatrix(numberOfPlayers, layout);
 	$: minimapMatrix =
 		(numberOfPlayers === 3) && !fromPlayerDataModal
-			? getThreePlayerViewerMatrix(playerIndex)
+			? getThreePlayerViewerMatrix(playerIndex, $appSettings.threePlayerLayout, fromPlayerDataModal)
 			: rotateForViewer(canonicalMatrix, orientation, fromPlayerDataModal);
 	$: minimapRowCount = minimapMatrix.length;
 	$: minimapColCount = minimapMatrix[0]?.length ?? 1;
