@@ -1,6 +1,7 @@
 <script lang="ts">
 	import touchDragMeeple from '$lib/actions/touchDragMeeple';
 	import { appSettings } from '$lib/store/appSettings';
+	import { appState } from '$lib/store/appState';
 	import { players } from '$lib/store/player';
 	import {
 		emblemModalOpen,
@@ -32,6 +33,19 @@
 	$: faces = selected?.faces ?? [];
 	$: currentFace = faces[currentFaceIndex] ?? null;
 	$: activePlayers = ($players ?? []).slice(0, $appSettings.playerCount);
+	$: activePlayer = $appState.currentTurn >= 0 ? ($players[$appState.currentTurn] ?? null) : null;
+	$: rawRingBearerLevel = activePlayer?.statusEffects?.ringBearer ?? 0;
+	$: ringBearerLevel = Math.min(
+		4,
+		Math.max(0, Number.isFinite(rawRingBearerLevel) ? Math.floor(rawRingBearerLevel) : 0)
+	);
+	$: isRingTemptsYouCard = Boolean(
+		selected &&
+			/The Ring/i.test(`${selected.name} ${faces.map((face) => face.name).join(' ')}`) &&
+			/Tempts You/i.test(
+				`${selected.name} ${faces.map((face) => `${face.name} ${face.oracleText ?? ''}`).join(' ')}`
+			)
+	);
 	$: isDungeonCard = Boolean(selected?.faces?.some((face) => /dungeon/i.test(face.typeLine ?? '')));
 	$: selectedDungeonId = isDungeonCard ? (selected?.id ?? null) : null;
 	$: selectedDungeonMeeples = selectedDungeonId
@@ -374,6 +388,25 @@
 								draggable="false"
 							/>
 
+							{#if isRingTemptsYouCard && currentFaceIndex === 0 && ringBearerLevel > 0}
+								<div
+									class="ring-tempts-level-overlay pointer-events-none absolute inset-0"
+									aria-hidden="true"
+								>
+									{#each [1, 2, 3, 4] as level}
+										{#if ringBearerLevel >= level}
+											<div
+												class="ring-tempts-level-zone"
+												class:ring-tempts-level-zone--level-1={level === 1}
+												class:ring-tempts-level-zone--level-2={level === 2}
+												class:ring-tempts-level-zone--level-3={level === 3}
+												class:ring-tempts-level-zone--level-4={level === 4}
+											></div>
+										{/if}
+									{/each}
+								</div>
+							{/if}
+
 							{#if selectedDungeonId && activePlayers.length > 0}
 								<div class="pointer-events-none absolute inset-0 rounded-xl">
 									{#each activePlayers as player, index (player.id)}
@@ -523,6 +556,71 @@
 </div>
 
 <style>
+	.ring-tempts-level-overlay {
+		z-index: 10;
+		border-radius: 0.75rem;
+		overflow: hidden;
+	}
+
+	.ring-tempts-level-zone {
+		position: absolute;
+		left: 6.5%;
+		right: 6.5%;
+		border: 2px solid rgba(255, 214, 92, 0.95);
+		background: rgba(255, 188, 56, 0.16);
+		animation: ring-tempts-border-pulse 2.4s ease-in-out infinite;
+		animation-play-state: running;
+		backface-visibility: hidden;
+		transform: translateZ(0);
+		will-change: border-color, box-shadow, filter;
+		box-shadow:
+			inset 0 0 12px rgba(255, 231, 122, 0.8),
+			0 0 8px rgba(255, 196, 64, 0.95),
+			0 0 18px rgba(255, 153, 24, 0.65);
+		border-radius: 3px;
+		isolation: isolate;
+	}
+
+	@keyframes ring-tempts-border-pulse {
+		0%,
+		100% {
+			border-color: rgba(255, 45, 45, 1);
+			filter: brightness(1.12) saturate(1.35);
+			box-shadow:
+				inset 0 0 12px rgba(255, 90, 45, 0.9),
+				0 0 10px rgba(255, 55, 45, 1),
+				0 0 22px rgba(220, 20, 20, 0.82);
+		}
+		50% {
+			border-color: rgba(255, 177, 67, 1);
+			filter: brightness(1.08) saturate(1.15);
+			box-shadow:
+				inset 0 0 12px rgba(255, 218, 112, 0.82),
+				0 0 10px rgba(255, 177, 67, 0.95),
+				0 0 20px rgba(255, 145, 32, 0.78);
+		}
+	}
+
+	.ring-tempts-level-zone--level-1 {
+		top: 47.329%;
+		height: 8.868%;
+	}
+
+	.ring-tempts-level-zone--level-2 {
+		top: 56.517%;
+		height: 9.936%;
+	}
+
+	.ring-tempts-level-zone--level-3 {
+		top: 66.774%;
+		height: 12.821%;
+	}
+
+	.ring-tempts-level-zone--level-4 {
+		top: 79.808%;
+		height: 12.821%;
+	}
+
 	.meeple-marker {
 		cursor: grab;
 		touch-action: none;
