@@ -59,9 +59,9 @@ describe('commander drag state', () => {
 	it('creates a curved Commander arrow path', () => {
 		const source = { x: 100, y: 100 };
 		const end = { x: 300, y: 300 };
-		const control = getCommanderArrowControlPoint(source, end);
-		expect(control.x).not.toBe(source.x);
-		expect(control.y).not.toBe(source.y);
+		const control = getCommanderArrowControlPoint(source, end, { x: 200, y: 200 });
+		expect(control.x).toBe(200);
+		expect(control.y).toBe(200);
 		expect(getCommanderArrowPath(source, end)).toMatch(/^M 100\.0 100\.0 Q /);
 	});
 

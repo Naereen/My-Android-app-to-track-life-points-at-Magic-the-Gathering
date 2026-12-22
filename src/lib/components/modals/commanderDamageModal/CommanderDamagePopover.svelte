@@ -173,14 +173,14 @@
 		</div>
 
 		<div class="mt-3 flex gap-2">
-			<button
-				type="button"
-				class="flex-1 rounded-lg border border-white/20 px-3 py-2"
-				on:click={close}
-			>
-				{$_('cancel')}
-			</button>
 			{#if applied}
+				<button
+					type="button"
+					class="flex-1 rounded-lg border border-white/20 px-3 py-2"
+					on:click={close}
+				>
+					{$_('close')}
+				</button>
 				<button
 					type="button"
 					class="flex-1 rounded-lg bg-amber-400 px-3 py-2 font-bold text-black"
@@ -189,6 +189,13 @@
 					{$_('undo')}
 				</button>
 			{:else}
+				<button
+					type="button"
+					class="flex-1 rounded-lg border border-white/20 px-3 py-2"
+					on:click={close}
+				>
+					{$_('cancel')}
+				</button>
 				<button
 					type="button"
 					class="flex-1 rounded-lg bg-amber-400 px-3 py-2 font-bold text-black"

@@ -110,7 +110,8 @@ export type CommanderArrowPoint = {
 
 export const getCommanderArrowControlPoint = (
 	source: CommanderArrowPoint,
-	end: CommanderArrowPoint
+	end: CommanderArrowPoint,
+	screenCenter?: CommanderArrowPoint
 ): CommanderArrowPoint => {
 	const dx = end.x - source.x;
 	const dy = end.y - source.y;
@@ -118,18 +119,30 @@ export const getCommanderArrowControlPoint = (
 	if (distance < 1) return { x: source.x, y: source.y };
 
 	const midpoint = { x: (source.x + end.x) / 2, y: (source.y + end.y) / 2 };
-	const bend = Math.max(18, Math.min(48, distance * 0.12));
+	const bend = Math.max(24, Math.min(72, distance * 0.18));
+	const center =
+		screenCenter ??
+		(typeof window !== 'undefined'
+			? { x: window.innerWidth / 2, y: window.innerHeight / 2 }
+			: midpoint);
+	const toCenterX = center.x - midpoint.x;
+	const toCenterY = center.y - midpoint.y;
+	const toCenterDistance = Math.hypot(toCenterX, toCenterY);
+
+	if (toCenterDistance < 1) return midpoint;
+
 	return {
-		x: midpoint.x + (-dy / distance) * bend,
-		y: midpoint.y + (dx / distance) * bend
+		x: midpoint.x + (toCenterX / toCenterDistance) * bend,
+		y: midpoint.y + (toCenterY / toCenterDistance) * bend
 	};
 };
 
 export const getCommanderArrowPath = (
 	source: CommanderArrowPoint,
-	end: CommanderArrowPoint
+	end: CommanderArrowPoint,
+	screenCenter?: CommanderArrowPoint
 ): string => {
-	const control = getCommanderArrowControlPoint(source, end);
+	const control = getCommanderArrowControlPoint(source, end, screenCenter);
 	return `M ${source.x.toFixed(1)} ${source.y.toFixed(1)} Q ${control.x.toFixed(1)} ${control.y.toFixed(1)} ${end.x.toFixed(1)} ${end.y.toFixed(1)}`;
 };
 
