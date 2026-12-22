@@ -621,6 +621,26 @@ const canUseNegativeLife = (player: App.Player.Data, nextLifeTotal?: number) => 
 	return false;
 };
 
+const recordPlayerLifeAchievement = (playerId: number, lifeTotal: number) => {
+	const player = get(players).find((candidate) => candidate.id === playerId);
+	recordAchievementLifeChange(
+		lifeTotal,
+		player?.isDead !== true,
+		player ? canUseNegativeLife(player, lifeTotal) : false,
+		lifeTotal === Infinity,
+		playerId,
+		() => {
+			const current = get(players).find((candidate) => candidate.id === playerId);
+			if (!current || current.lifeTotal >= 0 || current.isDead === true) return false;
+			if (current.statusEffects?.ko === true) return false;
+			const poisonLimit = getPoisonLethalLimit(get(appSettings).startingLifeTotal);
+			if ((current.poison ?? 0) >= poisonLimit) return false;
+			if (getMaxCommanderDamageSingleSource(current) >= 21) return false;
+			return canUseNegativeLife(current, current.lifeTotal);
+		}
+	);
+};
+
 /**
  * Counts non-eliminated players among active seats.
  * @param {App.Player.Data[]} list Full players array.
@@ -1404,11 +1424,7 @@ export const setCommanderDamage = (
 		setTempLifeDiff(playerId, actualLifeDelta > 0 ? 'add' : 'subtract', Math.abs(actualLifeDelta));
 		const updatedTarget = get(players).find((player) => player.id === playerId);
 		if (updatedTarget) {
-			recordAchievementLifeChange(
-				nextLifeTotal,
-				updatedTarget.isDead !== true,
-				canUseNegativeLife(updatedTarget, nextLifeTotal)
-			);
+			recordPlayerLifeAchievement(playerId, nextLifeTotal);
 		}
 	}
 
@@ -1479,11 +1495,7 @@ export const applyCommanderCombatDamage = (
 		setTempLifeDiff(playerId, actualLifeDelta > 0 ? 'add' : 'subtract', Math.abs(actualLifeDelta));
 		const updatedTarget = get(players).find((player) => player.id === playerId);
 		if (updatedTarget) {
-			recordAchievementLifeChange(
-				nextLifeTotal,
-				updatedTarget.isDead !== true,
-				canUseNegativeLife(updatedTarget, nextLifeTotal)
-			);
+			recordPlayerLifeAchievement(playerId, nextLifeTotal);
 		}
 	}
 
@@ -1977,11 +1989,7 @@ export const setPlayerLifeTotal = (playerId: number, amount: number) => {
 	const newLifeTotal = get(players).find((player) => player.id === playerId)?.lifeTotal;
 	if (newLifeTotal !== undefined && newLifeTotal !== oldLifeTotal) {
 		const lifeAchievementTarget = get(players).find((player) => player.id === playerId);
-		recordAchievementLifeChange(
-			newLifeTotal,
-			lifeAchievementTarget?.isDead !== true,
-			lifeAchievementTarget ? canUseNegativeLife(lifeAchievementTarget, newLifeTotal) : false
-		);
+		recordPlayerLifeAchievement(playerId, newLifeTotal);
 		if (amount > 0) {
 			recordAchievementLifeGain(
 				playerId,
@@ -2056,11 +2064,7 @@ export const setPlayerLifeAbsolute = (playerId: number, value: number) => {
 	if (diff !== 0) {
 		const lifeChangedTarget = get(players).find((candidate) => candidate.id === playerId);
 		if (lifeChangedTarget) {
-			recordAchievementLifeChange(
-				newLifeTotal,
-				lifeChangedTarget.isDead !== true,
-				canUseNegativeLife(lifeChangedTarget, newLifeTotal)
-			);
+			recordPlayerLifeAchievement(playerId, newLifeTotal);
 		}
 		if (diff > 0) {
 			recordAchievementLifeGain(
@@ -2228,11 +2232,7 @@ export const manageLifeTotal = (
 
 	const targetAfter = get(players).find((player) => player.id === playerId);
 	if (targetAfter && targetAfter.lifeTotal !== targetBefore.lifeTotal) {
-		recordAchievementLifeChange(
-			targetAfter.lifeTotal,
-			targetAfter.isDead !== true,
-			canUseNegativeLife(targetAfter, targetAfter.lifeTotal)
-		);
+		recordPlayerLifeAchievement(playerId, targetAfter.lifeTotal);
 		if (type === 'add') {
 			recordAchievementLifeGain(
 				playerId,

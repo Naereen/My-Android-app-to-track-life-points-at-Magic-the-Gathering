@@ -341,6 +341,8 @@ let turnEliminations = new Set<number>();
 let turnPoisonKills = new Set<number>();
 let turnDamageDealt = 0;
 let turnStatuses = new Set<string>();
+const platinumAngelTimers = new Map<number, ReturnType<typeof setTimeout>>();
+export const PLATINUM_ANGEL_DELAY_MS = 10_000;
 
 const isKnownAchievement = (value: unknown): value is AchievementId =>
 	achievements.some((achievement) => achievement.id === value);
@@ -561,10 +563,26 @@ export const recordAchievementLifeChange = (
 	lifeTotal: number,
 	isAlive = true,
 	allowNegativeLife = false,
-	explicitInfinite = lifeTotal === Infinity
+	explicitInfinite = lifeTotal === Infinity,
+	playerId?: number,
+	isStillAlive?: () => boolean
 ) => {
 	if (explicitInfinite || lifeTotal === Infinity) unlockAchievement('infinite_life');
-	if (allowNegativeLife && isAlive && lifeTotal < 0) unlockAchievement('negative_life_survival');
+	const timerKey = playerId ?? -1;
+	const existingTimer = platinumAngelTimers.get(timerKey);
+	if (existingTimer) {
+		clearTimeout(existingTimer);
+		platinumAngelTimers.delete(timerKey);
+	}
+	if (allowNegativeLife && isAlive && lifeTotal < 0) {
+		const timer = setTimeout(() => {
+			platinumAngelTimers.delete(timerKey);
+			if (isStillAlive ? isStillAlive() : isAlive) {
+				unlockAchievement('negative_life_survival');
+			}
+		}, PLATINUM_ANGEL_DELAY_MS);
+		platinumAngelTimers.set(timerKey, timer);
+	}
 };
 
 export const recordAchievementInfiniteLife = () => unlockAchievement('infinite_life');
@@ -650,6 +668,8 @@ export const dismissAchievementNotification = () => {
 };
 
 export const resetAchievements = () => {
+	for (const timer of platinumAngelTimers.values()) clearTimeout(timer);
+	platinumAngelTimers.clear();
 	wonAchievements.set([]);
 	achievementUnlockDates.set({} as Record<AchievementId, string>);
 	achievementProgress.set({});

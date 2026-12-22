@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { get } from 'svelte/store';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -32,6 +32,7 @@ import {
 	recordAchievementDayNightPhase,
 	recordAchievementRoturierPhase,
 	recordAchievementLifeChange,
+	PLATINUM_ANGEL_DELAY_MS,
 	recordAchievementShogunOrTreacheryRole,
 	recordAchievementVanguardRole,
 	recordAchievementTimerOvertime,
@@ -92,9 +93,14 @@ describe('Achievements modal reactivity', () => {
 
 describe('achievements', () => {
 	beforeEach(() => {
+		vi.useFakeTimers();
 		resetAchievements();
 		storage.clear();
 		beginAchievementTurn(0);
+	});
+
+	afterEach(() => {
+		vi.useRealTimers();
 	});
 
 	it('unlocks life gain achievements within one turn', () => {
@@ -207,12 +213,32 @@ describe('achievements', () => {
 		expect(get(wonAchievements)).not.toContain('negative_life_survival');
 
 		recordAchievementLifeChange(-1, true, true);
+		expect(get(wonAchievements)).not.toContain('negative_life_survival');
+		vi.advanceTimersByTime(PLATINUM_ANGEL_DELAY_MS - 1);
+		expect(get(wonAchievements)).not.toContain('negative_life_survival');
+		vi.advanceTimersByTime(1);
 		expect(get(wonAchievements)).toContain('negative_life_survival');
 
 		recordAchievementLifeChange(40, true);
 		expect(get(wonAchievements)).not.toContain('infinite_life');
 		recordAchievementLifeChange(Infinity, true);
 		expect(get(wonAchievements)).toContain('infinite_life');
+	});
+
+	it('cancels Platinum Angel if the player is no longer alive or negative after 10 seconds', () => {
+		recordAchievementLifeChange(-1, true, true, false, 1, () => true);
+		vi.advanceTimersByTime(PLATINUM_ANGEL_DELAY_MS);
+		expect(get(wonAchievements)).toContain('negative_life_survival');
+
+		resetAchievements();
+		recordAchievementLifeChange(-1, true, true, false, 2, () => false);
+		vi.advanceTimersByTime(PLATINUM_ANGEL_DELAY_MS);
+		expect(get(wonAchievements)).not.toContain('negative_life_survival');
+
+		recordAchievementLifeChange(-1, true, true, false, 3, () => true);
+		recordAchievementLifeChange(1, true, true, false, 3, () => true);
+		vi.advanceTimersByTime(PLATINUM_ANGEL_DELAY_MS);
+		expect(get(wonAchievements)).not.toContain('negative_life_survival');
 	});
 
 	it('deduplicates Shogun/Treachery and Vanguard role sets', () => {
