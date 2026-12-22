@@ -1,10 +1,12 @@
 <script context="module" lang="ts">
 	type SeatOrientation = App.Player.Orientation;
+	type MinimapMatrix = number[][];
 
 	export const getSeatOrientations = (
 		playerCount: number = 4,
 		currentLayout: 'two-by-two' | 'one-two-one' | '' = 'two-by-two',
-		threePlayerLayout: 'classic' | 'inverted' = 'classic'
+		threePlayerLayout: 'classic' | 'inverted' = 'classic',
+		fivePlayerLayout: 'classic' | 'inverted' = 'classic'
 	): SeatOrientation[] => {
 		switch (playerCount) {
 			case 2:
@@ -18,7 +20,9 @@
 					? ['right', 'right', 'left', 'left']
 					: ['up', 'right', 'down', 'left'];
 			case 5:
-				return ['up', 'right', 'right', 'left', 'left'];
+				return fivePlayerLayout === 'inverted'
+					? ['down', 'right', 'right', 'left', 'left']
+					: ['up', 'right', 'right', 'left', 'left'];
 			case 6:
 				return currentLayout === 'one-two-one'
 					? ['up', 'right', 'right', 'down', 'left', 'left']
@@ -29,6 +33,87 @@
 				return ['up', 'right', 'right', 'right', 'down', 'left', 'left', 'left'];
 			default:
 				return ['up', 'down'];
+		}
+	};
+
+	export const getCanonicalSeatMatrix = (
+		playerCount: number,
+		currentLayout: 'two-by-two' | 'one-two-one' | '',
+		fivePlayerLayout: 'classic' | 'inverted' = 'classic'
+	): MinimapMatrix => {
+		// Seat identities are encoded here, not visual positions; later transforms can then
+		// reuse one canonical structure for multiple orientations and modal modes.
+		switch (playerCount) {
+			case 2:
+				return [
+					[1, 1],
+					[0, 0]
+				];
+			case 3:
+				return [
+					[1, 2],
+					[0, 0]
+				];
+			case 4:
+				return currentLayout === 'two-by-two'
+					? [
+							[0, 3],
+							[1, 2]
+						]
+					: [
+							[2, 2],
+							[1, 3],
+							[0, 0]
+						];
+			case 5:
+				return fivePlayerLayout === 'inverted'
+					? [
+							[0, 0],
+							[2, 3],
+							[1, 4]
+						]
+					: [
+							[2, 3],
+							[1, 4],
+							[0, 0]
+						];
+			case 6:
+				return currentLayout === 'one-two-one'
+					? [
+							[3, 3],
+							[2, 4],
+							[1, 5],
+							[0, 0]
+						]
+					: [
+							[2, 3],
+							[1, 4],
+							[0, 5]
+						];
+			case 7:
+				return [
+					[3, 4],
+					[2, 5],
+					[1, 6],
+					[0, 0]
+				];
+			case 8:
+				return currentLayout === 'one-two-one'
+					? [
+							[4, 4],
+							[3, 5],
+							[2, 6],
+							[1, 7],
+							[0, 0]
+						]
+					: [
+							[3, 4],
+							[2, 5],
+							[1, 6],
+							[0, 7]
+						];
+			default:
+				return [[0, 0]];
 		}
 	};
 </script>
@@ -73,87 +158,12 @@
 	$: meString = String($_('me')); // Keep translated "me" label reactive on locale changes.
 
 	type SeatOrientation = App.Player.Orientation;
-	type MinimapMatrix = number[][];
 	type MinimapTilePlacement = {
 		targetIndex: number;
 		rowStart: number;
 		rowEnd: number;
 		colStart: number;
 		colEnd: number;
-	};
-
-	const getCanonicalSeatMatrix = (
-		playerCount: number,
-		currentLayout: 'two-by-two' | 'one-two-one' | ''
-	): MinimapMatrix => {
-		// Seat identities are encoded here, not visual positions; later transforms can then
-		// reuse one canonical structure for multiple orientations and modal modes.
-		switch (playerCount) {
-			case 2:
-				return [
-					[1, 1],
-					[0, 0]
-				];
-			case 3:
-				return [
-					[1, 2],
-					[0, 0]
-				];
-			case 4:
-				return currentLayout === 'two-by-two'
-					? [
-							[0, 3],
-							[1, 2]
-						]
-					: [
-							[2, 2],
-							[1, 3],
-							[0, 0]
-						];
-			case 5:
-				return [
-					[2, 3],
-					[1, 4],
-					[0, 0]
-				];
-			case 6:
-				return currentLayout === 'one-two-one'
-					? [
-							[3, 3],
-							[2, 4],
-							[1, 5],
-							[0, 0]
-						]
-					: [
-							[2, 3],
-							[1, 4],
-							[0, 5]
-						];
-			case 7:
-				return [
-					[3, 4],
-					[2, 5],
-					[1, 6],
-					[0, 0]
-				];
-			case 8:
-				return currentLayout === 'one-two-one'
-					? [
-							[4, 4],
-							[3, 5],
-							[2, 6],
-							[1, 7],
-							[0, 0]
-						]
-					: [
-							[3, 4],
-							[2, 5],
-							[1, 6],
-							[0, 7]
-						];
-			default:
-				return [[0, 0]];
-		}
 	};
 
 	const rotateClockwise = (matrix: MinimapMatrix): MinimapMatrix => {
@@ -351,7 +361,11 @@
 		);
 	};
 
-	$: canonicalMatrix = getCanonicalSeatMatrix(numberOfPlayers, layout);
+	$: canonicalMatrix = getCanonicalSeatMatrix(
+		numberOfPlayers,
+		layout,
+		$appSettings.fivePlayerLayout
+	);
 	$: minimapMatrix =
 		numberOfPlayers === 3
 			? getThreePlayerViewerMatrix(
@@ -365,7 +379,12 @@
 	$: minimapColCount = minimapMatrix[0]?.length ?? 1;
 	$: minimapTiles = computeTilePlacements(minimapMatrix, numberOfPlayers);
 
-	$: seatOrientations = getSeatOrientations(numberOfPlayers, layout);
+	$: seatOrientations = getSeatOrientations(
+		numberOfPlayers,
+		layout,
+		$appSettings.threePlayerLayout,
+		$appSettings.fivePlayerLayout
+	);
 
 	$: tileTextRotation = !fromPlayerDataModal && orientation === 'left' ? '180deg' : '0deg';
 	const isRotated90deg = orientation === 'right' || orientation === 'left';

@@ -9,6 +9,8 @@ describe('supported player layouts', () => {
 			expect(source).toContain(`playerCount === ${playerCount}`);
 		}
 		expect(source).toContain('fourPlayerLayout');
+		expect(source).toContain('fivePlayerLayout');
+		expect(source).toContain('FivePlayerLayoutTwo');
 		expect(source).toContain('threePlayerLayout');
 		expect(source).toContain('sixPlayerLayout');
 		expect(source).toContain('eightPlayerLayout');
@@ -26,6 +28,7 @@ describe('supported player layouts', () => {
 		const source = readFileSync(new URL('./appSettings.ts', import.meta.url), 'utf8');
 
 		expect(source).toContain("fourPlayerLayout: 'matrix'");
+		expect(source).toContain("fivePlayerLayout: 'classic'");
 		expect(source).toContain("threePlayerLayout: 'classic'");
 		expect(source).toContain("sixPlayerLayout: 'one'");
 		expect(source).toContain("eightPlayerLayout: 'sides'");

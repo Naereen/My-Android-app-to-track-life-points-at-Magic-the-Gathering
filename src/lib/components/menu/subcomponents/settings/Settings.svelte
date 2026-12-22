@@ -8,6 +8,7 @@
 		setStartingLifeTotal,
 		setThreePlayerLayout,
 		setFourPlayerLayout,
+		setFivePlayerLayout,
 		setSixPlayerLayout,
 		setEightPlayerLayout,
 		setShowEmblemMenu,
@@ -1074,6 +1075,54 @@
 							<div class="bg-gray-600 h-1/3 rounded-sm" />
 						</div>
 						<div class="mt-1 text-xs text-gray-300">1 / 2 / 1</div>
+					</button>
+				</div>
+			</div>
+		{/if}
+
+		{#if $appSettings.playerCount === 5}
+			<div class="px-4 pb-3">
+				<div class="flex gap-3 justify-center">
+					<div class="text-sm text-gray-400 mb-2">{$_('choose_5players_layout')}</div>
+				</div>
+				<div class="flex gap-3 justify-center">
+					<button
+						class="w-32 h-24 p-2 rounded-lg border-2 flex flex-col items-center justify-center"
+						class:border-blue-400={$appSettings.fivePlayerLayout === 'classic'}
+						class:border-gray-600={$appSettings.fivePlayerLayout !== 'classic'}
+						on:click={() => setFivePlayerLayout('classic')}
+					>
+						<div class="w-full h-full flex flex-col gap-1">
+							<div class="flex gap-1 h-1/3">
+								<div class="bg-gray-600 w-1/2 rounded-sm" />
+								<div class="bg-gray-600 w-1/2 rounded-sm" />
+							</div>
+							<div class="flex gap-1 h-1/3">
+								<div class="bg-gray-600 w-1/2 rounded-sm" />
+								<div class="bg-gray-600 w-1/2 rounded-sm" />
+							</div>
+							<div class="bg-gray-600 h-1/3 w-1/2 mx-auto rounded-sm" />
+						</div>
+						<div class="mt-1 text-xs text-gray-300">4 / 1</div>
+					</button>
+					<button
+						class="w-32 h-24 p-2 rounded-lg border-2 flex flex-col items-center justify-center"
+						class:border-blue-400={$appSettings.fivePlayerLayout === 'inverted'}
+						class:border-gray-600={$appSettings.fivePlayerLayout !== 'inverted'}
+						on:click={() => setFivePlayerLayout('inverted')}
+					>
+						<div class="w-full h-full flex flex-col gap-1">
+							<div class="bg-gray-600 h-1/3 w-1/2 mx-auto rounded-sm" />
+							<div class="flex gap-1 h-1/3">
+								<div class="bg-gray-600 w-1/2 rounded-sm" />
+								<div class="bg-gray-600 w-1/2 rounded-sm" />
+							</div>
+							<div class="flex gap-1 h-1/3">
+								<div class="bg-gray-600 w-1/2 rounded-sm" />
+								<div class="bg-gray-600 w-1/2 rounded-sm" />
+							</div>
+						</div>
+						<div class="mt-1 text-xs text-gray-300">1 / 4</div>
 					</button>
 				</div>
 			</div>

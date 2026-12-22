@@ -16,6 +16,7 @@ import {
 	setRequireTouchBeforeRandomStart,
 	setBountyModeEnabled,
 	setEightPlayerLayout,
+	setFivePlayerLayout,
 	setShowBountyMenu,
 	setFunMessagesEnabled,
 	setOnePlayerMode,
@@ -66,6 +67,18 @@ describe('eight-player layout settings', () => {
 		setEightPlayerLayout('sides');
 
 		expect(get(appSettings).eightPlayerLayout).toBe('sides');
+	});
+});
+
+describe('five-player layout settings', () => {
+	beforeEach(() => {
+		appSettings.set(structuredClone(defaultSettings));
+	});
+
+	it('updates the selected 5-player layout preference', () => {
+		setFivePlayerLayout('inverted');
+
+		expect(get(appSettings).fivePlayerLayout).toBe('inverted');
 	});
 });
 

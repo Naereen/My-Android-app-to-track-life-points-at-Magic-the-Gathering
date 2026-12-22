@@ -23,6 +23,8 @@ interface AppSettings {
 	fourPlayerLayout: 'matrix' | 'stacked';
 	// layout for 3-players games: 'classic' (2 on top, 1 bottom) or 'inverted' (1 top, 2 bottom)
 	threePlayerLayout: 'classic' | 'inverted';
+	// layout for 5-players games: 'classic' (1 bottom) or 'inverted' (1 top)
+	fivePlayerLayout: 'classic' | 'inverted';
 	// layout for 6-players games: 'one' ("3 x 2") or 'two' ("|::|")
 	sixPlayerLayout: 'one' | 'two';
 	// layout for 8-players games: 'classic' (top/bottom + sides) or 'sides' (4 on each side)
@@ -151,6 +153,8 @@ export const appSettings: Writable<AppSettings> = persist('appSettings', {
 	fourPlayerLayout: 'matrix',
 	// layout for 3-players games: 'classic' (2 on top, 1 bottom) or 'inverted' (1 top, 2 bottom)
 	threePlayerLayout: 'classic',
+	// layout for 5-players games: 'classic' (1 bottom) or 'inverted' (1 top)
+	fivePlayerLayout: 'classic',
 	// layout for 6-players games: 'one' ("3 x 2") or 'two' ("|::|")
 	sixPlayerLayout: 'one',
 	// layout for 8-players games: 'classic' (top/bottom + sides) or 'sides' (4 on each side)
@@ -784,11 +788,21 @@ export const setThreePlayerLayout = (layout: 'classic' | 'inverted') => {
 	appSettings.update((data) => ({ ...data, threePlayerLayout: layout }));
 };
 
+/**
+ * Selects the 5-player board layout variant.
+ * @param {'classic' | 'inverted'} layout 5-player layout key.
+ * @returns {void}
+ */
+export const setFivePlayerLayout = (layout: 'classic' | 'inverted') => {
+	appSettings.update((data) => ({ ...data, fivePlayerLayout: layout }));
+};
+
 // Backward compatibility for localStorage payloads that predate global timer options.
 appSettings.update((data) => {
 	const withDefaults = {
 		...data,
 		threePlayerLayout: data.threePlayerLayout ?? 'classic',
+		fivePlayerLayout: data.fivePlayerLayout ?? 'classic',
 		enableAcornMode: data.enableAcornMode ?? false,
 		enableTicketMode: data.enableTicketMode ?? false,
 		enableRoturierMode: data.enableRoturierMode ?? false,

@@ -50,6 +50,7 @@ const SYNCED_SETTINGS_KEYS = [
 	'allowNegativeLife',
 	'threePlayerLayout',
 	'fourPlayerLayout',
+	'fivePlayerLayout',
 	'sixPlayerLayout',
 	'eightPlayerLayout',
 	'vanguardModeEnabled',

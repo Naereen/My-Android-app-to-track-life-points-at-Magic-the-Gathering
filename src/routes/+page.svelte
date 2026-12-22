@@ -11,6 +11,7 @@
 	import FourPlayerLayoutOne from '$lib/layouts/FourPlayerLayoutOne.svelte';
 	import FourPlayerLayoutTwo from '$lib/layouts/FourPlayerLayoutTwo.svelte';
 	import FivePlayerLayout from '$lib/layouts/FivePlayerLayout.svelte';
+	import FivePlayerLayoutTwo from '$lib/layouts/FivePlayerLayoutTwo.svelte';
 	import SixPlayerLayoutOne from '$lib/layouts/SixPlayerLayoutOne.svelte';
 	import SixPlayerLayoutTwo from '$lib/layouts/SixPlayerLayoutTwo.svelte';
 	import SevenPlayerLayout from '$lib/layouts/SevenPlayerLayout.svelte';
@@ -288,7 +289,11 @@
 			<FourPlayerLayoutOne />
 		{/if}
 	{:else if $appSettings.playerCount === 5}
-		<FivePlayerLayout />
+		{#if $appSettings.fivePlayerLayout === 'inverted'}
+			<FivePlayerLayoutTwo />
+		{:else}
+			<FivePlayerLayout />
+		{/if}
 	{:else if $appSettings.playerCount === 6}
 		{#if $appSettings.sixPlayerLayout === 'two'}
 			<SixPlayerLayoutTwo />

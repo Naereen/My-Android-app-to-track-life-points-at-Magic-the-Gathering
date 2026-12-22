@@ -267,7 +267,12 @@
 		return '0deg';
 	};
 
-	$: modalSeatOrientations = getSeatOrientations($appSettings.playerCount, commanderMinimapLayout);
+	$: modalSeatOrientations = getSeatOrientations(
+		$appSettings.playerCount,
+		commanderMinimapLayout,
+		$appSettings.threePlayerLayout,
+		$appSettings.fivePlayerLayout
+	);
 	$: modalPlayerOrientation = modalSeatOrientations[($playerModalData?.playerId ?? 1) - 1] ?? 'up';
 	$: commanderMinimapHeightRem =
 		getCommanderMinimapHeightRem(modalPlayerOrientation, commanderMinimapScale) *
@@ -2367,7 +2372,8 @@
 										orientation={getSeatOrientations(
 											$appSettings.playerCount,
 											commanderMinimapLayout,
-											$appSettings.threePlayerLayout
+											$appSettings.threePlayerLayout,
+											$appSettings.fivePlayerLayout
 										)[$playerModalData.playerId - 1]}
 										layout={commanderMinimapLayout}
 										backgroundClass="bg-transparent"

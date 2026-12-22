@@ -51,7 +51,7 @@
 			return targetPlayerId === 1 || targetPlayerId === 2 ? 'right' : 'left';
 		}
 		if (settings.playerCount === 5) {
-			if (targetPlayerId === 1) return 'up';
+			if (targetPlayerId === 1) return settings.fivePlayerLayout === 'inverted' ? 'down' : 'up';
 			return targetPlayerId <= 3 ? 'right' : 'left';
 		}
 		if (settings.playerCount === 6) {

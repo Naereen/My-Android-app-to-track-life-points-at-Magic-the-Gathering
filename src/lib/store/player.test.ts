@@ -120,6 +120,7 @@ describe('game reset state', () => {
 			preventScreenSleep: true,
 			fourPlayerLayout: 'matrix',
 			threePlayerLayout: 'classic',
+			fivePlayerLayout: 'classic',
 			sixPlayerLayout: 'one',
 			eightPlayerLayout: 'classic',
 			hapticsEnabled: false,
