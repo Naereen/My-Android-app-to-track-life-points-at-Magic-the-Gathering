@@ -45,6 +45,8 @@
 	import AchievementsModal from '$lib/components/modals/achievementsModal/AchievementsModal.svelte';
 	import AchievementNotification from '$lib/components/shared/achievementNotification/AchievementNotification.svelte';
 	import { achievementsModalOpen } from '$lib/store/modal';
+	import CommanderDragOverlay from '$lib/components/CommanderDragOverlay.svelte';
+	import CommanderDamagePopover from '$lib/components/modals/commanderDamageModal/CommanderDamagePopover.svelte';
 
 	$: innerWidth = 0;
 	import { onMount, onDestroy } from 'svelte';
@@ -340,4 +342,6 @@
 	<AchievementNotification />
 	<FirstPlayerTouchSelectionModal />
 	<FunMessageToast globalMode />
+	<CommanderDragOverlay />
+	<CommanderDamagePopover />
 </div>

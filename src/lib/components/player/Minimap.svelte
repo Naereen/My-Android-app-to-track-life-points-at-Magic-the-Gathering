@@ -52,6 +52,8 @@
 		getRelativeBackgroundRotation,
 		getSplitSideFromPointer
 	} from './playerBackground';
+	import commanderDrag from '$lib/actions/commanderDrag';
+	import { playerModalData } from '$lib/store/modal';
 
 	export let playerIndex: number;
 	export let layout: 'two-by-two' | 'one-two-one' | '' = '';
@@ -381,10 +383,14 @@
 	// FIXME: adapt the values of the center/left/right or center/top/bottom positions of the images!
 	let objectPositionY: 'bottom' | 'center' | 'top' = fromPlayerDataModal
 		? 'center'
-		: fromPlayerHorizontal ? 'center' : 'center';
+		: fromPlayerHorizontal
+			? 'center'
+			: 'center';
 	let objectPositionX: 'left' | 'center' | 'right' = fromPlayerDataModal
 		? 'center'
-		: fromPlayerHorizontal ? 'center' : 'center';
+		: fromPlayerHorizontal
+			? 'center'
+			: 'center';
 
 	$: getTileBackgroundRotation = (targetIndex: number): number => {
 		const seatOrientation = seatOrientations[targetIndex] ?? 'up';
@@ -557,6 +563,13 @@
 <div
 	class={minimapContainerClass}
 	style={minimapStyle}
+	data-player-minimap-id={playerIndex + 1}
+	use:commanderDrag={{
+		sourcePlayerId: playerIndex + 1,
+		threshold: 12,
+		longPressMs: 260,
+		enabled: $appSettings.commanderDragEnabled && !$playerModalData.isOpen
+	}}
 	role="button"
 	tabindex="0"
 	on:click={handleRootOpen}
@@ -595,8 +608,8 @@
 						fallbackColor={$players[tile.targetIndex]?.backgroundImage
 							? 'black'
 							: colorToBg($players[tile.targetIndex]?.color ?? 'black')}
-						objectPositionY={objectPositionY}
-						objectPositionX={objectPositionX}
+						{objectPositionY}
+						{objectPositionX}
 					/>
 					{#if fromPlayerDataModal && isPartnerSourcePlayer(tile.targetIndex)}
 						<span

@@ -58,6 +58,7 @@
 	} from '$lib/store/modal';
 	import {
 		setAllowNegativeLife,
+		setCommanderDragEnabled,
 		setPreventScreenSleep,
 		setHapticsEnabled,
 		setSoundEffectsEnabled
@@ -337,6 +338,11 @@
 	const handleGlobalAllowChange = (e: Event) => {
 		const target = e.currentTarget as HTMLInputElement;
 		setAllowNegativeLife(!!target.checked);
+	};
+
+	const handleCommanderDragEnabledChange = (e: Event) => {
+		const target = e.currentTarget as HTMLInputElement;
+		setCommanderDragEnabled(!!target.checked);
 	};
 
 	/**
@@ -1654,6 +1660,17 @@
 		<hr class="border-gray-800 mx-4" />
 
 		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+			<span class="text-base font-medium"
+				>⚔️ {$_('commander_drag_enabled') || 'Drag to deal Commander damage'}</span
+			>
+			<ToggleSwitch
+				checked={$appSettings.commanderDragEnabled}
+				on:change={handleCommanderDragEnabledChange}
+			/>
+		</div>
+		<hr class="border-gray-800 mx-4" />
+
+		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<span class="text-base font-medium inline-flex items-center gap-1.5">
 				<span aria-hidden="true">🌾</span>
 				{$_('enable_roturier_mode') || 'Enable Roturier mode'}
@@ -1687,6 +1704,7 @@
 				on:change={handleEnableTicketModeChange}
 			/>
 		</div>
+		<hr class="border-gray-800 mx-4" />
 
 		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<span class="text-base font-medium"
@@ -1697,8 +1715,8 @@
 				on:change={handleUnderlineSixAndNineChange}
 			/>
 		</div>
-
 		<hr class="border-gray-800 mx-4" />
+
 		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<div class="flex-1 pr-4">
 				<div class="text-base font-medium">

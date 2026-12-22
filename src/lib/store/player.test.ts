@@ -116,6 +116,7 @@ describe('game reset state', () => {
 			customStartingLifeTotal: 60,
 			customRandomNumber: 20,
 			allowNegativeLife: false,
+			commanderDragEnabled: false,
 			preventScreenSleep: true,
 			fourPlayerLayout: 'matrix',
 			threePlayerLayout: 'classic',

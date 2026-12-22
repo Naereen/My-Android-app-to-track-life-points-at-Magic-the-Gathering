@@ -87,6 +87,13 @@ describe('long-press life total animation wiring', () => {
 		expect(css).toContain('@keyframes life-total-longpress-vibrate');
 	});
 
+	it('uses a stronger, longer life-total vibration for long-press changes', () => {
+		const css = readRepoFile('src/app.css');
+		expect(css).toContain('life-total-longpress-vibrate 360ms ease-in-out');
+		expect(css).toContain('translate: -6px -2px');
+		expect(css).toContain('translate: 6px 2px');
+	});
+
 	it('vibration keyframes use standalone translate property (not transform: translateX) to preserve element rotation', () => {
 		const css = readRepoFile('src/app.css');
 		// Extract the full keyframes block by tracking brace depth

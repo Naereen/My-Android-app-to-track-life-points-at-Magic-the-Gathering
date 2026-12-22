@@ -78,7 +78,9 @@
 		});
 	};
 
-	const navigatePlayerDataPanels = (direction: HorizontalSwipeDirection | VerticalSwipeDirection) => {
+	const navigatePlayerDataPanels = (
+		direction: HorizontalSwipeDirection | VerticalSwipeDirection
+	) => {
 		const availablePanels: PlayerDataPanel[] =
 			$appSettings.playerCount === 2
 				? PLAYER_DATA_PANELS.filter((panel) => panel !== 'commander')
@@ -87,7 +89,10 @@
 		if (currentIndex < 0) return;
 		const nextIndex = Math.max(
 			0,
-			Math.min(availablePanels.length - 1, currentIndex + ((direction === 'left' || direction === 'down') ? 1 : -1))
+			Math.min(
+				availablePanels.length - 1,
+				currentIndex + (direction === 'left' || direction === 'down' ? 1 : -1)
+			)
 		);
 		setPlayerDataMode(availablePanels[nextIndex], direction);
 	};
@@ -234,7 +239,7 @@
 					: 'two-by-two'
 				: '';
 	// let commanderMinimapScale = 3.5;
-	$: commanderMinimapScale =
+	$: commanderMinimapBaseScale =
 		$appSettings.playerCount <= 2
 			? 5.5
 			: $appSettings.playerCount === 3
@@ -246,6 +251,7 @@
 						: $appSettings.playerCount === 6
 							? 3.25
 							: 2.25;
+	$: commanderMinimapScale = commanderMinimapBaseScale * (editingCommanderFrom !== null ? 0.72 : 1);
 	let commanderMinimapHeightRem = 25;
 	// $: commanderMinimapHeightRem =
 	// 	$appSettings.playerCount <= 2 ? 25
@@ -263,10 +269,9 @@
 
 	$: modalSeatOrientations = getSeatOrientations($appSettings.playerCount, commanderMinimapLayout);
 	$: modalPlayerOrientation = modalSeatOrientations[($playerModalData?.playerId ?? 1) - 1] ?? 'up';
-	$: commanderMinimapHeightRem = getCommanderMinimapHeightRem(
-		modalPlayerOrientation,
-		commanderMinimapScale
-	);
+	$: commanderMinimapHeightRem =
+		getCommanderMinimapHeightRem(modalPlayerOrientation, commanderMinimapScale) *
+		(editingCommanderFrom !== null ? 0.72 : 1);
 	$: modalPlayer =
 		$players.find((player) => player.id === $playerModalData.playerId) ??
 		$players[$playerModalData.playerId - 1];
@@ -1245,8 +1250,10 @@
 			flickVelocity: 0.35
 		}}
 		class="bg-[#d8e5f7] max-w-3xl w-11/12 max-h-[85vh] opacity-100 rounded-[1.5rem] flex justify-center items-start text-black p-4 relative mt-4 overflow-auto"
-		class:player-data-swipe-y-axis={modalPlayerOrientation === 'up' || modalPlayerOrientation === 'down'}
-		class:player-data-swipe-x-axis={modalPlayerOrientation === 'left' || modalPlayerOrientation === 'right'}
+		class:player-data-swipe-y-axis={modalPlayerOrientation === 'up' ||
+			modalPlayerOrientation === 'down'}
+		class:player-data-swipe-x-axis={modalPlayerOrientation === 'left' ||
+			modalPlayerOrientation === 'right'}
 		style={modalPanelStyle}
 		role="button"
 		on:keydown={() => null}
@@ -1301,7 +1308,11 @@
 						</button>
 					</div>
 				</div>
-				<div class="mt-2 flex flex-col justify-center items-center px-2 sm:px-3">
+				<div
+					class="flex flex-col justify-center items-center px-2 sm:px-3"
+					class:mt-1={editingCommanderFrom !== null && mode === 'commander'}
+					class:mt-2={!(editingCommanderFrom !== null && mode === 'commander')}
+				>
 					<div class="w-full flex justify-center gap-1 mb-0" role="tablist">
 						<button
 							class="px-1 py-1 rounded-full border"
@@ -2372,7 +2383,7 @@
 									$players[editingCommanderFrom - 1]?.playerName ??
 									`Player ${editingCommanderFrom}`}
 								<div
-									class="relative mt-12 mb-2 w-full max-w-xl rounded-lg border border-black/20 bg-white/70 p-3"
+									class="relative mt-3 mb-2 w-full max-w-xl rounded-lg border border-black/20 bg-white/70 p-3"
 								>
 									<div class="mb-3 text-xl font-semibold text-center">
 										{editingFromName} → {$players[$playerModalData.playerId - 1]?.playerName ??

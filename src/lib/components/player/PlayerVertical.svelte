@@ -47,7 +47,7 @@
 		setPlayerHighlighted,
 		spinning
 	} from '$lib/store/player';
-	import { tick } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { colorToBg } from '$lib/components/colorToBg';
 	import Minimap from './Minimap.svelte';
 	import LifeChangeHistory from './LifeChangeHistory.svelte';
@@ -59,6 +59,7 @@
 	import DangerFlames from './DangerFlames.svelte';
 	import BubblingPoison from './BubblingPoison.svelte';
 	import { backgroundRotationForOrientation } from './playerBackground';
+	import { COMMANDER_DRAG_STATE_EVENT } from '$lib/actions/commanderDrag';
 
 	export let doNotShowMinimap: boolean = false; // for testing purposes, to hide the minimap in the player component
 	export let orientation: App.Player.Orientation = 'up';
@@ -73,6 +74,25 @@
 	let holdingType: App.Player.LifeMoveType | null = null;
 	const MOUSE_AFTER_TOUCH_GUARD_MS = 1000;
 	let lastTouchAt = 0;
+	let commanderDragSourceId: number | null = null;
+	let commanderDragTargetId: number | null = null;
+
+	const onCommanderDragState = (event: Event) => {
+		const payload = (
+			event as CustomEvent<{
+				active: boolean;
+				sourceId: number | null;
+				targetId: number | null;
+			}>
+		).detail;
+		commanderDragSourceId = payload.active ? payload.sourceId : null;
+		commanderDragTargetId = payload.active ? payload.targetId : null;
+	};
+
+	onMount(() => {
+		window.addEventListener(COMMANDER_DRAG_STATE_EVENT, onCommanderDragState);
+		return () => window.removeEventListener(COMMANDER_DRAG_STATE_EVENT, onCommanderDragState);
+	});
 
 	/**
 	 * Detects synthetic mouse events fired after touch to avoid duplicate life updates.
@@ -163,7 +183,7 @@
 		lifeTotalVibrateTimeout = setTimeout(() => {
 			lifeTotalVibrate = false;
 			lifeTotalVibrateTimeout = undefined;
-		}, 220);
+		}, 360);
 	};
 
 	const applyLongPressLifeStep = (type: App.Player.LifeMoveType) => {
@@ -392,7 +412,10 @@
 </script>
 
 <div
+	data-player-id={id}
+	data-player-orientation={orientation}
 	class="relative isolate flex w-full rounded-3xl flex-grow h-6"
+	class:commander-damage-target={commanderDragTargetId === id && commanderDragSourceId !== id}
 	class:player--active={index === $appState.currentTurn &&
 		$appSettings.enableCurrentPlayerGlow &&
 		!$spinning &&
@@ -681,6 +704,7 @@
 							{/if}
 						</div>
 					</div>
+
 					<div
 						class="grow h-4/9 w-full flex items-start justify-center pt-1 pointer-events-none"
 						class:hidden={$appState.isMenuOpen}

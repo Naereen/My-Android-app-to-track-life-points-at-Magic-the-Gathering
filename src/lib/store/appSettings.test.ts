@@ -18,14 +18,15 @@ import {
 	setEightPlayerLayout,
 	setShowBountyMenu,
 	setFunMessagesEnabled,
-	setOnePlayerMode
+	setOnePlayerMode,
+	setCommanderDragEnabled
 } from './appSettings';
 
 const defaultSettings = structuredClone(get(appSettings));
 
 describe('app settings defaults', () => {
 	beforeEach(() => {
-		appSettings.set(structuredClone(defaultSettings));
+		appSettings.set({ ...structuredClone(defaultSettings), commanderDragEnabled: false });
 	});
 
 	it('uses 20 life and a 50-minute timer for duels', () => {
@@ -47,6 +48,12 @@ describe('app settings defaults', () => {
 		expect(get(appSettings).funMessagesEnabled).toBe(true);
 		setFunMessagesEnabled(false);
 		expect(get(appSettings).funMessagesEnabled).toBe(false);
+	});
+
+	it('keeps Commander drag-to-target disabled by default', () => {
+		expect(get(appSettings).commanderDragEnabled).toBe(false);
+		setCommanderDragEnabled(true);
+		expect(get(appSettings).commanderDragEnabled).toBe(true);
 	});
 });
 

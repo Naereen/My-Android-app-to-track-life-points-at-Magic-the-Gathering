@@ -15,6 +15,8 @@ interface AppSettings {
 	customRandomNumber: number;
 	// whether to allow players to have negative life totals (default is false, meaning that the minimum life total is 0)
 	allowNegativeLife: boolean;
+	// whether drag-to-target Commander damage controls are enabled (default is false)
+	commanderDragEnabled: boolean;
 	// whether to prevent the device screen from turning off while the app is active (default is true)
 	preventScreenSleep: boolean;
 	// layout for 4-players games: 'matrix' (2x2) or 'stacked' (1/2/1)
@@ -141,6 +143,8 @@ export const appSettings: Writable<AppSettings> = persist('appSettings', {
 	customRandomNumber: 0,
 	// whether to allow players to have negative life totals (default is false, meaning that the minimum life total is 0)
 	allowNegativeLife: false,
+	// whether drag-to-target Commander damage controls are enabled (default is true)
+	commanderDragEnabled: true,
 	// whether to prevent the device screen from turning off while the app is active (default is true)
 	preventScreenSleep: true,
 	// layout for 4-players games: 'matrix' (2x2) or 'stacked' (1/2/1)
@@ -372,6 +376,10 @@ export const setCustomRandomNumber = (customRandomNumber: number) => {
  */
 export const setAllowNegativeLife = (allowNegativeLife: boolean) => {
 	appSettings.update((data) => ({ ...data, allowNegativeLife }));
+};
+
+export const setCommanderDragEnabled = (commanderDragEnabled: boolean) => {
+	appSettings.update((data) => ({ ...data, commanderDragEnabled }));
 };
 
 /**
