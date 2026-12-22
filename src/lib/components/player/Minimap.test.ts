@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import '../../utils/i18n.js';
-import { getCanonicalSeatMatrix, getSeatOrientations } from './Minimap.svelte';
+import { getCanonicalSeatMatrix, getSeatOrientations, isPlayerDeceased } from './Minimap.svelte';
 
 describe('five-player minimap layout', () => {
 	it('keeps the original solo-player-at-bottom arrangement by default', () => {
@@ -31,5 +31,38 @@ describe('five-player minimap layout', () => {
 			'left',
 			'left'
 		]);
+	});
+});
+
+describe('deceased minimap seats', () => {
+	it('recognizes every elimination state used by player panels', () => {
+		const basePlayer = {
+			lifeTotal: 40,
+			poison: 0,
+			statusEffects: {},
+			isDead: false,
+			allowNegativeLife: false
+		} as App.Player.Data;
+
+		expect(isPlayerDeceased(basePlayer, false, 10, 0)).toBe(false);
+		expect(isPlayerDeceased({ ...basePlayer, lifeTotal: 0 }, false, 10, 0)).toBe(true);
+		expect(isPlayerDeceased({ ...basePlayer, poison: 10 }, false, 10, 0)).toBe(true);
+		expect(isPlayerDeceased({ ...basePlayer, statusEffects: { ko: true } }, false, 10, 0)).toBe(
+			true
+		);
+		expect(isPlayerDeceased({ ...basePlayer, isDead: true }, false, 10, 0)).toBe(true);
+		expect(isPlayerDeceased(basePlayer, false, 10, 21)).toBe(true);
+	});
+
+	it('allows negative-life players when the setting is enabled', () => {
+		const player = {
+			lifeTotal: -1,
+			poison: 0,
+			statusEffects: {},
+			isDead: false,
+			allowNegativeLife: false
+		} as App.Player.Data;
+
+		expect(isPlayerDeceased(player, true, 10, 0)).toBe(false);
 	});
 });

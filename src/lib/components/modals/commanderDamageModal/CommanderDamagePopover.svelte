@@ -82,7 +82,7 @@
 
 {#if sourceId !== null && targetId !== null && !$playerModalData.isOpen}
 	<div
-		class="fixed left-1/2 top-1/2 z-[2147483001] w-[min(92vw,28rem)] rounded-2xl border border-amber-400/60 bg-neutral-950/95 p-3 text-white shadow-2xl backdrop-blur"
+		class="fixed left-1/2 top-1/2 z-[2147483001] w-[min(92vw,28rem)] rounded-2xl border-2 border-amber-400/60 bg-neutral-950/95 p-3 text-white shadow-2xl backdrop-blur"
 		style:transform={`translate(-50%, -50%) rotate(${sourceRotation}deg)`}
 		role="dialog"
 		aria-label={$_('commander_damage')}

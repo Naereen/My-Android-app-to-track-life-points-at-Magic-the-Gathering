@@ -166,7 +166,7 @@ export const appSettings: Writable<AppSettings> = persist('appSettings', {
 	// contextual fun messages are enabled by default
 	funMessagesEnabled: true,
 	// show the life-change history stack near life total
-	showLifeChangeHistory: true,
+	showLifeChangeHistory: false,
 	// underline 6, 8 and 9 in life totals and life-change diffs for readability
 	underlineSixAndNine: true,
 	// app locale (default is 'fr' for French, but it will be overridden by the device locale if it's supported by the app)
@@ -336,8 +336,8 @@ export const setPlayerCount = (playerCount: number) => {
 		// Product decision: changing the number of seats resets weighted probabilities
 		// to a uniform distribution for the new format.
 		startingPlayerProbabilities: getUniformStartingProbabilities(playerCount),
-		// Default behavior by format size: ON up to 4 players, OFF otherwise.
-		showLifeChangeHistory: playerCount <= 4,
+		// Life-change history is only available for exactly two players.
+		showLifeChangeHistory: playerCount === 2,
 		// Keep custom value, but auto-adjust when the value is still the format default.
 		globalGameTimerDuration:
 			data.globalGameTimerDuration === getDefaultGlobalGameTimerDuration(data.playerCount)
@@ -428,7 +428,10 @@ export const setFunMessagesEnabled = (funMessagesEnabled: boolean) => {
  * @returns {void}
  */
 export const setShowLifeChangeHistory = (showLifeChangeHistory: boolean) => {
-	appSettings.update((data) => ({ ...data, showLifeChangeHistory }));
+	appSettings.update((data) => ({
+		...data,
+		showLifeChangeHistory: data.playerCount === 2 ? showLifeChangeHistory : false
+	}));
 };
 
 /**
@@ -446,11 +449,15 @@ appSettings.update((data) => {
 		data = { ...data, funMessagesEnabled: true };
 	}
 	if (data.showLifeChangeHistory === undefined) {
-		return {
+		data = {
 			...data,
-			showLifeChangeHistory: true
+			showLifeChangeHistory: data.playerCount === 2
 		};
 	}
+	data = {
+		...data,
+		showLifeChangeHistory: data.playerCount === 2 ? data.showLifeChangeHistory : false
+	};
 	if (data.showResourcesButton === undefined) {
 		return {
 			...data,

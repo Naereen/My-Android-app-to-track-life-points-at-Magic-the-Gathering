@@ -10,7 +10,8 @@ import {
 	getCommanderArrowControlPoint,
 	shouldSuppressMinimapClick,
 	normalizeCommanderTarget,
-	startCommanderDragState
+	startCommanderDragState,
+	shouldVibrateCommanderTargetChange
 } from './commanderDrag';
 
 describe('commander drag state', () => {
@@ -73,5 +74,12 @@ describe('commander drag state', () => {
 	it('does not snap while the pointer remains on the source player', () => {
 		expect(normalizeCommanderTarget(1, 1)).toBeNull();
 		expect(normalizeCommanderTarget(1, 3)).toBe(3);
+	});
+
+	it('vibrates only when an opponent target is newly attracted', () => {
+		expect(shouldVibrateCommanderTargetChange(null, 2)).toBe(true);
+		expect(shouldVibrateCommanderTargetChange(2, 2)).toBe(false);
+		expect(shouldVibrateCommanderTargetChange(2, null)).toBe(false);
+		expect(shouldVibrateCommanderTargetChange(2, 3)).toBe(true);
 	});
 });

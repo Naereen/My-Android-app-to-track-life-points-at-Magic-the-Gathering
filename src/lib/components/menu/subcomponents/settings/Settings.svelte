@@ -1339,6 +1339,7 @@
 				>
 				<ToggleSwitch
 					checked={$appSettings.showLifeChangeHistory}
+					disabled={$appSettings.playerCount !== 2}
 					on:change={handleShowLifeChangeHistoryChange}
 				/>
 			</div>

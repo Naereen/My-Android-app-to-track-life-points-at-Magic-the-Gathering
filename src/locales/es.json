@@ -279,6 +279,7 @@
 	"game_history": "Historial de partida",
 	"game_history_empty": "Aún no hay cambios registrados.",
 	"game_history_clear_button": "Borrar historial actual",
+	"game_history_clear_confirm": "¿Seguro que quieres borrar el historial actual de la partida?",
 	"history_undo_last": "Deshacer el último cambio",
 	"history_restore_point": "Restaurar la partida hasta este punto",
 	"history_restore_confirm": "¿Seguro que quieres volver a este instante ({date}) y descartar todos los cambios posteriores?",

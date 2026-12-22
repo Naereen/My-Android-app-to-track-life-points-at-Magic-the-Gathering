@@ -403,6 +403,16 @@
 		if (undoLastGameHistoryEntry()) recordAchievementLogUndo();
 	};
 
+	const clearHistoryWithConfirmation = async () => {
+		if (visibleGameHistory.length === 0) return;
+		const confirmed = await showConfirm(
+			String(
+				$_('game_history_clear_confirm') || 'Are you sure you want to clear the current history?'
+			)
+		);
+		if (confirmed === true) clearGameHistory();
+	};
+
 	const restoreToEntry = async (entry: GameHistoryEntry) => {
 		const exactTime = formatTime(entry.timestamp);
 		const confirmed = await showConfirm(
@@ -508,7 +518,7 @@
 					{$_('history_undo_last') || 'Undo last change'}
 				</button>
 				<button
-					on:click={clearGameHistory}
+					on:click={clearHistoryWithConfirmation}
 					disabled={visibleGameHistory.length === 0}
 					class="px-3 py-1 rounded-full border border-gray-700 text-gray-300 text-xs bg-black/30 hover:bg-black/50 disabled:opacity-40 disabled:cursor-not-allowed"
 				>

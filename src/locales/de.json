@@ -279,6 +279,7 @@
 	"game_history": "Spielverlauf",
 	"game_history_empty": "Noch keine Änderungen erfasst.",
 	"game_history_clear_button": "Aktuellen Verlauf löschen",
+	"game_history_clear_confirm": "Möchten Sie den aktuellen Spielverlauf wirklich löschen?",
 	"history_undo_last": "Letzte Änderung rückgängig machen",
 	"history_restore_point": "Spiel bis zu diesem Zeitpunkt wiederherstellen",
 	"history_restore_confirm": "Möchten Sie wirklich zu diesem Zeitpunkt ({date}) zurückkehren und alle neueren Änderungen verwerfen?",

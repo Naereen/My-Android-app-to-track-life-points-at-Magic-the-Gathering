@@ -47,13 +47,13 @@ export const getBackgroundCanvasSize = (
 };
 
 export const getBackgroundImages = (
-		background: PlayerBackgroundImage,
-		playerOrientation: 'up' | 'right' | 'down' | 'left' = 'up',
-		minimapOrientation: 'up' | 'right' | 'down' | 'left' = 'up',
-		fromPlayerHorizontal: boolean = false,
-		fromMinimap: boolean = false,
-		fromPlayerDataModal: boolean = false
-	): string[] => {
+	background: PlayerBackgroundImage,
+	playerOrientation: 'up' | 'right' | 'down' | 'left' = 'up',
+	minimapOrientation: 'up' | 'right' | 'down' | 'left' = 'up',
+	fromPlayerHorizontal: boolean = false,
+	fromMinimap: boolean = false,
+	fromPlayerDataModal: boolean = false
+): string[] => {
 	const images = Array.isArray(background) ? background : background ? [background] : [];
 	var returnedImages = images
 		.filter((image): image is string => typeof image === 'string' && image.length > 0)
@@ -63,8 +63,7 @@ export const getBackgroundImages = (
 	if (fromMinimap && !fromPlayerDataModal) {
 		if (fromPlayerHorizontal && (playerOrientation === 'left' || playerOrientation === 'right')) {
 			returnedImages = returnedImages.reverse();
-		}
-		else if (minimapOrientation === 'right') {
+		} else if (minimapOrientation === 'right') {
 			returnedImages = returnedImages.reverse();
 		}
 	}

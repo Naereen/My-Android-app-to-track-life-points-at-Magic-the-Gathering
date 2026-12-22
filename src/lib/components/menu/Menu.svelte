@@ -564,9 +564,9 @@
 							<Dtwelve />
 						{:else if $lastReplayableRandomizerType === 'd20'}
 							<Dtwenty />
-						<!-- {:else if $lastReplayableRandomizerType === 'dplanar'}
+							<!-- {:else if $lastReplayableRandomizerType === 'dplanar'}
 							<Dplanar /> -->
-						<!-- {:else if $lastReplayableRandomizerType === 'randomPlayer' || $lastReplayableRandomizerType === 'randomOpponent'}
+							<!-- {:else if $lastReplayableRandomizerType === 'randomPlayer' || $lastReplayableRandomizerType === 'randomOpponent'}
 							<RandomPlayer /> -->
 						{:else}
 							<Dsix />

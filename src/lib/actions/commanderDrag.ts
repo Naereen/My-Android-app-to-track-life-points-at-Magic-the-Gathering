@@ -1,3 +1,5 @@
+import { vibrate } from '$lib/utils/haptics';
+
 export type CommanderDragPhase = 'idle' | 'pending' | 'dragging';
 
 export type CommanderDragState = {
@@ -82,6 +84,11 @@ export const normalizeCommanderTarget = (
 	sourceId: number,
 	targetId: number | null
 ): number | null => (targetId === sourceId ? null : targetId);
+
+export const shouldVibrateCommanderTargetChange = (
+	previousTargetId: number | null,
+	nextTargetId: number | null
+): boolean => nextTargetId !== null && previousTargetId !== nextTargetId;
 
 export const cancelCommanderDragState = (): CommanderDragState => idleCommanderDragState();
 
@@ -182,6 +189,7 @@ export default function commanderDrag(node: HTMLElement, options: CommanderDragO
 		if (state.phase !== 'pending') return;
 		clearLongPressTimer();
 		const targetId = normalizeCommanderTarget(state.sourceId as number, findTargetPlayerId(x, y));
+		const previousTargetId = state.targetId;
 		state = {
 			...state,
 			phase: 'dragging',
@@ -190,6 +198,7 @@ export default function commanderDrag(node: HTMLElement, options: CommanderDragO
 			y
 		};
 		suppressClickUntil = Date.now() + 500;
+		if (shouldVibrateCommanderTargetChange(previousTargetId, targetId)) vibrate(40);
 		publishState();
 		currentOptions.onDragStart?.({ sourceId: state.sourceId as number });
 		currentOptions.onTargetChange?.({
@@ -257,6 +266,7 @@ export default function commanderDrag(node: HTMLElement, options: CommanderDragO
 		event.preventDefault();
 		const threshold = currentOptions.threshold ?? 12;
 		const previousPhase = state.phase;
+		let previousTargetId = state.targetId;
 		const targetId = normalizeCommanderTarget(
 			state.sourceId as number,
 			findTargetPlayerId(event.clientX, event.clientY)
@@ -266,11 +276,14 @@ export default function commanderDrag(node: HTMLElement, options: CommanderDragO
 		if (previousPhase === 'pending' && state.phase === 'dragging') {
 			clearLongPressTimer();
 			suppressClickUntil = Date.now() + 500;
+			if (shouldVibrateCommanderTargetChange(previousTargetId, state.targetId)) vibrate(40);
+			previousTargetId = state.targetId;
 			publishState();
 			currentOptions.onDragStart?.({ sourceId: state.sourceId as number });
 		}
 		if (state.phase !== 'dragging') return;
 
+		if (shouldVibrateCommanderTargetChange(previousTargetId, state.targetId)) vibrate(40);
 		publishState();
 		currentOptions.onDragMove?.({
 			sourceId: state.sourceId as number,
@@ -302,6 +315,10 @@ export default function commanderDrag(node: HTMLElement, options: CommanderDragO
 			state.sourceId as number,
 			findTargetPlayerId(event.clientX, event.clientY)
 		);
+		if (state.phase === 'dragging') {
+			const previousTargetId = state.targetId;
+			if (shouldVibrateCommanderTargetChange(previousTargetId, targetId)) vibrate(40);
+		}
 		const drop = resolveCommanderDrop(state.sourceId, targetId);
 		if (drop) {
 			state = {

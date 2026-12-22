@@ -16,12 +16,19 @@
 	export let fromMinimap = false;
 	export let fromPlayerDataModal = false;
 	export let numberOfPlayers: number = 4;
-	export let layout: "" | "one-two-one" | "two-by-two" = "two-by-two";
+	export let layout: '' | 'one-two-one' | 'two-by-two' = 'two-by-two';
 
 	let containerWidth = 0;
 	let containerHeight = 0;
 
-	$: renderedImages = getBackgroundImages(images, playerOrientation, minimapOrientation, fromPlayerHorizontal, fromMinimap, fromPlayerDataModal);
+	$: renderedImages = getBackgroundImages(
+		images,
+		playerOrientation,
+		minimapOrientation,
+		fromPlayerHorizontal,
+		fromMinimap,
+		fromPlayerDataModal
+	);
 	$: canvasSize = getBackgroundCanvasSize(containerWidth, containerHeight, rotation);
 	$: canvasWidth = canvasSize.width > 0 ? `${canvasSize.width}px` : '100%';
 	$: canvasHeight = canvasSize.height > 0 ? `${canvasSize.height}px` : '100%';
@@ -31,11 +38,10 @@
 		// FIXME: adapt the values of the scaleFactor!
 		if (fromMinimap && !fromPlayerDataModal) {
 			if (fromPlayerHorizontal) {
-				if ((rotation === -90 || rotation === 90)) {
-					scaleFactor = 2.10;
-				}
-				else {
-					scaleFactor = 1.00;
+				if (rotation === -90 || rotation === 90) {
+					scaleFactor = 2.1;
+				} else {
+					scaleFactor = 1.0;
 				}
 			}
 		}
@@ -98,31 +104,25 @@
 		// FIXME: adapt the values of the scaleFactor!
 		if (numberOfPlayers === 3) {
 			scaleFactor = 1.5;
-		}
-		else if (numberOfPlayers === 4) {
-			if (layout === "one-two-one") {
+		} else if (numberOfPlayers === 4) {
+			if (layout === 'one-two-one') {
 				scaleFactor = 1.35;
-			}
-			else if (layout === "two-by-two") {
+			} else if (layout === 'two-by-two') {
 				scaleFactor = 1.45;
 			}
-		}
-		else if (numberOfPlayers === 5) {
+		} else if (numberOfPlayers === 5) {
 			scaleFactor = 2.15;
-		}
-		else if (numberOfPlayers === 6) {
-			scaleFactor = 2.30;
-		}
-		else if (numberOfPlayers === 7) {
+		} else if (numberOfPlayers === 6) {
+			scaleFactor = 2.3;
+		} else if (numberOfPlayers === 7) {
 			scaleFactor = 2.45;
-		}
-		else if (numberOfPlayers === 8) {
-			scaleFactor = 2.60;
+		} else if (numberOfPlayers === 8) {
+			scaleFactor = 2.6;
 		}
 		// scaleFactor = 1.0;
 
 		if (!fromMinimap || fromPlayerDataModal) {
-			return "rotate(0deg)";
+			return 'rotate(0deg)';
 		}
 		if (fromPlayerHorizontal && playerOrientation === 'left') {
 			if (minimapOrientation === 'right' || minimapOrientation === 'left') {
@@ -139,22 +139,18 @@
 		if (playerOrientation === 'up') {
 			if (!fromPlayerHorizontal && (minimapOrientation === 'up' || minimapOrientation === 'down')) {
 				return `rotate(0deg) scale(${scaleFactor})`;
-			}
-			else if (minimapOrientation === 'left') {
+			} else if (minimapOrientation === 'left') {
 				return `rotate(90deg) scale(${scaleFactor})`;
-			}
-			else if (minimapOrientation === 'right') {
+			} else if (minimapOrientation === 'right') {
 				return `rotate(-90deg) scale(${scaleFactor})`;
 			}
 		}
 		if (playerOrientation === 'down') {
 			if (!fromPlayerHorizontal && (minimapOrientation === 'up' || minimapOrientation === 'down')) {
 				return `rotate(0deg) scale(${scaleFactor})`;
-			}
-			else if (minimapOrientation === 'left') {
+			} else if (minimapOrientation === 'left') {
 				return `rotate(-90deg) scale(${scaleFactor})`;
-			}
-			else if (minimapOrientation === 'right') {
+			} else if (minimapOrientation === 'right') {
 				return `rotate(90deg) scale(${scaleFactor})`;
 			}
 		}
@@ -163,7 +159,7 @@
 				return `rotate(-90deg) scale(${scaleFactor})`;
 			}
 		}
-		return "rotate(0deg)";
+		return 'rotate(0deg)';
 	};
 
 	$: playerBackgroundDivTransformStyle = getPlayerBackgoundDivTransformStyle();
@@ -185,7 +181,7 @@
 	style:transform={`${playerBackgroundDivTransformStyle}`}
 >
 	{#if renderedImages.length > 0}
-	<div
+		<div
 			class="player-background__canvas"
 			style:width={canvasWidth}
 			style:height={canvasHeight}

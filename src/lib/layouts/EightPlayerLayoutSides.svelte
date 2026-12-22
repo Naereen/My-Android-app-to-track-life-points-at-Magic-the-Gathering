@@ -6,28 +6,18 @@
 </script>
 
 <div class="flex flex-col gap-0 h-full justify-between" data-dnd-layout>
-		<div class="flex gap-2 bg-black sticky top-0 pb-2" class:h-[25%]={!$appState.isMenuOpen}>
-			<div class="w-1/2" class:h-full={!$appState.isMenuOpen}>
-				<DraggablePlayerSlot className="w-full h-full" seatId={4}>
-					<PlayerHorizontal
-						doNotShowMinimap={false}
-						orientation="right"
-						layout="two-by-two"
-						id={4}
-					/>
-				</DraggablePlayerSlot>
-			</div>
-			<div class="w-1/2" class:h-full={!$appState.isMenuOpen}>
-				<DraggablePlayerSlot className="w-full h-full" seatId={5}>
-					<PlayerHorizontal
-						doNotShowMinimap={false}
-						orientation="left"
-						layout="two-by-two"
-						id={5}
-					/>
-				</DraggablePlayerSlot>
-			</div>
+	<div class="flex gap-2 bg-black sticky top-0 pb-2" class:h-[25%]={!$appState.isMenuOpen}>
+		<div class="w-1/2" class:h-full={!$appState.isMenuOpen}>
+			<DraggablePlayerSlot className="w-full h-full" seatId={4}>
+				<PlayerHorizontal doNotShowMinimap={false} orientation="right" layout="two-by-two" id={4} />
+			</DraggablePlayerSlot>
 		</div>
+		<div class="w-1/2" class:h-full={!$appState.isMenuOpen}>
+			<DraggablePlayerSlot className="w-full h-full" seatId={5}>
+				<PlayerHorizontal doNotShowMinimap={false} orientation="left" layout="two-by-two" id={5} />
+			</DraggablePlayerSlot>
+		</div>
+	</div>
 
 	{#if !$appState.isMenuOpen}
 		<div class="flex gap-2 bg-black sticky top-0 pb-2" class:h-[25%]={!$appState.isMenuOpen}>
@@ -83,26 +73,16 @@
 		</div>
 	{/if}
 
-		<div class="flex gap-2 bg-black sticky top-0 pb-2" class:h-[25%]={!$appState.isMenuOpen}>
-			<div class="w-1/2" class:h-full={!$appState.isMenuOpen}>
-				<DraggablePlayerSlot className="w-full h-full" seatId={1}>
-					<PlayerHorizontal
-						doNotShowMinimap={false}
-						orientation="right"
-						layout="two-by-two"
-						id={1}
-					/>
-				</DraggablePlayerSlot>
-			</div>
-			<div class="w-1/2" class:h-full={!$appState.isMenuOpen}>
-				<DraggablePlayerSlot className="w-full h-full" seatId={8}>
-					<PlayerHorizontal
-						doNotShowMinimap={false}
-						orientation="left"
-						layout="two-by-two"
-						id={8}
-					/>
-				</DraggablePlayerSlot>
-			</div>
+	<div class="flex gap-2 bg-black sticky top-0 pb-2" class:h-[25%]={!$appState.isMenuOpen}>
+		<div class="w-1/2" class:h-full={!$appState.isMenuOpen}>
+			<DraggablePlayerSlot className="w-full h-full" seatId={1}>
+				<PlayerHorizontal doNotShowMinimap={false} orientation="right" layout="two-by-two" id={1} />
+			</DraggablePlayerSlot>
 		</div>
+		<div class="w-1/2" class:h-full={!$appState.isMenuOpen}>
+			<DraggablePlayerSlot className="w-full h-full" seatId={8}>
+				<PlayerHorizontal doNotShowMinimap={false} orientation="left" layout="two-by-two" id={8} />
+			</DraggablePlayerSlot>
+		</div>
+	</div>
 </div>

@@ -279,6 +279,7 @@
 	"game_history": "Cronologia partita",
 	"game_history_empty": "Nessuna modifica registrata finora.",
 	"game_history_clear_button": "Cancella cronologia attuale",
+	"game_history_clear_confirm": "Vuoi davvero cancellare la cronologia attuale della partita?",
 	"history_undo_last": "Annulla ultima modifica",
 	"history_restore_point": "Ripristina la partita fino a questo punto",
 	"history_restore_confirm": "Vuoi davvero tornare a questo istante ({date}) e scartare tutte le modifiche successive?",

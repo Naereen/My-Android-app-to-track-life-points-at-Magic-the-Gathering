@@ -20,7 +20,8 @@ import {
 	setShowBountyMenu,
 	setFunMessagesEnabled,
 	setOnePlayerMode,
-	setCommanderDragEnabled
+	setCommanderDragEnabled,
+	setShowLifeChangeHistory
 } from './appSettings';
 
 const defaultSettings = structuredClone(get(appSettings));
@@ -177,6 +178,16 @@ describe('player-count derived settings', () => {
 			globalGameTimerDuration: 3000
 		});
 		expect(get(appSettings).startingPlayerProbabilities).toEqual([50, 50, 0, 0, 0, 0, 0, 0]);
+	});
+
+	it('disables life-change history unless there are exactly two players', () => {
+		setPlayerCount(4);
+		setShowLifeChangeHistory(true);
+		expect(get(appSettings).showLifeChangeHistory).toBe(false);
+
+		setPlayerCount(2);
+		setShowLifeChangeHistory(true);
+		expect(get(appSettings).showLifeChangeHistory).toBe(true);
 	});
 
 	it('preserves a custom global timer duration when switching formats', () => {

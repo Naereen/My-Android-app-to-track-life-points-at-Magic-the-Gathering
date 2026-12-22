@@ -2,6 +2,22 @@
 	type SeatOrientation = App.Player.Orientation;
 	type MinimapMatrix = number[][];
 
+	export const isPlayerDeceased = (
+		player: App.Player.Data | undefined,
+		allowNegativeLife: boolean,
+		poisonLethalLimit: number,
+		maxCommanderDamage: number
+	): boolean => {
+		if (!player) return false;
+		return (
+			(player.lifeTotal <= 0 && !(allowNegativeLife || player.allowNegativeLife)) ||
+			(player.poison ?? 0) >= poisonLethalLimit ||
+			player.statusEffects?.ko === true ||
+			player.isDead === true ||
+			maxCommanderDamage >= 21
+		);
+	};
+
 	export const getSeatOrientations = (
 		playerCount: number = 4,
 		currentLayout: 'two-by-two' | 'one-two-one' | '' = 'two-by-two',
@@ -122,9 +138,10 @@
 	import {
 		getCommanderDamageBySourceForPlayer,
 		getCommanderDamageTotalFromPlayer,
+		getMaxCommanderDamageSingleSource,
 		players
 	} from '$lib/store/player';
-	import { appSettings } from '$lib/store/appSettings';
+	import { appSettings, getPoisonLethalLimit } from '$lib/store/appSettings';
 	import { _ } from 'svelte-i18n';
 	import { openPlayerModal } from '$lib/store/modal';
 	import { colorToBg } from '$lib/components/colorToBg';
@@ -398,6 +415,12 @@
 	$: minimapStyle = `width: ${minimapWidthRem}rem; height: ${minimapHeightRem}rem;`;
 	$: minimapGridStyle = `grid-template-rows: repeat(${minimapRowCount}, minmax(0, 1fr)); grid-template-columns: repeat(${minimapColCount}, minmax(0, 1fr));`;
 	$: minimapContainerClass = `pointer-events-auto overflow-hidden rounded-md border border-black/70 p-0.5 ${backgroundClass}`;
+	$: isMinimapDeceased = isPlayerDeceased(
+		$players[playerIndex],
+		$appSettings.allowNegativeLife,
+		getPoisonLethalLimit($appSettings.startingLifeTotal),
+		getMaxCommanderDamageSingleSource($players[playerIndex], $appSettings.playerCount)
+	);
 
 	// FIXME: adapt the values of the center/left/right or center/top/bottom positions of the images!
 	let objectPositionY: 'bottom' | 'center' | 'top' = fromPlayerDataModal
@@ -481,6 +504,14 @@
 			targetIndex + 1,
 			$appSettings.playerCount
 		) <= 0;
+
+	$: isSeatDeceased = (targetIndex: number): boolean =>
+		isPlayerDeceased(
+			$players[targetIndex],
+			$appSettings.allowNegativeLife,
+			getPoisonLethalLimit($appSettings.startingLifeTotal),
+			getMaxCommanderDamageSingleSource($players[targetIndex], $appSettings.playerCount)
+		);
 
 	let seatLongPressTimeout: ReturnType<typeof setTimeout> | null = null;
 	let seatLongPressConsumedClick = false;
@@ -581,6 +612,7 @@
 
 <div
 	class={minimapContainerClass}
+	class:deceased-minimap={isMinimapDeceased}
 	style={minimapStyle}
 	data-player-minimap-id={playerIndex + 1}
 	use:commanderDrag={{
@@ -604,6 +636,7 @@
 			<button
 				type="button"
 				class={`relative flex min-h-0 min-w-0 w-full h-full items-center justify-center overflow-hidden rounded-sm border border-black/80 ${backgroundClass}`}
+				class:deceased={isSeatDeceased(tile.targetIndex)}
 				style={`grid-row: ${tile.rowStart} / ${tile.rowEnd}; grid-column: ${tile.colStart} / ${tile.colEnd};`}
 				title={`${$players[tile.targetIndex]?.playerName ?? ''} (${getCommanderDamageDisplay(tile.targetIndex)}${getEffectiveCommanderDamageIndicator(tile.targetIndex) === 'sum-with-max' ? `, ${getCommanderDamageMaxDisplay(tile.targetIndex)}` : ''})`}
 				on:pointerdown={() => startSeatLongPress(tile.targetIndex)}
@@ -614,22 +647,27 @@
 				on:keydown={(event) => handleSeatKeydown(event, tile.targetIndex)}
 			>
 				<div class="relative h-full w-full overflow-hidden">
-					<PlayerBackground
-						images={$players[tile.targetIndex]?.backgroundImage}
-						rotation={getTileBackgroundRotation(tile.targetIndex)}
-						playerOrientation={seatOrientations[tile.targetIndex] ?? 'up'}
-						minimapOrientation={orientation}
-						{fromPlayerHorizontal}
-						fromMinimap={true}
-						{fromPlayerDataModal}
-						{numberOfPlayers}
-						{layout}
-						fallbackColor={$players[tile.targetIndex]?.backgroundImage
-							? 'black'
-							: colorToBg($players[tile.targetIndex]?.color ?? 'black')}
-						{objectPositionY}
-						{objectPositionX}
-					/>
+					<div class="minimap-seat-artwork absolute inset-0">
+						<PlayerBackground
+							images={$players[tile.targetIndex]?.backgroundImage}
+							rotation={getTileBackgroundRotation(tile.targetIndex)}
+							playerOrientation={seatOrientations[tile.targetIndex] ?? 'up'}
+							minimapOrientation={orientation}
+							{fromPlayerHorizontal}
+							fromMinimap={true}
+							{fromPlayerDataModal}
+							{numberOfPlayers}
+							{layout}
+							fallbackColor={$players[tile.targetIndex]?.backgroundImage
+								? 'black'
+								: colorToBg($players[tile.targetIndex]?.color ?? 'black')}
+							{objectPositionY}
+							{objectPositionX}
+						/>
+					</div>
+					{#if isSeatDeceased(tile.targetIndex)}
+						<div class="minimap-seat-dead-overlay absolute inset-0 z-[5]" aria-hidden="true"></div>
+					{/if}
 					{#if fromPlayerDataModal && isPartnerSourcePlayer(tile.targetIndex)}
 						<span
 							class="absolute right-0.5 top-0.5 z-20 rounded bg-black/70 px-0.5 py-0 text-[0.38rem] font-bold uppercase tracking-wide text-amber-200"
@@ -662,3 +700,18 @@
 		{/each}
 	</div>
 </div>
+
+<style>
+	div.deceased-minimap {
+		filter: grayscale(0.85) brightness(0.68) contrast(0.95);
+	}
+
+	button.deceased .minimap-seat-artwork {
+		filter: grayscale(0.85) brightness(0.68) contrast(0.95);
+	}
+
+	.minimap-seat-dead-overlay {
+		background: rgba(32, 32, 32, 0.62);
+		pointer-events: none;
+	}
+</style>

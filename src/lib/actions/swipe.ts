@@ -107,7 +107,7 @@ export const getNextPanelIndex = (
 	panelCount: number,
 	direction: HorizontalSwipeDirection | VerticalSwipeDirection
 ): number => {
-	const change = (direction === 'left' || direction === 'down') ? 1 : -1;
+	const change = direction === 'left' || direction === 'down' ? 1 : -1;
 	return clampPanelIndex(currentIndex + change, panelCount);
 };
 

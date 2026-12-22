@@ -281,6 +281,7 @@
 	"game_history": "게임 기록",
 	"game_history_empty": "아직 기록된 변경 사항이 없습니다.",
 	"game_history_clear_button": "지우기 current history",
+	"game_history_clear_confirm": "현재 게임 기록을 지우시겠습니까?",
 	"history_undo_last": "마지막 변경 실행 취소",
 	"history_restore_point": "이 시점으로 게임 복원",
 	"history_restore_confirm": "이 시점 ({date})으로 돌아가 그 이후의 모든 변경 사항을 삭제하시겠습니까?",
