@@ -2286,8 +2286,8 @@
 										class="w-60 text-left"
 										on:click={() => incrementNumericStatus('startYourEngineSpeed', SPEED_MAX)}
 										><StartYourEngineSpeed
-											isMax={$players[$playerModalData.playerId - 1].statusEffects
-												?.startYourEngineSpeed === 4}
+											level={$players[$playerModalData.playerId - 1].statusEffects
+												?.startYourEngineSpeed ?? 0}
 										/>
 										{String($_('start_your_engine_speed'))}</button
 									>

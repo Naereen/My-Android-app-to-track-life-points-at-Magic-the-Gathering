@@ -1079,7 +1079,7 @@
 									class="status-rotate-wrapper"
 									style="transform: rotate({statusRotation}); transform-origin: center; display: inline-flex;"
 								>
-									<StartYourEngineSpeed isMax={startYourEngineSpeedCount === 4} />
+									<StartYourEngineSpeed level={startYourEngineSpeedCount} />
 								</div>
 							</div>
 						{/if}

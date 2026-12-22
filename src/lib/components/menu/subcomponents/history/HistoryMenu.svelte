@@ -335,8 +335,10 @@
 	 */
 	const iconComponent = (entry: GameHistoryEntry) => iconForEntry(entry).component;
 	const iconProps = (entry: GameHistoryEntry) => {
-		if (entry.kind === 'statusNumeric' && entry.payload.key === 'ringBearer') {
-			return { level: Number(entry.payload.to ?? 0) };
+		if (entry.kind === 'statusNumeric') {
+			if (entry.payload.key === 'ringBearer' || entry.payload.key === 'startYourEngineSpeed') {
+				return { level: Number(entry.payload.to ?? 0) };
+			}
 		}
 		return {};
 	};

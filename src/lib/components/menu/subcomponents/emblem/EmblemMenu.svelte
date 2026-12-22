@@ -158,7 +158,7 @@
 						disabled={isSearchingEmblems}
 					>
 						<span class="mt-1 text-base text-center">
-							<StartYourEngineSpeed isMax={true} />
+							<StartYourEngineSpeed level={4} />
 							{$_('emblem_speed_preset')}
 						</span>
 					</button>

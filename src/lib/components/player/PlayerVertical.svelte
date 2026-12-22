@@ -886,7 +886,7 @@
 										}
 									}}
 								>
-									<StartYourEngineSpeed isMax={startYourEngineSpeedCount === 4} />
+									<StartYourEngineSpeed level={startYourEngineSpeedCount} />
 									<span class="leading-none">{startYourEngineSpeedCount}</span>
 								</div>
 							{/if}
