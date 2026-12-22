@@ -53,7 +53,7 @@ The latest stable release is here: <https://github.com/Naereen/My-Android-app-to
 The apk file is named [`naereen-mtg-life-counter-VERSION.apk`](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/releases/download/v0.6.2.42/naereen-mtg-life-counter-v0.6.2.42.apk). You can download it and install it on your Android device.
 It is [now](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/issues/22) automatically built at every release (not every commit), and you can find it in the "Assets" section of [the release page](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/releases/latest).
 
-==> 🤖 [naereen-mtg-life-counter-main.40.apk](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/releases/download/v0.6.2.42/naereen-mtg-life-counter-v0.6.2.42.apk) 🤖 <==
+==> 🤖 [naereen-mtg-life-counter-v0.6.2.42.apk](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/releases/download/v0.6.2.42/naereen-mtg-life-counter-v0.6.2.42.apk) 🤖 <==
 
 > Note: that you may need to allow installation from unknown sources in your device settings.
 
@@ -63,7 +63,7 @@ It is [now](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Ma
 
 ### A similar offline-aware app for iOS ?
 
-No, I do not plan on even trying this.
+No, I do not plan on even trying this. Why? Because:
 
 1. I don't have any Apple device to test it on, and I don't want to buy one just for this project.
 2. I don't want to pay the Apple developer fee (99$ per year) just to publish a free app that I made for fun.

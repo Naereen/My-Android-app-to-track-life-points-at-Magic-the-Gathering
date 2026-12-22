@@ -1606,12 +1606,12 @@
 							id="player-data-panel-status-effects"
 							role="tabpanel"
 							aria-labelledby="player-data-tab-status-effects"
-							class="mt-1 w-[95%] flex flex-col items-center text-center text-base player-data-panel"
+							class="status-effects-modern mt-0 w-[95%] flex flex-col items-center text-center text-base player-data-panel"
 							class:slide-left={panelSlideDirection === 'left' || panelSlideDirection === 'down'}
 							class:slide-right={panelSlideDirection === 'right' || panelSlideDirection === 'up'}
 						>
-							<div class="grid grid-cols-2 gap-1 m-1 justify-left">
-								<label class="flex items-center gap-1"
+							<div class="status-toggle-grid grid grid-cols-2 gap-2 m-1 justify-left">
+								<label class="status-toggle-card flex items-center gap-2"
 									><input
 										type="checkbox"
 										checked={$players[$playerModalData.playerId - 1].statusEffects?.monarch ??
@@ -1626,7 +1626,7 @@
 									<Crown />
 									{String($_('monarch'))}</label
 								>
-								<label class="flex items-center gap-1"
+								<label class="status-toggle-card flex items-center gap-2"
 									><input
 										type="checkbox"
 										checked={$players[$playerModalData.playerId - 1].statusEffects?.initiative ??
@@ -1643,7 +1643,7 @@
 									<Initiative />
 									{String($_('initiative'))}</label
 								>
-								<label class="flex items-center gap-1"
+								<label class="status-toggle-card flex items-center gap-2"
 									><input
 										type="checkbox"
 										checked={$players[$playerModalData.playerId - 1].statusEffects?.ascend ?? false}
@@ -1657,7 +1657,7 @@
 									<Ascend />
 									{String($_('ascend'))}</label
 								>
-								<label class="flex items-center gap-1"
+								<label class="status-toggle-card flex items-center gap-2"
 									><input
 										type="checkbox"
 										checked={$players[$playerModalData.playerId - 1].statusEffects?.storied ??
@@ -1673,7 +1673,7 @@
 									{String($_('storied'))}</label
 								>
 								<label
-									class="flex items-center gap-1"
+									class="status-toggle-card flex items-center gap-2"
 									title={$_('tooltip_status_day_night') ?? 'Activate Day / Night Cycle'}
 									><input
 										type="checkbox"
@@ -1691,7 +1691,7 @@
 								</label>
 								{#if $appSettings.enableRoturierMode}
 									<label
-										class="flex items-center gap-1"
+										class="status-toggle-card flex items-center gap-2"
 										title={$_('tooltip_status_roturier') ?? 'Activate Roturier Cycle'}
 									>
 										<input
@@ -1713,7 +1713,7 @@
 									</label>
 								{/if}
 								<label
-									class="flex items-center gap-1"
+									class="status-toggle-card flex items-center gap-2"
 									title={$_('partner_mode_help') ??
 										'Activate two sources of Commander Damage for this player.'}
 								>
@@ -1724,7 +1724,7 @@
 									/>
 									<span>{$_('partner_mode_label') ?? 'Mode Partner (Commandant)'}</span>
 								</label>
-								<label class="flex items-center gap-1"
+								<label class="status-toggle-card flex items-center gap-2"
 									><input
 										type="checkbox"
 										checked={$players[$playerModalData.playerId - 1].statusEffects?.ko ?? false}
@@ -1740,7 +1740,9 @@
 								>
 							</div>
 
-							<div class="w-full grid grid-cols-1 items-center text-center border-t pt-4">
+							<div
+								class="status-numeric-grid w-full grid grid-cols-1 items-center text-center border-t border-slate-200/80 pt-3 mt-2"
+							>
 								{#if modalPlayerPartnerMode}
 									<div class="flex items-center gap-2">
 										<button
@@ -2318,8 +2320,9 @@
 							</div>
 
 							<!-- Allow negative life toggle placed after color options -->
-							<div class="mt-4 w-full flex flex-col items-center text-center">
-								<label class="flex items-center gap-2 justify-center"
+							<div class="status-negative-life mt-1 w-full flex flex-col items-center text-center">
+								<label
+									class="flex items-center gap-2 justify-center rounded-xl border border-slate-200/80 bg-white/70 px-3 py-2 shadow-sm"
 									><input
 										type="checkbox"
 										checked={$players[$playerModalData.playerId - 1].allowNegativeLife}
@@ -2501,6 +2504,87 @@
 			touch-action: pan-x;
 			/* -webkit-user-select: none; */
 			/* user-select: none; */
+		}
+
+		.status-toggle-grid {
+			width: 100%;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 4px;
+			margin: 0;
+		}
+
+		.status-toggle-card {
+			min-height: 30px;
+			gap: 4px;
+			justify-content: flex-start;
+			padding: 3px 5px;
+			border: 1px solid rgba(148, 163, 184, 0.42);
+			border-radius: 10px;
+			background: rgba(255, 255, 255, 0.68);
+			box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+			font-size: 0.62rem;
+			line-height: 1.1;
+			transition:
+				border-color 160ms ease,
+				background 160ms ease,
+				box-shadow 160ms ease;
+		}
+
+		.status-toggle-card:has(input:checked) {
+			border-color: rgba(59, 130, 246, 0.55);
+			background: rgba(219, 234, 254, 0.78);
+			box-shadow:
+				0 3px 10px rgba(37, 99, 235, 0.12),
+				inset 0 0 0 1px rgba(59, 130, 246, 0.08);
+		}
+
+		.status-toggle-card input {
+			width: 12px;
+			height: 12px;
+			accent-color: #2563eb;
+		}
+
+		.status-numeric-grid {
+			gap: 3px;
+			margin-top: 4px;
+			padding-top: 6px;
+		}
+
+		.status-numeric-grid > div.flex.items-center.gap-2 {
+			width: 100%;
+			min-height: 32px;
+			justify-content: center;
+			padding: 2px 6px;
+			border: 1px solid rgba(148, 163, 184, 0.38);
+			border-radius: 9px;
+			background: rgba(255, 255, 255, 0.62);
+			box-shadow: 0 2px 7px rgba(15, 23, 42, 0.05);
+			font-size: 0.78rem;
+		}
+
+		.status-numeric-grid button {
+			border-radius: 9px;
+		}
+
+		.status-numeric-grid button.px-2.py-1 {
+			min-width: 32px;
+			padding-top: 3px;
+			padding-bottom: 3px;
+		}
+
+		.status-negative-life {
+			margin-top: 4px;
+		}
+
+		.status-negative-life label {
+			padding-top: 5px;
+			padding-bottom: 5px;
+			font-size: 0.78rem;
+		}
+
+		.status-negative-life > div {
+			margin-top: 2px;
+			font-size: 0.65rem;
 		}
 
 		.player-data-panel.slide-left {

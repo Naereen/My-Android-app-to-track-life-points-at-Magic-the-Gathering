@@ -32,4 +32,10 @@ describe('PlayerDataModal status effect labels', () => {
 		expect(modalSource).toContain("incrementNumericStatus('ringBearer', RING_BEARER_MAX)");
 		expect(modalSource).not.toContain('playEngineRevSound()');
 	});
+
+	it('uses modern card classes for boolean and numeric status controls', () => {
+		expect(modalSource).toContain('status-toggle-grid');
+		expect(modalSource).toContain('status-toggle-card');
+		expect(modalSource).toContain('status-numeric-grid');
+	});
 });
