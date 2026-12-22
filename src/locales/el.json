@@ -283,6 +283,7 @@
 	"game_history_clear_button": "Καθαρισμός ιστορικού",
 	"game_history_clear_confirm": "Θέλετε σίγουρα να καθαρίσετε το τρέχον ιστορικό του παιχνιδιού;",
 	"history_undo_last": "Αναίρεση τελευταίας",
+	"history_undo_confirm": "Θέλετε σίγουρα να αναιρέσετε την τελευταία αλλαγή;",
 	"history_restore_point": "Επαναφορά σημείου",
 	"history_restore_confirm": "Θέλετε σίγουρα να επιστρέψετε σε αυτό το σημείο ({date}) και να απορρίψετε όλες τις νεότερες αλλαγές;",
 	"history_life_chart_open_button": "Άνοιγμα γραφήματος ζωής",

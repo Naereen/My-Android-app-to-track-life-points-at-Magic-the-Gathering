@@ -339,6 +339,7 @@
 	"game_history_clear_button": "Effacer l'historique actuel",
 	"game_history_clear_confirm": "Êtes-vous sûr de vouloir effacer l'historique actuel de la partie ?",
 	"history_undo_last": "Annuler le dernier changement",
+	"history_undo_confirm": "Êtes-vous sûr de vouloir annuler le dernier changement ?",
 	"history_restore_point": "Restaurer la partie à ce point",
 	"history_restore_confirm": "Voulez-vous vraiment revenir à cet instant ({date}), et supprimer tous les changements plus récents ?",
 	"history_life_chart_open_button": "Ouvrir le graphique de vie",

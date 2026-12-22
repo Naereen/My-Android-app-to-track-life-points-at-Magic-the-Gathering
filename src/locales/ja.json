@@ -283,6 +283,7 @@
 	"game_history_clear_button": "クリア current history",
 	"game_history_clear_confirm": "現在のゲーム履歴を消去しますか？",
 	"history_undo_last": "最後の変更を取り消す",
+	"history_undo_confirm": "最後の変更を取り消しますか？",
 	"history_restore_point": "この時点までゲームを復元",
 	"history_restore_confirm": "この時点（{date}）まで戻り、それより後の変更をすべて破棄してもよろしいですか？",
 	"history_life_chart_open_button": "ライフチャートを開く",

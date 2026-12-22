@@ -399,7 +399,12 @@
 		openHistoryModal('stats');
 	};
 
-	const undoLatest = () => {
+	const undoLatest = async () => {
+		if (visibleGameHistory.length === 0) return;
+		const confirmed = await showConfirm(
+			String($_('history_undo_confirm') || 'Are you sure you want to undo the last change?')
+		);
+		if (confirmed !== true) return;
 		if (undoLastGameHistoryEntry()) recordAchievementLogUndo();
 	};
 

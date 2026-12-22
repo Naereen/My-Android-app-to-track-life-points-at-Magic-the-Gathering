@@ -283,6 +283,7 @@
 	"game_history_clear_button": "Huidige geschiedenis wissen",
 	"game_history_clear_confirm": "Weet je zeker dat je de huidige spelgeschiedenis wilt wissen?",
 	"history_undo_last": "Laatste wijziging ongedaan maken",
+	"history_undo_confirm": "Weet je zeker dat je de laatste wijziging ongedaan wilt maken?",
 	"history_restore_point": "Spel tot dit punt herstellen",
 	"history_restore_confirm": "Weet u zeker dat u naar dit moment ({date}) wilt terugkeren en alle nieuwere wijzigingen wilt verwijderen?",
 	"history_life_chart_open_button": "Levensgrafiek openen",

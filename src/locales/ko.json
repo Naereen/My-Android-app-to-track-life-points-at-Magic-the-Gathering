@@ -283,6 +283,7 @@
 	"game_history_clear_button": "지우기 current history",
 	"game_history_clear_confirm": "현재 게임 기록을 지우시겠습니까?",
 	"history_undo_last": "마지막 변경 실행 취소",
+	"history_undo_confirm": "마지막 변경을 실행 취소하시겠습니까?",
 	"history_restore_point": "이 시점으로 게임 복원",
 	"history_restore_confirm": "이 시점 ({date})으로 돌아가 그 이후의 모든 변경 사항을 삭제하시겠습니까?",
 	"history_life_chart_open_button": "생명점 차트 열기",
