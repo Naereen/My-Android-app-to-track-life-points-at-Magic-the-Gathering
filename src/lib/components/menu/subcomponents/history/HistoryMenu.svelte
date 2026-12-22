@@ -334,6 +334,12 @@
 	 * @returns {unknown} Component constructor when available.
 	 */
 	const iconComponent = (entry: GameHistoryEntry) => iconForEntry(entry).component;
+	const iconProps = (entry: GameHistoryEntry) => {
+		if (entry.kind === 'statusNumeric' && entry.payload.key === 'ringBearer') {
+			return { level: Number(entry.payload.to ?? 0) };
+		}
+		return {};
+	};
 
 	/**
 	 * Returns the optional image icon source for a history entry.
@@ -493,7 +499,7 @@
 									class={`history-icon-shell ${isKeyruneIcon(entry) ? 'history-icon-shell--keyrune' : ''} mt-auto mb-auto w-9 h-9 shrink-0 flex items-center justify-center select-none ${iconClassName(entry)}`}
 								>
 									{#if iconComponent(entry)}
-										<svelte:component this={iconComponent(entry)} />
+										<svelte:component this={iconComponent(entry)} {...iconProps(entry)} />
 									{:else if iconImageSrc(entry)}
 										<img
 											srcset={iconImageSrc(entry)}

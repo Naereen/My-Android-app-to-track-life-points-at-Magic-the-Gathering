@@ -1053,7 +1053,7 @@
 									class="status-rotate-wrapper"
 									style="transform: rotate({statusRotation}); transform-origin: center; display: inline-flex;"
 								>
-									<TheRingerBearer isMax={ringBearerCount === 4} />
+									<TheRingerBearer level={ringBearerCount} />
 								</div>
 							</div>
 						{/if}

@@ -868,7 +868,7 @@
 										}
 									}}
 								>
-									<TheRingerBearer isMax={ringBearerCount === 4} />
+									<TheRingerBearer level={ringBearerCount} />
 									<span class="leading-none">{ringBearerCount}</span>
 								</div>
 							{/if}

@@ -1679,6 +1679,32 @@
 								>
 								<label
 									class="status-toggle-card flex items-center gap-2"
+									title={$_('partner_mode_help') ??
+										'Activate two sources of Commander Damage for this player.'}
+								>
+									<input
+										type="checkbox"
+										checked={modalPlayerPartnerMode}
+										on:change={toggleModalPartnerMode}
+									/>
+									<span>{$_('partner_mode_label') ?? 'Mode Partner (Commandant)'}</span>
+								</label>
+								<label class="status-toggle-card flex items-center gap-2"
+									><input
+										type="checkbox"
+										checked={$players[$playerModalData.playerId - 1].statusEffects?.ko ?? false}
+										on:change={() =>
+											setPlayerStatusBoolean(
+												$playerModalData.playerId,
+												'ko',
+												!($players[$playerModalData.playerId - 1].statusEffects?.ko ?? false)
+											)}
+									/>
+									<StatusSkull />
+									{String($_('ko'))}
+								</label>
+								<label
+									class="status-toggle-card flex items-center gap-2"
 									title={$_('tooltip_status_day_night') ?? 'Activate Day / Night Cycle'}
 									><input
 										type="checkbox"
@@ -1717,32 +1743,6 @@
 										Roturier
 									</label>
 								{/if}
-								<label
-									class="status-toggle-card flex items-center gap-2"
-									title={$_('partner_mode_help') ??
-										'Activate two sources of Commander Damage for this player.'}
-								>
-									<input
-										type="checkbox"
-										checked={modalPlayerPartnerMode}
-										on:change={toggleModalPartnerMode}
-									/>
-									<span>{$_('partner_mode_label') ?? 'Mode Partner (Commandant)'}</span>
-								</label>
-								<label class="status-toggle-card flex items-center gap-2"
-									><input
-										type="checkbox"
-										checked={$players[$playerModalData.playerId - 1].statusEffects?.ko ?? false}
-										on:change={() =>
-											setPlayerStatusBoolean(
-												$playerModalData.playerId,
-												'ko',
-												!($players[$playerModalData.playerId - 1].statusEffects?.ko ?? false)
-											)}
-									/>
-									<StatusSkull />
-									{String($_('ko'))}</label
-								>
 							</div>
 
 							<div
@@ -2238,8 +2238,7 @@
 										class="w-60 text-left"
 										on:click={() => incrementNumericStatus('ringBearer', RING_BEARER_MAX)}
 										><TheRingerBearer
-											isMax={$players[$playerModalData.playerId - 1].statusEffects?.ringBearer ===
-												4}
+											level={$players[$playerModalData.playerId - 1].statusEffects?.ringBearer ?? 0}
 										/>
 										{String($_('ring_bearer'))}</button
 									>
@@ -2514,7 +2513,7 @@
 
 		.status-toggle-grid {
 			width: 100%;
-			grid-template-columns: repeat(3, minmax(0, 1fr));
+			grid-template-columns: repeat(2, minmax(0, 1fr));
 			gap: 4px;
 			margin: 0;
 		}
@@ -2528,7 +2527,7 @@
 			border-radius: 10px;
 			background: rgba(255, 255, 255, 0.68);
 			box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
-			font-size: 0.62rem;
+			font-size: 1rem;
 			line-height: 1.1;
 			transition:
 				border-color 160ms ease,
@@ -2565,7 +2564,7 @@
 			border-radius: 9px;
 			background: rgba(255, 255, 255, 0.62);
 			box-shadow: 0 2px 7px rgba(15, 23, 42, 0.05);
-			font-size: 0.78rem;
+			font-size: 1rem;
 		}
 
 		.status-numeric-grid button {

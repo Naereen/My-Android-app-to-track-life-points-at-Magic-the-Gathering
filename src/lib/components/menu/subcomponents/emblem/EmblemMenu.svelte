@@ -138,7 +138,7 @@
 						disabled={isSearchingEmblems}
 					>
 						<span class="mt-1 text-base text-center">
-							<TheRingerBearer isMax={true} />
+							<TheRingerBearer level={4} />
 							{$_('emblem_ring_preset')}
 						</span>
 					</button>
