@@ -550,13 +550,18 @@ export const recordAchievementDayNightPhase = (phase: 'day' | 'night') => {
 	} else if (phase === 'day') dayNightCyclePhase = 'day';
 };
 
-let roturierCyclePhase: 'culture' | 'recolte' = 'culture';
-export const recordAchievementRoturierPhase = (phase: 'culture' | 'recolte') => {
-	if (phase === 'recolte' && roturierCyclePhase === 'culture') roturierCyclePhase = 'recolte';
-	else if (phase === 'culture' && roturierCyclePhase === 'recolte') {
+let roturierCyclePhase: 'none' | 'culture' | 'recolte' = 'none';
+export const recordAchievementRoturierPhase = (phase: 'none' | 'culture' | 'recolte') => {
+	if (phase === 'none') {
+		roturierCyclePhase = 'none';
+	} else if (phase === 'recolte' && roturierCyclePhase === 'culture') {
+		roturierCyclePhase = 'recolte';
+	} else if (phase === 'culture' && roturierCyclePhase === 'recolte') {
 		roturierCyclePhase = 'culture';
 		unlockAchievement('roturier_full_cycle');
-	} else if (phase === 'culture') roturierCyclePhase = 'culture';
+	} else if (phase === 'culture') {
+		roturierCyclePhase = 'culture';
+	}
 };
 
 export const recordAchievementLifeChange = (
@@ -675,6 +680,6 @@ export const resetAchievements = () => {
 	achievementProgress.set({});
 	achievementNotification.set(null);
 	dayNightCyclePhase = 'day';
-	roturierCyclePhase = 'culture';
+	roturierCyclePhase = 'none';
 	resetAchievementTurnTracking();
 };

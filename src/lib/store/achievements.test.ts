@@ -202,6 +202,11 @@ describe('achievements', () => {
 
 		recordAchievementRoturierPhase('recolte');
 		recordAchievementRoturierPhase('culture');
+		expect(get(wonAchievements)).not.toContain('roturier_full_cycle');
+
+		recordAchievementRoturierPhase('culture');
+		recordAchievementRoturierPhase('recolte');
+		recordAchievementRoturierPhase('culture');
 		expect(get(wonAchievements)).toContain('roturier_full_cycle');
 	});
 
