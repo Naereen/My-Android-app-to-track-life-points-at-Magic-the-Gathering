@@ -1547,11 +1547,11 @@ const fetchScryfallImageForName = async (name: string) => {
 	if (typeof window === 'undefined' || !name) return null;
 
 	const queries = [
-		`type:planeswalker ${name}`,
-		`is:commander ${name}`,
-		`${name} (type:planeswalker or is:commander)`,
-		`type:planeswalker`,
-		`(is:commander or type:planeswalker)`
+		`type:planeswalker type:"${name}" game:paper`,
+		`is:commander "${name}" game:paper`,
+		`"${name}" (type:planeswalker or is:commander) game:paper`,
+		`type:planeswalker game:paper`,
+		`(is:commander or type:planeswalker) game:paper`
 	];
 
 	try {
