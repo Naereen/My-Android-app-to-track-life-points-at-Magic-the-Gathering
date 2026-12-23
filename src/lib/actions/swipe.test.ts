@@ -54,7 +54,7 @@ describe('horizontal swipe detection', () => {
 	});
 
 	it('clamps panel navigation at both boundaries', () => {
-		expect(PLAYER_DATA_PANELS).toEqual(['status_effects', 'commander', 'background']);
+		expect(PLAYER_DATA_PANELS).toEqual(['background', 'status_effects', 'commander']);
 		expect(clampPanelIndex(-1, 3)).toBe(0);
 		expect(clampPanelIndex(3, 3)).toBe(2);
 		expect(getNextPanelIndex(0, 3, 'right')).toBe(0);

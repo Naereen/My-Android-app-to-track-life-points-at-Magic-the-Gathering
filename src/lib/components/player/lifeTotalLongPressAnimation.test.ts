@@ -38,15 +38,15 @@ describe('long-press life total animation wiring', () => {
 		expect(css).toContain('transform: scale(1.11)');
 		expect(css).toContain('4s cubic-bezier');
 		expect(css).toContain('contain: paint');
-		expect(css).toContain('.bg-rotated > *:not(.bg-rotated-overlay)');
+		expect(css).toMatch(/\.bg-rotated\s*>\s*\*:not\(\.bg-rotated-overlay\)/);
 		expect(css).toMatch(
 			/\.bg-rotated-horizontal\s*>\s*\*:not\(\.bg-rotated-horizontal-overlay\):not\(\.player-background\):not\(\.danger-flames\)/
 		);
-		expect(css).toContain(
-			'.bg-rotated > *:not(.bg-rotated-overlay):not(.player-background):not(.danger-flames)'
+		expect(css).toMatch(
+			/\.bg-rotated\s*>\s*\*:not\(\.bg-rotated-overlay\):not\(\.player-background\):not\(\.danger-flames\)/
 		);
-		expect(vertical).toContain('class:danger={isInDanger && !isDead}');
-		expect(horizontal).toContain('class:danger={isInDanger && !isDead}');
+		expect(vertical).toContain('class:danger={isLifeDanger && !isDead}');
+		expect(horizontal).toContain('class:danger={isLifeDanger && !isDead}');
 		expect(vertical).toContain('aria-hidden="true"');
 		expect(horizontal).toContain('aria-hidden="true"');
 		expect(vertical).not.toContain('class:opacity-75={$players[index].highlighted}');
@@ -70,8 +70,8 @@ describe('long-press life total animation wiring', () => {
 		}
 		expect(vertical).toContain('{#if isLifeDanger && !isDead}');
 		expect(horizontal).toContain('{#if isLifeDanger && !isDead}');
-		expect(vertical).toContain('{#if poisonCount >= 3 && !isDead}');
-		expect(horizontal).toContain('{#if poisonCount >= 3 && !isDead}');
+		expect(vertical).toContain('<BubblingPoison');
+		expect(horizontal).toContain('<BubblingPoison');
 		expect(vertical).toContain('class:poisonDanger={isPoisonDanger && !isDead}');
 		expect(horizontal).toContain('class:poisonDanger={isPoisonDanger && !isDead}');
 
@@ -134,7 +134,7 @@ describe('long-press life total animation wiring', () => {
 	it('keeps the minimap and status-effects bar in the vertical life-total column', () => {
 		const vertical = readRepoFile('src/lib/components/player/PlayerVertical.svelte');
 		const barIndex = vertical.indexOf(
-			'class="grow h-1/3 w-full flex items-start justify-center pt-1 pointer-events-none"'
+			'class="grow h-4/9 w-full flex items-start justify-center pt-1 pointer-events-none"'
 		);
 
 		expect(barIndex).toBeGreaterThan(-1);

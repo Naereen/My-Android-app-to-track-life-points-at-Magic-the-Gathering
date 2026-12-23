@@ -291,6 +291,6 @@ describe('achievements', () => {
 		const en = JSON.parse(readFileSync(resolve(process.cwd(), 'src/locales/en.json'), 'utf-8'));
 		const fr = JSON.parse(readFileSync(resolve(process.cwd(), 'src/locales/fr.json'), 'utf-8'));
 		expect(en.achievement_statistics_cleanup_title).toBe('Statistics Cleanup');
-		expect(fr.achievement_statistics_cleanup_title).toBe('Du passé faisons table en marbre');
+		expect(fr.achievement_statistics_cleanup_title).toBe('Du passé faisons table en marbre !');
 	});
 });

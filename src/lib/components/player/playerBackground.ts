@@ -23,15 +23,10 @@ export const getMinimapParentRotation = (
 	viewerOrientation: App.Player.Orientation,
 	fromPlayerDataModal: boolean
 ): number => {
-	if (fromPlayerDataModal || viewerOrientation === 'up' || viewerOrientation === 'down') {
+	if (fromPlayerDataModal) {
 		return backgroundRotationForOrientation(viewerOrientation);
 	}
-	if (viewerOrientation === 'left') {
-		return 90;
-	}
-	if (viewerOrientation === 'right') {
-		return -90;
-	}
+	if (viewerOrientation === 'down') return 180;
 	return 0;
 };
 
