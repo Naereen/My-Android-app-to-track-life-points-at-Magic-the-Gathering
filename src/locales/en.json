@@ -1,5 +1,9 @@
 {
 	"app_name": "MTG Life Tracker by Naereen",
+	"error_title": "Error",
+	"error_unknown": "Unknown error",
+	"error_clearing": "Clearing...",
+	"error_clear_cache_reload": "Clear cache and reload",
 	"life": "Life Points",
 	"commander_damage": "Commander Damage",
 	"commander_drag_handle": "Drag to an opponent to deal Commander damage",

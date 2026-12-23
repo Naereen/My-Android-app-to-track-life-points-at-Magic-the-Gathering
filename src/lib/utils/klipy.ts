@@ -2,6 +2,7 @@
 // https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/issues/13
 
 import { getLocaleFromNavigator } from 'svelte-i18n';
+import { base } from '$app/paths';
 
 // Klipy is an optional GIF provider. This adapter keeps it isolated so the modal can
 // fall back cleanly when the service or API key is unavailable.
@@ -25,7 +26,8 @@ const readKey = async (): Promise<string | null> => {
 	try {
 		// Fallback to a plain key file for deployments that cannot inject env variables.
 		// Try to fetch a key placed in the app root (e.g. static/klipy_api.key)
-		const resp = await fetch('klipy_api.key');
+		const keyUrl = `${base || ''}/klipy_api.key`;
+		const resp = await fetch(keyUrl);
 		if (resp.ok) {
 			const txt = (await resp.text()).trim();
 			if (txt) return txt;

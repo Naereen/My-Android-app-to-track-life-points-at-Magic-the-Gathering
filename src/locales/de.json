@@ -1,5 +1,9 @@
 {
 	"app_name": "MTG Lebenszähler von Naereen",
+	"error_title": "Fehler",
+	"error_unknown": "Unbekannter Fehler",
+	"error_clearing": "Wird gelöscht...",
+	"error_clear_cache_reload": "Cache löschen und neu laden",
 	"life": "Lebenspunkte",
 	"commander_damage": "Kommandantenschaden",
 	"commander_drag_handle": "Zu einem Gegner ziehen, um Kommandantenschaden zuzufügen",

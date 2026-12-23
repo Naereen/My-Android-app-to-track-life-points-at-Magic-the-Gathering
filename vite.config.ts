@@ -11,15 +11,16 @@ import { fileURLToPath } from 'url';
 const file = fileURLToPath(new URL('package.json', import.meta.url));
 const json = readFileSync(file, 'utf8');
 const pkg = JSON.parse(json);
+const base = process.env.PUBLIC_BASE_PATH || '/';
 
 export default defineConfig({
+	base,
 	plugins: [
 		sveltekit(),
 		basicSsl(),
 		VitePWA({
-			mode: 'development',
-			// base: '/',
-			// base: '/My-Android-app-to-track-life-points-at-Magic-the-Gathering/',
+			mode: process.env.PUBLIC_BASE_PATH ? 'production' : 'development',
+			base,
 			// generate a manifest named `manifest.json` and a service worker named `service-worker.js`
 			manifestFilename: 'manifest.json',
 			filename: 'service-worker.js',
@@ -38,7 +39,7 @@ export default defineConfig({
 				name: "Naereen's MTG Life Tracker",
 				short_name: "Naereen's MTG Life Tracker",
 				description:
-					"Naereen's Magic The Gathering Life Tracker, for Android and iOS devices. Keep track of your life points during games with ease! Work in progress...",
+					"Naereen's Magic The Gathering Life Tracker, for Android and iOS devices. Keep track of your life points during your MTG games with ease!",
 				theme_color: '#062911',
 				orientation: 'portrait',
 				// display: 'fullscreen',
@@ -93,6 +94,8 @@ export default defineConfig({
 				globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,json,jpg,jpeg,woff2,woff,ttf,eot,otf}'],
 				clientsClaim: true,
 				skipWaiting: true,
+				cleanupOutdatedCaches: true,
+				navigateFallback: 'index.html',
 				maximumFileSizeToCacheInBytes: 64000000
 			}
 		})

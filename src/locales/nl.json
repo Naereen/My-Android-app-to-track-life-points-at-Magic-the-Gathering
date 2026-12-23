@@ -1,5 +1,9 @@
 {
 	"app_name": "MTG Life Tracker by Naereen",
+	"error_title": "Fout",
+	"error_unknown": "Onbekende fout",
+	"error_clearing": "Wissen...",
+	"error_clear_cache_reload": "Cache wissen en opnieuw laden",
 	"life": "Levenspunten",
 	"commander_damage": "Commanderschade",
 	"commander_drag_handle": "Sleep naar een tegenstander om Commanderschade toe te delen",

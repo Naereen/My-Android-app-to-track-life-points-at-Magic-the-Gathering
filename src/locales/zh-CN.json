@@ -1,5 +1,9 @@
 {
 	"app_name": "MTG Life Tracker by Naereen",
+	"error_title": "错误",
+	"error_unknown": "未知错误",
+	"error_clearing": "正在清除...",
+	"error_clear_cache_reload": "清除缓存并重新加载",
 	"life": "生命值",
 	"commander_damage": "指挥官伤害",
 	"commander_drag_handle": "拖到对手身上以造成指挥官伤害",

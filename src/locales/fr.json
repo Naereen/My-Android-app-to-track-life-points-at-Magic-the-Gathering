@@ -1,5 +1,9 @@
 {
 	"app_name": "Application de suivi de points de vie Magic de Naereen",
+	"error_title": "Erreur",
+	"error_unknown": "Erreur inconnue",
+	"error_clearing": "Nettoyage...",
+	"error_clear_cache_reload": "Effacer le cache et recharger",
 	"life": "Points de vie",
 	"commander_damage": "Dégâts de commandant",
 	"commander_drag_handle": "Glissez vers un adversaire pour infliger des dégâts de commandant",

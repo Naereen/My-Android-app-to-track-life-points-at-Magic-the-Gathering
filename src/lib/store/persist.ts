@@ -11,7 +11,33 @@ export function persist<T>(key: string, initial: T): Writable<T> {
 	if (isBrowser) {
 		try {
 			const raw = localStorage.getItem(key);
-			if (raw) startingValue = JSON.parse(raw, lifeTotalJsonReviver) as T;
+			if (raw) {
+				const parsed = JSON.parse(raw, lifeTotalJsonReviver) as unknown;
+				if (Array.isArray(initial) && Array.isArray(parsed)) {
+					startingValue = parsed.map((value, index) => {
+						const defaultValue = initial[index];
+						if (
+							value !== null &&
+							typeof value === 'object' &&
+							!Array.isArray(value) &&
+							defaultValue !== null &&
+							typeof defaultValue === 'object' &&
+							!Array.isArray(defaultValue)
+						) {
+							return { ...defaultValue, ...value };
+						}
+						return value;
+					}) as T;
+				} else if (
+					initial !== null &&
+					typeof initial === 'object' &&
+					parsed !== null &&
+					typeof parsed === 'object' &&
+					!Array.isArray(parsed)
+				) {
+					startingValue = { ...initial, ...parsed } as T;
+				}
+			}
 		} catch (e) {
 			// ignore parse errors and fall back to initial
 		}

@@ -1,5 +1,9 @@
 {
 	"app_name": "Tracciatore punti vita MTG di Naereen",
+	"error_title": "Errore",
+	"error_unknown": "Errore sconosciuto",
+	"error_clearing": "Pulizia...",
+	"error_clear_cache_reload": "Cancella cache e ricarica",
 	"life": "Punti Vita",
 	"commander_damage": "Danno del comandante",
 	"commander_drag_handle": "Trascina su un avversario per infliggere danno da comandante",

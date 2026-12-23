@@ -53,6 +53,17 @@ const createGlobalGameTimer = () => {
 		minutePulseId: 0,
 		minutePulseKind: 'positive'
 	};
+	initialState = {
+		remaining:
+			typeof initialState.remaining === 'number' ? initialState.remaining : initialDuration,
+		total: typeof initialState.total === 'number' ? initialState.total : initialDuration,
+		running: typeof initialState.running === 'boolean' ? initialState.running : false,
+		minutePulseId: typeof initialState.minutePulseId === 'number' ? initialState.minutePulseId : 0,
+		minutePulseKind:
+			initialState.minutePulseKind === 'positive' || initialState.minutePulseKind === 'negative'
+				? initialState.minutePulseKind
+				: 'positive'
+	};
 
 	if (initialState.running) {
 		const elapsed = Math.max(0, Math.floor((Date.now() - lastTickEpochMs) / 1000));

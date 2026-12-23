@@ -1,6 +1,8 @@
 import adapter from '@sveltejs/adapter-static';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 
+const base = process.env.PUBLIC_BASE_PATH || '';
+
 /** @type {import('@sveltejs/kit').Config} */
 const config = {
 	// Consult https://kit.svelte.dev/docs/integrations#preprocessors
@@ -14,6 +16,7 @@ const config = {
 		}),
 		// Utiliser des chemins relatifs pour permettre un déploiement dans n'importe quel sous-dossier
 		paths: {
+			base,
 			relative: true
 		}
 		// csrf: {

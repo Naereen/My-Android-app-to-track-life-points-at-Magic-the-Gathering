@@ -63,10 +63,32 @@
 		window.addEventListener('pointerdown', onFirstInteraction, { once: true, passive: true });
 	};
 
-	onMount(async () => {
-		const mod = await import('../setupStatusBar');
-		mod.setupStatusBar?.().catch(console.warn);
-		await enableMobileFullscreenByDefault();
+	onMount(() => {
+		const onPreloadError = () => {
+			try {
+				const reloadKey = 'vite-preload-reload-attempted';
+				if (!sessionStorage.getItem(reloadKey)) {
+					sessionStorage.setItem(reloadKey, '1');
+					window.location.reload();
+				}
+			} catch {
+				// Storage may be restricted; avoid creating an uncaught startup error.
+			}
+		};
+
+		window.addEventListener('vite:preloadError', onPreloadError);
+
+		void (async () => {
+			try {
+				const mod = await import('../setupStatusBar');
+				await mod.setupStatusBar?.();
+				await enableMobileFullscreenByDefault();
+			} catch (error) {
+				console.warn('Browser setup failed', error);
+			}
+		})();
+
+		return () => window.removeEventListener('vite:preloadError', onPreloadError);
 	});
 
 	/**
@@ -97,7 +119,9 @@
 
 	// Run once at module evaluation: classes must exist before most route content mounts,
 	// otherwise first frame can render with wrong safe-area and cause visible layout jumps.
-	applyNativeContext();
+	void applyNativeContext().catch((error) => {
+		console.warn('Unable to apply native/web context', error);
+	});
 </script>
 
 <svelte:head>

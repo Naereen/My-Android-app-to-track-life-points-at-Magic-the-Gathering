@@ -1,5 +1,9 @@
 {
 	"app_name": "MTG Life Tracker by Naereen",
+	"error_title": "Ошибка",
+	"error_unknown": "Неизвестная ошибка",
+	"error_clearing": "Очистка...",
+	"error_clear_cache_reload": "Очистить кеш и перезагрузить",
 	"life": "Жизни",
 	"commander_damage": "Урон командира",
 	"commander_drag_handle": "Перетащите на противника, чтобы нанести урон командира",

@@ -36,6 +36,14 @@ describe('persistent stores', () => {
 		expect(get(store)).toEqual({ enabled: true });
 	});
 
+	it('merges missing object fields with safe defaults', async () => {
+		storage.set('test-legacy-store', JSON.stringify({ life: 40 }));
+		const { persist } = await import('./persist');
+		const store = persist('test-legacy-store', { life: 20, enabled: true });
+
+		expect(get(store)).toEqual({ life: 40, enabled: true });
+	});
+
 	it('revives and serializes infinity life totals', async () => {
 		const { lifeTotalJsonReplacer, lifeTotalJsonReviver } = await import('$lib/utils/lifeTotal');
 		const payload = JSON.stringify({ life: Infinity }, lifeTotalJsonReplacer);

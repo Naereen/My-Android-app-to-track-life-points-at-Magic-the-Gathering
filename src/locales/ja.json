@@ -1,5 +1,9 @@
 {
 	"app_name": "MTG Life Tracker by Naereen",
+	"error_title": "エラー",
+	"error_unknown": "不明なエラー",
+	"error_clearing": "クリア中...",
+	"error_clear_cache_reload": "キャッシュをクリアして再読み込み",
 	"life": "ライフ",
 	"commander_damage": "統率者ダメージ",
 	"commander_drag_handle": "相手プレイヤーへドラッグして統率者ダメージを与える",

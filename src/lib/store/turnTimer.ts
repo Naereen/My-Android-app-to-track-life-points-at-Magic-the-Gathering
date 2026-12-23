@@ -50,6 +50,12 @@ const createTurnTimer = () => {
 		running: false,
 		playerIndex: null
 	};
+	initialState = {
+		remaining: typeof initialState.remaining === 'number' ? initialState.remaining : 0,
+		total: typeof initialState.total === 'number' ? initialState.total : 0,
+		running: typeof initialState.running === 'boolean' ? initialState.running : false,
+		playerIndex: typeof initialState.playerIndex === 'number' ? initialState.playerIndex : null
+	};
 
 	if (initialState.running) {
 		// Recover elapsed time from wall clock, not from interval counts.

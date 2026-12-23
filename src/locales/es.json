@@ -1,5 +1,9 @@
 {
 	"app_name": "MTG Life Tracker por Naereen",
+	"error_title": "Error",
+	"error_unknown": "Error desconocido",
+	"error_clearing": "Limpiando...",
+	"error_clear_cache_reload": "Borrar caché y recargar",
 	"life": "Puntos de vida",
 	"commander_damage": "Daño de comandante",
 	"commander_drag_handle": "Arrastra a un oponente para infligir daño de comandante",

@@ -1,5 +1,9 @@
 {
 	"app_name": "MTG Life Tracker by Naereen",
+	"error_title": "Hata",
+	"error_unknown": "Bilinmeyen hata",
+	"error_clearing": "Temizleniyor...",
+	"error_clear_cache_reload": "Önbelleği temizle ve yeniden yükle",
 	"life": "Can Puanı",
 	"commander_damage": "Komutan Hasarı",
 	"commander_drag_handle": "Komutan hasarı vermek için rakibe sürükleyin",

@@ -1,5 +1,9 @@
 {
 	"app_name": "MTG Life Tracker by Naereen",
+	"error_title": "오류",
+	"error_unknown": "알 수 없는 오류",
+	"error_clearing": "지우는 중...",
+	"error_clear_cache_reload": "캐시 지우고 다시 로드",
 	"life": "생명점",
 	"commander_damage": "커맨더 피해",
 	"commander_drag_handle": "상대에게 드래그하여 커맨더 피해를 입힙니다",

@@ -1,5 +1,9 @@
 {
 	"app_name": "Παρακολούθηση Ζωής MTG από Naereen",
+	"error_title": "Σφάλμα",
+	"error_unknown": "Άγνωστο σφάλμα",
+	"error_clearing": "Εκκαθάριση...",
+	"error_clear_cache_reload": "Εκκαθάριση cache και επαναφόρτιση",
 	"life": "Πόντοι Ζωής",
 	"commander_damage": "Ζημιά Commanders",
 	"commander_drag_handle": "Σύρετε σε αντίπαλο για να προκαλέσετε ζημιά Commander",
