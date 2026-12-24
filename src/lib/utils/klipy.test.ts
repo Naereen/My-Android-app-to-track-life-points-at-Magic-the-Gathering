@@ -102,6 +102,24 @@ describe('Klipy GIF adapter', () => {
 		expect(await searchGifs('fire')).toEqual([]);
 	});
 
+	it('drops malformed GIF entries without usable URLs', async () => {
+		vi.stubGlobal(
+			'fetch',
+			vi
+				.fn()
+				.mockResolvedValueOnce({ ok: true, status: 200, text: vi.fn(async () => 'key') })
+				.mockResolvedValueOnce({
+					ok: true,
+					status: 200,
+					json: vi.fn(async () => ({
+						data: { data: [{ id: 'missing-file', title: 'Broken' }, null] }
+					}))
+				})
+		);
+
+		expect(await searchGifs('broken')).toEqual([]);
+	});
+
 	it('returns an empty fallback result list', async () => {
 		expect(await searchGifsFallback('anything')).toEqual([]);
 	});

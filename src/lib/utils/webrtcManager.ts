@@ -8,6 +8,30 @@ const ICE_SERVERS: RTCIceServer[] = [
 	// Use only local candidates — no STUN/TURN needed on same LAN/hotspot
 ];
 
+const SYNC_ACTION_TYPES = new Set([
+	'CHANGE_LIFE',
+	'CHANGE_POISON',
+	'CHANGE_COMMANDER_DAMAGE',
+	'SET_MONARCH',
+	'SET_INITIATIVE',
+	'RESET_GAME',
+	'GAME_STATE',
+	'TIMER_STATE',
+	'FULL_STATE_SYNC'
+]);
+
+const isSyncAction = (value: unknown): value is SyncAction => {
+	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	const action = value as Record<string, unknown>;
+	return (
+		typeof action.type === 'string' &&
+		SYNC_ACTION_TYPES.has(action.type) &&
+		action.payload !== null &&
+		typeof action.payload === 'object' &&
+		!Array.isArray(action.payload)
+	);
+};
+
 export class WebRTCManager {
 	private peerConnection: RTCPeerConnection | null = null;
 	private dataChannel: RTCDataChannel | null = null;
@@ -60,8 +84,8 @@ export class WebRTCManager {
 
 		channel.onmessage = (event: MessageEvent<string>) => {
 			try {
-				const action = JSON.parse(event.data, lifeTotalJsonReviver) as SyncAction;
-				this.onMessage(action);
+				const action = JSON.parse(event.data, lifeTotalJsonReviver) as unknown;
+				if (isSyncAction(action)) this.onMessage(action);
 			} catch {
 				// ignore malformed messages
 			}

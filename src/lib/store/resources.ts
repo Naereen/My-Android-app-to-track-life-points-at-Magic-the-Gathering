@@ -24,6 +24,7 @@ export const resourceCounter: Writable<{ [key in App.Resources.Resource]: number
  * @returns {void}
  */
 export const setResource = (resourceType: App.Resources.Resource, count: number) => {
+	if (!Number.isFinite(count)) return;
 	const nextCount = Math.max(0, Math.trunc(count));
 	let previousCount = 0;
 	let changed = false;

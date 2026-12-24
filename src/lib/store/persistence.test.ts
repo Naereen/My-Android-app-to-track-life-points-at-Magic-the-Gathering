@@ -104,6 +104,23 @@ describe('persistent stores', () => {
 		]);
 	});
 
+	it('deep-merges nested legacy state fields', async () => {
+		storage.set(
+			'test-nested-legacy-store',
+			JSON.stringify({ statusEffects: { poisonMode: true }, options: { locale: 'fr' } })
+		);
+		const { persist } = await import('./persist');
+		const store = persist('test-nested-legacy-store', {
+			statusEffects: { poisonMode: false, monarch: false },
+			options: { locale: 'en', sound: true }
+		});
+
+		expect(get(store)).toEqual({
+			statusEffects: { poisonMode: true, monarch: false },
+			options: { locale: 'fr', sound: true }
+		});
+	});
+
 	it('ignores persisted values with the wrong root shape', async () => {
 		storage.set('test-wrong-shape-store', JSON.stringify(['not', 'an', 'object']));
 		const { persist } = await import('./persist');

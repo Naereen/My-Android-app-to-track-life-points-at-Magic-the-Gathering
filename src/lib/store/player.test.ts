@@ -89,6 +89,8 @@ import {
 	setCommanderDamage,
 	setPlayerCommandTax,
 	setPlayerLifeAbsolute,
+	setPlayerLifeTotal,
+	setPlayerPoison,
 	setPlayerStatusBoolean,
 	clearDayNightStatus
 } from './player';
@@ -375,6 +377,16 @@ describe('game reset state', () => {
 		expect(get(players)[0].lifeTotal).toBe(-10000);
 		manageLifeTotal('subtract', 1);
 		expect(get(players)[0].lifeTotal).toBe(-10001);
+	});
+
+	it('rejects non-finite life and poison updates', () => {
+		setPlayerLifeAbsolute(1, 20);
+		setPlayerLifeTotal(1, Number.NaN);
+		manageLifeTotal('add', 1, Number.POSITIVE_INFINITY);
+		setPlayerPoison(1, Number.NaN);
+
+		expect(get(players)[0].lifeTotal).toBe(20);
+		expect(get(players)[0].poison).toBe(0);
 	});
 
 	it('applies manual commander edits to both counters and life total', () => {

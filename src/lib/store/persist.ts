@@ -3,6 +3,27 @@ import { lifeTotalJsonReplacer, lifeTotalJsonReviver } from '$lib/utils/lifeTota
 
 const isBrowser = typeof window !== 'undefined' && typeof localStorage !== 'undefined';
 
+const mergeWithDefaults = (defaults: unknown, persisted: unknown): unknown => {
+	if (
+		defaults !== null &&
+		typeof defaults === 'object' &&
+		!Array.isArray(defaults) &&
+		persisted !== null &&
+		typeof persisted === 'object' &&
+		!Array.isArray(persisted)
+	) {
+		const merged: Record<string, unknown> = { ...persisted };
+		for (const [key, defaultValue] of Object.entries(defaults)) {
+			merged[key] =
+				key in merged
+					? mergeWithDefaults(defaultValue, (persisted as Record<string, unknown>)[key])
+					: defaultValue;
+		}
+		return merged;
+	}
+	return persisted;
+};
+
 export function persist<T>(key: string, initial: T): Writable<T> {
 	// SSR-safe design: initialize from code defaults on server, then hydrate from
 	// localStorage only in browser. This prevents SSR crashes and hydration mismatches.
@@ -16,17 +37,7 @@ export function persist<T>(key: string, initial: T): Writable<T> {
 				if (Array.isArray(initial) && Array.isArray(parsed)) {
 					startingValue = parsed.map((value, index) => {
 						const defaultValue = initial[index];
-						if (
-							value !== null &&
-							typeof value === 'object' &&
-							!Array.isArray(value) &&
-							defaultValue !== null &&
-							typeof defaultValue === 'object' &&
-							!Array.isArray(defaultValue)
-						) {
-							return { ...defaultValue, ...value };
-						}
-						return value;
+						return mergeWithDefaults(defaultValue, value) as T;
 					}) as T;
 				} else if (
 					initial !== null &&
@@ -35,7 +46,7 @@ export function persist<T>(key: string, initial: T): Writable<T> {
 					typeof parsed === 'object' &&
 					!Array.isArray(parsed)
 				) {
-					startingValue = { ...initial, ...parsed } as T;
+					startingValue = mergeWithDefaults(initial, parsed) as T;
 				}
 			}
 		} catch (e) {

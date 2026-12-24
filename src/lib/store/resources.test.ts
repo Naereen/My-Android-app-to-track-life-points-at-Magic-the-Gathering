@@ -67,6 +67,15 @@ describe('resource sounds', () => {
 		expect(playGameplaySound).toHaveBeenCalledWith('statusDown');
 	});
 
+	it('ignores non-finite resource counts instead of serializing NaN', () => {
+		setResource('storm', Number.NaN);
+		setResource('storm', Number.POSITIVE_INFINITY);
+
+		expect(get(resourceCounter).storm).toBe(0);
+		expect(playGameplaySound).not.toHaveBeenCalled();
+		expect(JSON.stringify(get(resourceCounter))).not.toContain('null');
+	});
+
 	it('undoes a resource reset', () => {
 		setResource('storm', 3);
 		clearGameHistory();

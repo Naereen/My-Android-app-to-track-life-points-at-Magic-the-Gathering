@@ -112,7 +112,7 @@ export const searchGifs = async (q: string): Promise<KlipyResult[]> => {
 				url: it.url,
 				preview: it.url // Klipy may not provide a separate preview; using the same URL for simplicity
 			}))
-			.filter((r: KlipyResult) => true) as KlipyResult[];
+			.filter((r: KlipyResult) => typeof r.url === 'string' && r.url.length > 0) as KlipyResult[];
 
 		console.log('Klipy search results', results);
 		return results;

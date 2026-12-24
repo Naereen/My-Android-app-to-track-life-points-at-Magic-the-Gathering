@@ -43,7 +43,7 @@ import { pickWeightedIndex } from '$lib/utils/weightedRandom';
 import { resetTurnTimeStats, turnTimeStats } from './turnTimeStats';
 import { recordCompletedGame } from './savedGames';
 import { secureRandomInt, secureShuffle } from '$lib/utils/cryptoRandom';
-import { lifeTotalJsonReviver, MAX_LIFE_TOTAL } from '$lib/utils/lifeTotal';
+import { MAX_LIFE_TOTAL } from '$lib/utils/lifeTotal';
 import { triggerFunMessage } from './funMessages';
 import {
 	recordAchievementElimination,
@@ -317,11 +317,10 @@ const getInitialPlayers = (): App.Player.Data[] => {
 				}));
 			}
 
-			// If saved players exist, try to parse and return them synchronously
-			const parsed = JSON.parse(raw as string, lifeTotalJsonReviver);
-			if (Array.isArray(parsed)) {
-				return parsed as App.Player.Data[];
-			}
+			// Let persist() hydrate and merge saved records against defaultPlayers.
+			// Returning parsed records here would make the partial persisted shape the
+			// merge baseline and prevent missing legacy fields from being restored.
+			if (raw) return defaultPlayers;
 		} catch (e) {
 			// if any error, fall back to defaults
 		}
@@ -1225,6 +1224,7 @@ export const setPlayerStatusNumeric = (
 	value: number,
 	mergeKey?: string
 ) => {
+	if (!Number.isFinite(value) || !Number.isSafeInteger(value)) return;
 	const beforePlayers = get(players);
 	const targetBefore = beforePlayers.find((player) => player.id === playerId);
 	const previous = Number(targetBefore?.statusEffects?.[key] ?? 0);
@@ -1313,6 +1313,8 @@ export const setPlayerPoison = (playerId: number, amount: number, mergeKey?: str
 	const beforePlayers = get(players);
 	const targetBefore = beforePlayers.find((player) => player.id === playerId);
 	const previous = Number(targetBefore?.poison ?? 0);
+	if (!Number.isFinite(amount)) return;
+	amount = Math.max(0, Math.trunc(amount));
 	const poisonLimit = getPoisonLethalLimit(get(appSettings).startingLifeTotal);
 	const snapshot = getPlayerSnapshot(playerId);
 	const autoMergeKey =
@@ -1962,6 +1964,7 @@ function shuffle(array: any[]) {
  * @returns {void}
  */
 export const setPlayerLifeTotal = (playerId: number, amount: number) => {
+	if (!Number.isFinite(amount) || !Number.isSafeInteger(amount)) return;
 	const beforePlayers = get(players);
 	const targetBefore = beforePlayers.find((player) => player.id === playerId);
 	if (!targetBefore) return;
@@ -2192,6 +2195,7 @@ export const manageLifeTotal = (
 	playerId: number,
 	amount: number = 1
 ) => {
+	if (!Number.isFinite(amount) || !Number.isSafeInteger(amount)) return;
 	const beforePlayers = get(players);
 	const targetBefore = beforePlayers.find((player) => player.id === playerId);
 	if (!targetBefore) return;

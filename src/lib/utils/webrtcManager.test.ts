@@ -140,6 +140,25 @@ describe('WebRTCManager', () => {
 		expect(message).toHaveBeenCalledWith(expect.objectContaining({ type: 'CHANGE_LIFE' }));
 	});
 
+	it('ignores malformed incoming sync payloads', async () => {
+		const message = vi.fn();
+		const manager = new WebRTCManager(message, vi.fn());
+
+		await manager.createOffer();
+		const channel = FakeRTCPeerConnection.instances[0].dataChannel;
+		for (const payload of [
+			'null',
+			'[]',
+			'{}',
+			'{"type":"UNKNOWN","payload":{}}',
+			'{"type":"CHANGE_LIFE","payload":null}'
+		]) {
+			channel.onmessage?.({ data: payload } as MessageEvent<string>);
+		}
+
+		expect(message).not.toHaveBeenCalled();
+	});
+
 	it('serializes and sends actions only on an open channel', async () => {
 		const manager = new WebRTCManager(vi.fn(), vi.fn());
 		await manager.createOffer();
