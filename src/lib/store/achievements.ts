@@ -46,7 +46,10 @@ export type AchievementId =
 	| 'turn_timer_overtime'
 	| 'game_timer_overtime'
 	| 'ring_level_4'
-	| 'speed_level_4';
+	| 'speed_level_4'
+	| 'curious_mage'
+	| 'ruby_storm_specialist'
+	| 'long_turn';
 
 export type AchievementDefinition = {
 	id: AchievementId;
@@ -325,6 +328,24 @@ export const achievements: AchievementDefinition[] = [
 		icon: '🏁',
 		titleKey: 'achievement_speed_level_4_title',
 		descriptionKey: 'achievement_speed_level_4_description'
+	},
+	{
+		id: 'curious_mage',
+		icon: '🧙',
+		titleKey: 'achievement_curious_mage_title',
+		descriptionKey: 'achievement_curious_mage_description'
+	},
+	{
+		id: 'ruby_storm_specialist',
+		icon: '🔴',
+		titleKey: 'achievement_ruby_storm_specialist_title',
+		descriptionKey: 'achievement_ruby_storm_specialist_description'
+	},
+	{
+		id: 'long_turn',
+		icon: '⚡',
+		titleKey: 'achievement_long_turn_title',
+		descriptionKey: 'achievement_long_turn_description'
 	}
 ];
 
@@ -655,6 +676,13 @@ export const recordAchievementVanguardRole = (role: string, requiredRoles?: read
 export const recordAchievementBountyClaim = () => unlockAchievement('bounty_claim');
 export const recordAchievementPlanechaseRoll = () => unlockAchievement('planechase_die');
 export const recordAchievementArchenemyScheme = () => unlockAchievement('archenemy_scheme');
+export const recordAchievementManaCounterOpen = () => unlockAchievement('curious_mage');
+export const recordAchievementRedMana = (amount: number) => {
+	if (amount >= 3) unlockAchievement('ruby_storm_specialist');
+};
+export const recordAchievementStormCounter = (amount: number) => {
+	if (amount >= 4) unlockAchievement('long_turn');
+};
 
 export const recordAchievementTimerOvertime = (
 	type: 'turn' | 'game',

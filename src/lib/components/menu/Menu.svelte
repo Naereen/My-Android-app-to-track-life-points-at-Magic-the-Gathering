@@ -41,6 +41,7 @@
 	import { _ } from 'svelte-i18n';
 	import { onMount, onDestroy } from 'svelte';
 	import { globalGameTimer } from '$lib/store/globalGameTimer';
+	import { recordAchievementManaCounterOpen } from '$lib/store/achievements';
 
 	// Animation state for turn counter badge
 	let prevTurnCount = 0;
@@ -193,6 +194,7 @@
 	const handleManaClick = () => {
 		if (consumeMenuButtonLongPress()) return;
 		vibrate(20);
+		recordAchievementManaCounterOpen();
 		toggleIsMenuOpen('resources');
 	};
 

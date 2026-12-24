@@ -109,4 +109,19 @@ describe('global game timer', () => {
 			minutePulseKind: 'positive'
 		});
 	});
+
+	it('rejects infinite remote timer values', () => {
+		globalGameTimer.applyRemoteState({
+			remaining: Number.POSITIVE_INFINITY,
+			total: Number.NEGATIVE_INFINITY,
+			running: true
+		});
+
+		expect(get(globalGameTimer)).toMatchObject({
+			remaining: 0,
+			total: 0,
+			running: true,
+			minutePulseKind: 'positive'
+		});
+	});
 });

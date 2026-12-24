@@ -127,4 +127,20 @@ describe('per-turn timer', () => {
 			playerIndex: null
 		});
 	});
+
+	it('rejects infinite remote timer values', () => {
+		turnTimer.applyRemoteState({
+			remaining: Number.POSITIVE_INFINITY,
+			total: Number.NEGATIVE_INFINITY,
+			running: true,
+			playerIndex: 99
+		});
+
+		expect(get(turnTimer)).toMatchObject({
+			remaining: 0,
+			total: 0,
+			running: true,
+			playerIndex: null
+		});
+	});
 });

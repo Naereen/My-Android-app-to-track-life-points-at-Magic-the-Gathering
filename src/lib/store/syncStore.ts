@@ -223,8 +223,20 @@ function stopBroadcasting() {
 
 function applyGameState(payload: Record<string, unknown>) {
 	const incomingPlayers = payload.players;
-	if (Array.isArray(incomingPlayers) && incomingPlayers.every((p) => typeof p?.id === 'number')) {
-		players.set(incomingPlayers as App.Player.Data[]);
+	if (Array.isArray(incomingPlayers)) {
+		const validPlayers = incomingPlayers.filter((candidate) => {
+			if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) return false;
+			const player = candidate as Record<string, unknown>;
+			return (
+				typeof player.id === 'number' &&
+				Number.isSafeInteger(player.id) &&
+				typeof player.lifeTotal === 'number' &&
+				(Number.isFinite(player.lifeTotal) || player.lifeTotal === Infinity)
+			);
+		});
+		if (validPlayers.length === incomingPlayers.length) {
+			players.set(validPlayers as App.Player.Data[]);
+		}
 	}
 
 	const incomingSettings = payload.settings;

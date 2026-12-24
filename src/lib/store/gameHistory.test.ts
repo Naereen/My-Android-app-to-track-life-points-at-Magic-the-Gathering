@@ -17,7 +17,12 @@ vi.mock('svelte-i18n', () => {
 		getLocaleFromNavigator: () => 'en'
 	};
 });
-import { clearGameHistory, gameHistory, withGameHistoryRestore } from './gameHistory';
+import {
+	addGameHistoryEntry,
+	clearGameHistory,
+	gameHistory,
+	withGameHistoryRestore
+} from './gameHistory';
 import { restoreGameHistoryToEntry, undoLastGameHistoryEntry } from './gameHistoryRestore';
 import {
 	players,
@@ -107,6 +112,27 @@ describe('game history snapshots', () => {
 		expect(undoLastGameHistoryEntry()).toBe(true);
 		expect(get(players)[0].lifeTotal).toBe(20);
 		expect(get(players)[0].statusEffects?.commanderDamageBySource?.[1]?.[0]).toBe(0);
+	});
+
+	it('preserves infinite life totals in game-reset snapshots without structuredClone', () => {
+		setPlayerLifeAbsolute(1, Infinity);
+		const originalStructuredClone = globalThis.structuredClone;
+		vi.stubGlobal('structuredClone', undefined);
+		try {
+			addGameHistoryEntry({
+				playerId: 0,
+				playerName: '',
+				kind: 'gameRestart',
+				payload: {
+					beforePlayers: get(players).map((player) => ({ ...player }))
+				}
+			});
+			expect(undoLastGameHistoryEntry()).toBe(true);
+			expect(get(players)[0].lifeTotal).toBe(Infinity);
+		} finally {
+			globalThis.structuredClone = originalStructuredClone;
+			vi.unstubAllGlobals();
+		}
 	});
 
 	it('undoes resource resets and resource increments', () => {

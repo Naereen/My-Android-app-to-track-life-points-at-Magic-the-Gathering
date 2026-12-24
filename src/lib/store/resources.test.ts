@@ -36,10 +36,12 @@ import { get } from 'svelte/store';
 import { clearGameHistory, gameHistory } from './gameHistory';
 import { undoLastGameHistoryEntry } from './gameHistoryRestore';
 import { resetResources, resourceCounter, setResource } from './resources';
+import { resetAchievements, wonAchievements } from './achievements';
 
 describe('resource sounds', () => {
 	beforeEach(() => {
 		playGameplaySound.mockReset();
+		resetAchievements();
 		clearGameHistory();
 		resourceCounter.set({
 			white: 0,
@@ -74,6 +76,15 @@ describe('resource sounds', () => {
 		expect(get(resourceCounter).storm).toBe(0);
 		expect(playGameplaySound).not.toHaveBeenCalled();
 		expect(JSON.stringify(get(resourceCounter))).not.toContain('null');
+	});
+
+	it('unlocks red mana and storm achievements in the resource store', () => {
+		setResource('red', 3);
+		setResource('storm', 4);
+
+		expect(get(wonAchievements)).toEqual(
+			expect.arrayContaining(['ruby_storm_specialist', 'long_turn'])
+		);
 	});
 
 	it('undoes a resource reset', () => {

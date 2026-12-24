@@ -257,10 +257,10 @@ const createGlobalGameTimer = () => {
 	const applyRemoteState = (next: { remaining: number; total: number; running: boolean }) => {
 		stopInternal();
 		lastTickEpochMs = Date.now();
-		const remaining = Math.round(Number(next.remaining) || 0);
+		const remaining = Number.isFinite(next.remaining) ? Math.round(next.remaining) : 0;
 		set({
 			remaining,
-			total: Math.max(0, Math.round(Number(next.total) || 0)),
+			total: Number.isFinite(next.total) ? Math.max(0, Math.round(next.total)) : 0,
 			running: !!next.running,
 			minutePulseId: state.minutePulseId,
 			minutePulseKind: remaining < 0 ? 'negative' : 'positive'
@@ -274,7 +274,9 @@ const createGlobalGameTimer = () => {
 	 * @returns {void}
 	 */
 	const applyDuration = (durationSeconds: number) => {
-		const duration = Math.max(1, Math.round(durationSeconds));
+		const duration = Number.isFinite(durationSeconds)
+			? Math.max(1, Math.round(durationSeconds))
+			: 1;
 		lastTickEpochMs = Date.now();
 		set({
 			remaining: duration,

@@ -677,5 +677,11 @@
 	"achievement_ring_level_4_title": "Ring Level 4",
 	"achievement_ring_level_4_description": "Complete level 4 of the Ring.",
 	"achievement_speed_level_4_title": "Speed Level 4",
-	"achievement_speed_level_4_description": "Complete level 4 of Speed."
+	"achievement_speed_level_4_description": "Complete level 4 of Speed.",
+	"achievement_curious_mage_title": "A curious mage",
+	"achievement_curious_mage_description": "Open the Mana/Storm counter modal view for the first time.",
+	"achievement_ruby_storm_specialist_title": "Ruby storm specialist",
+	"achievement_ruby_storm_specialist_description": "Store at least 3 red mana in the Mana/Storm counter.",
+	"achievement_long_turn_title": "That's a long turn",
+	"achievement_long_turn_description": "Store at least 4 storm counters in the Mana/Storm counter."
 }

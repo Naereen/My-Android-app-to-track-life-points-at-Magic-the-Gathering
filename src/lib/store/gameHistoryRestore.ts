@@ -11,10 +11,11 @@ import {
 	setPlayerStatusNumeric
 } from './player';
 import { resourceCounter } from './resources';
+import { lifeTotalJsonReplacer, lifeTotalJsonReviver } from '$lib/utils/lifeTotal';
 
 const cloneJsonSafe = <T>(value: T): T => {
 	if (typeof structuredClone === 'function') return structuredClone(value);
-	return JSON.parse(JSON.stringify(value)) as T;
+	return JSON.parse(JSON.stringify(value, lifeTotalJsonReplacer), lifeTotalJsonReviver) as T;
 };
 
 const restoreSnapshot = (entry: GameHistoryEntry) => {

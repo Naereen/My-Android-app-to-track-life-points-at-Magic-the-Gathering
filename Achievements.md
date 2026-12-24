@@ -89,6 +89,14 @@ For the three panel achievements, first perform a successful or attempted Scryfa
 | Ring Level 4  | `ring_level_4`  | Reach level 4 on a player's Ring of the Ring/Tempts You status tracker. |
 | Speed Level 4 | `speed_level_4` | Reach level 4 on a player's Start Your Engines/Speed status tracker.    |
 
+## Mana and Storm achievements
+
+| Achievement           | Internal ID             | Normal unlock method                                                  |
+| --------------------- | ----------------------- | --------------------------------------------------------------------- |
+| A curious mage        | `curious_mage`          | Open the Mana/Storm counter modal view for the first time.            |
+| Ruby storm specialist | `ruby_storm_specialist` | Store at least 3 red mana in the Mana/Storm counter modal view.       |
+| That's a long turn    | `long_turn`             | Store at least 4 storm counters in the Mana/Storm counter modal view. |
+
 ## Localization notes
 
 - The Infinite Life English and French titles are explicitly translated:

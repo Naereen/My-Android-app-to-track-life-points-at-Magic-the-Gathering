@@ -254,11 +254,19 @@ const createTurnTimer = () => {
 	const applyRemoteState = (next: TimerState) => {
 		stopInternal();
 		lastTickEpochMs = Date.now();
+		const remaining = Number.isFinite(next.remaining) ? Math.round(next.remaining) : 0;
+		const total = Number.isFinite(next.total) ? Math.max(0, Math.round(next.total)) : 0;
+		const playerIndex =
+			Number.isSafeInteger(next.playerIndex) &&
+			(next.playerIndex ?? -1) >= 0 &&
+			(next.playerIndex ?? 8) <= 7
+				? next.playerIndex
+				: null;
 		set({
-			remaining: Math.round(Number(next.remaining) || 0),
-			total: Math.max(0, Math.round(Number(next.total) || 0)),
+			remaining,
+			total,
 			running: !!next.running,
-			playerIndex: typeof next.playerIndex === 'number' ? next.playerIndex : null
+			playerIndex
 		});
 		if (next.running) ensureIntervalRunning();
 	};

@@ -128,10 +128,10 @@
 		}
 
 		const candidate = payload as Partial<StreamGameState> & Record<string, unknown>;
-		const playerCount = Math.max(
-			2,
-			Math.min(8, Number(candidate.playerCount ?? state.playerCount ?? 2))
-		);
+		const rawPlayerCount = Number(candidate.playerCount ?? state.playerCount ?? 2);
+		const playerCount = Number.isFinite(rawPlayerCount)
+			? Math.max(2, Math.min(8, Math.trunc(rawPlayerCount)))
+			: 2;
 
 		const namesFromArray = Array.isArray(candidate.names)
 			? candidate.names.map((name) => String(name ?? ''))
@@ -155,12 +155,17 @@
 			return Number.isFinite(fromFlat) || fromFlat === Infinity ? fromFlat : 0;
 		});
 
+		const rawCurrentTurn = Number(candidate.currentTurn ?? -1);
+		const currentTurn = Number.isSafeInteger(rawCurrentTurn) ? rawCurrentTurn : -1;
+		const rawUpdatedAt = Number(candidate.updatedAt ?? Date.now());
+		const updatedAt = Number.isFinite(rawUpdatedAt) ? rawUpdatedAt : Date.now();
+
 		// console.warn('Normalized payload', { candidate, normalized: { playerCount, names, lifeTotals } });
 
 		return {
 			playerCount,
-			currentTurn: Number(candidate.currentTurn ?? -1),
-			updatedAt: Number(candidate.updatedAt ?? Date.now()),
+			currentTurn,
+			updatedAt,
 			names,
 			lifeTotals,
 			namePlayer1: names[0],

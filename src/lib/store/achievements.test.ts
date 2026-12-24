@@ -50,7 +50,10 @@ import {
 	recordAchievementScryfallLegality,
 	recordAchievementBountyClaim,
 	recordAchievementPlanechaseRoll,
-	recordAchievementArchenemyScheme
+	recordAchievementArchenemyScheme,
+	recordAchievementManaCounterOpen,
+	recordAchievementRedMana,
+	recordAchievementStormCounter
 } from './achievements';
 
 describe('Achievements modal reactivity', () => {
@@ -114,6 +117,21 @@ describe('achievements', () => {
 
 	afterEach(() => {
 		vi.useRealTimers();
+	});
+
+	it('unlocks mana and storm counter achievements at their thresholds', () => {
+		recordAchievementManaCounterOpen();
+		expect(get(wonAchievements)).toContain('curious_mage');
+
+		recordAchievementRedMana(2);
+		expect(get(wonAchievements)).not.toContain('ruby_storm_specialist');
+		recordAchievementRedMana(3);
+		expect(get(wonAchievements)).toContain('ruby_storm_specialist');
+
+		recordAchievementStormCounter(3);
+		expect(get(wonAchievements)).not.toContain('long_turn');
+		recordAchievementStormCounter(4);
+		expect(get(wonAchievements)).toContain('long_turn');
 	});
 
 	it('unlocks life gain achievements within one turn', () => {
