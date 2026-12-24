@@ -108,4 +108,44 @@ describe('player status effects and seat swaps', () => {
 		expect(player.playerName).toBe('Player 1');
 		expect(player.statusEffects?.commanderDamageBySource?.[0]).toEqual([2, 0]);
 	});
+
+	it('allows numeric statuses to reach zero and remain defined', () => {
+		setPlayerStatusNumeric(1, 'energy', 0);
+		setPlayerStatusNumeric(2, 'experience', -4);
+
+		expect(get(players)[0].statusEffects?.energy).toBe(0);
+		expect(get(players)[1].statusEffects?.experience).toBe(-4);
+	});
+
+	it('does not let Monarch or Initiative be duplicated', () => {
+		setPlayerStatusBoolean(1, 'monarch', true);
+		setPlayerStatusBoolean(2, 'monarch', true);
+		setPlayerStatusBoolean(1, 'initiative', true);
+		setPlayerStatusBoolean(2, 'initiative', true);
+
+		expect(get(players)[0].statusEffects?.initiative).toBeFalsy();
+		expect(get(players)[1].statusEffects?.initiative).toBe(true);
+		expect(get(players)[0].statusEffects?.monarch).toBeFalsy();
+		expect(get(players)[1].statusEffects?.monarch).toBe(true);
+	});
+
+	it('removes K.O. only when explicitly disabled', () => {
+		setPlayerStatusBoolean(4, 'ko', true);
+		expect(get(players)[3].isDead).toBe(true);
+		setPlayerStatusBoolean(4, 'ko', false);
+		expect(get(players)[3].isDead).toBe(false);
+	});
+
+	it('preserves partner-mode damage slots during repeated updates', () => {
+		setCommanderDamage(1, 2, 3, 0);
+		setCommanderDamage(1, 2, 5, 1);
+
+		expect(get(players)[0].statusEffects?.commanderDamageBySource?.[1]).toEqual([3, 5]);
+	});
+
+	it('swapping the same seat is idempotent', () => {
+		const before = get(players);
+		swapPlayersSeats(1, 1);
+		expect(get(players)).toEqual(before);
+	});
 });

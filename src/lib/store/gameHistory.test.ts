@@ -19,7 +19,15 @@ vi.mock('svelte-i18n', () => {
 });
 import { clearGameHistory, gameHistory, withGameHistoryRestore } from './gameHistory';
 import { restoreGameHistoryToEntry, undoLastGameHistoryEntry } from './gameHistoryRestore';
-import { players, setPlayerLifeAbsolute } from './player';
+import {
+	players,
+	setCommanderDamage,
+	setPlayerLifeAbsolute,
+	setPlayerPoison,
+	setPlayerStatusBoolean,
+	setPlayerStatusNumeric
+} from './player';
+import { resetResources, resourceCounter, setResource } from './resources';
 
 const makePlayer = (id: number): App.Player.Data =>
 	({
@@ -76,5 +84,39 @@ describe('game history snapshots', () => {
 	it('returns false when undo or restore has no usable entry', () => {
 		expect(undoLastGameHistoryEntry()).toBe(false);
 		expect(restoreGameHistoryToEntry('missing-entry')).toBe(false);
+	});
+
+	it('undoes poison changes back to zero', () => {
+		setPlayerPoison(1, 7);
+		expect(undoLastGameHistoryEntry()).toBe(true);
+		expect(get(players)[0].poison).toBe(0);
+	});
+
+	it('undoes boolean and numeric status changes', () => {
+		setPlayerStatusBoolean(1, 'monarch', true);
+		expect(undoLastGameHistoryEntry()).toBe(true);
+		expect(get(players)[0].statusEffects?.monarch).toBe(false);
+
+		setPlayerStatusNumeric(1, 'energy', 4);
+		expect(undoLastGameHistoryEntry()).toBe(true);
+		expect(get(players)[0].statusEffects?.energy).toBe(0);
+	});
+
+	it('undoes commander damage to the original source', () => {
+		setCommanderDamage(1, 2, 5);
+		expect(undoLastGameHistoryEntry()).toBe(true);
+		expect(get(players)[0].lifeTotal).toBe(20);
+		expect(get(players)[0].statusEffects?.commanderDamageBySource?.[1]?.[0]).toBe(0);
+	});
+
+	it('undoes resource resets and resource increments', () => {
+		setResource('storm', 3);
+		expect(undoLastGameHistoryEntry()).toBe(true);
+		expect(get(resourceCounter).storm).toBe(0);
+
+		setResource('storm', 2);
+		resetResources();
+		expect(undoLastGameHistoryEntry()).toBe(true);
+		expect(get(resourceCounter).storm).toBe(2);
 	});
 });

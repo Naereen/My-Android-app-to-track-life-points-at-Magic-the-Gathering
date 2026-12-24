@@ -37,7 +37,20 @@ import {
 	recordAchievementVanguardRole,
 	recordAchievementTimerOvertime,
 	recordAchievementRingLevel4,
-	recordAchievementSpeedLevel4
+	recordAchievementSpeedLevel4,
+	recordAchievementKrarksThumb,
+	recordAchievementInfiniteLife,
+	recordAchievementDragAndDrop,
+	recordAchievementLogUndo,
+	recordAchievementEmblem,
+	recordAchievementDungeonMeepleMove,
+	recordAchievementScryfallSearch,
+	recordAchievementScryfallRulings,
+	recordAchievementScryfallEditions,
+	recordAchievementScryfallLegality,
+	recordAchievementBountyClaim,
+	recordAchievementPlanechaseRoll,
+	recordAchievementArchenemyScheme
 } from './achievements';
 
 describe('Achievements modal reactivity', () => {
@@ -285,6 +298,105 @@ describe('achievements', () => {
 		recordAchievementSpeedLevel4(4);
 		expect(get(wonAchievements).filter((id) => id === 'ring_level_4')).toHaveLength(1);
 		expect(get(wonAchievements).filter((id) => id === 'speed_level_4')).toHaveLength(1);
+	});
+
+	it('unlocks Krark and infinite-life achievements from valid states', () => {
+		recordAchievementKrarksThumb(0);
+		recordAchievementInfiniteLife();
+		recordAchievementKrarksThumb(1);
+
+		expect(get(wonAchievements)).toContain('krarks_thumb');
+		expect(get(wonAchievements)).toContain('infinite_life');
+		resetAchievements();
+		recordAchievementKrarksThumb(2);
+		expect(get(wonAchievements)).toContain('krarks_thumb');
+	});
+
+	it('unlocks drag, undo, and emblem interactions once', () => {
+		recordAchievementDragAndDrop();
+		recordAchievementDragAndDrop();
+		recordAchievementLogUndo();
+		recordAchievementEmblem(false);
+		recordAchievementEmblem(true);
+
+		expect(get(wonAchievements).filter((id) => id === 'player_panel_drag_drop')).toHaveLength(1);
+		expect(get(wonAchievements).filter((id) => id === 'game_log_undo')).toHaveLength(1);
+		expect(get(wonAchievements)).toEqual(expect.arrayContaining(['emblem_modal', 'dungeon_modal']));
+	});
+
+	it('only records dungeon meeple movement for real position changes', () => {
+		recordAchievementDungeonMeepleMove(false);
+		expect(get(wonAchievements)).not.toContain('dungeon_meeple_move');
+		recordAchievementDungeonMeepleMove(true);
+		expect(get(wonAchievements)).toContain('dungeon_meeple_move');
+	});
+
+	it('requires a Scryfall search before ruling, edition, and legality unlocks', () => {
+		recordAchievementScryfallRulings();
+		recordAchievementScryfallEditions();
+		recordAchievementScryfallLegality();
+		expect(get(wonAchievements)).not.toEqual(
+			expect.arrayContaining(['scryfall_rulings', 'scryfall_editions', 'scryfall_legality'])
+		);
+
+		recordAchievementScryfallSearch();
+		recordAchievementScryfallRulings();
+		recordAchievementScryfallEditions();
+		recordAchievementScryfallLegality();
+		expect(get(wonAchievements)).toEqual(
+			expect.arrayContaining([
+				'scryfall_search',
+				'scryfall_rulings',
+				'scryfall_editions',
+				'scryfall_legality'
+			])
+		);
+	});
+
+	it('unlocks bounty, Planechase, and Archenemy interactions', () => {
+		recordAchievementBountyClaim();
+		recordAchievementPlanechaseRoll();
+		recordAchievementArchenemyScheme();
+
+		expect(get(wonAchievements)).toEqual(
+			expect.arrayContaining(['bounty_claim', 'planechase_die', 'archenemy_scheme'])
+		);
+	});
+
+	it('does not create duplicate unlock timestamps', () => {
+		unlockAchievement('match_winner');
+		const firstTimestamp = get(achievementUnlockDates).match_winner;
+		unlockAchievement('match_winner');
+
+		expect(get(achievementUnlockDates).match_winner).toBe(firstTimestamp);
+		expect(get(wonAchievements).filter((id) => id === 'match_winner')).toHaveLength(1);
+	});
+
+	it('resetAchievement removes ten-match progress', () => {
+		for (let index = 0; index < 10; index++) recordAchievementMatchWinner();
+		expect(get(wonAchievements)).toContain('ten_match_wins');
+
+		resetAchievement('ten_match_wins');
+		expect(get(wonAchievements)).not.toContain('ten_match_wins');
+	});
+
+	it('resetAchievements clears the notification and unlock lists', () => {
+		recordAchievementDragAndDrop();
+		recordAchievementLogUndo();
+		resetAchievements();
+
+		expect(get(wonAchievements)).toEqual([]);
+		expect(get(achievementUnlockDates)).toEqual({});
+	});
+
+	it('Scryfall-related achievements remain idempotent', () => {
+		recordAchievementScryfallSearch();
+		recordAchievementScryfallSearch();
+		recordAchievementScryfallRulings();
+		recordAchievementScryfallRulings();
+
+		expect(get(wonAchievements).filter((id) => id === 'scryfall_search')).toHaveLength(1);
+		expect(get(wonAchievements).filter((id) => id === 'scryfall_rulings')).toHaveLength(1);
 	});
 
 	it('keeps the statistics cleanup title factual in English and humorous only in French', () => {

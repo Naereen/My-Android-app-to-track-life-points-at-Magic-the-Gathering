@@ -120,4 +120,74 @@ describe('turn round boundaries', () => {
 			startingPlayerIndex: 3
 		});
 	});
+
+	it('keeps turn count at zero when a negative index arrives before a game starts', () => {
+		setCurrentTurn(-1, false);
+
+		expect(get(appState)).toMatchObject({
+			currentTurn: -1,
+			turnCount: 0,
+			startingPlayerIndex: null
+		});
+	});
+
+	it('starts at turn one and stores the first active seat', () => {
+		setCurrentTurn(0, true);
+
+		expect(get(appState)).toMatchObject({
+			currentTurn: 0,
+			turnCount: 1,
+			startingPlayerIndex: 0
+		});
+	});
+
+	it('increments after a forward full circuit and clamps invalid counts upward only', () => {
+		appSettings.update((settings) => ({ ...settings, playerCount: 3 }));
+		appState.update((state) => ({ ...state, turnCount: 0 }));
+		setCurrentTurn(0, true);
+		setCurrentTurn(1, true);
+		setCurrentTurn(2, true);
+		setCurrentTurn(0, true);
+
+		expect(get(appState)).toMatchObject({
+			currentTurn: 0,
+			turnCount: 2,
+			startingPlayerIndex: 0
+		});
+	});
+
+	it('decrements by one at a reverse 3-player boundary and never below zero', () => {
+		appSettings.update((settings) => ({ ...settings, playerCount: 3 }));
+		setCurrentTurn(1, true);
+		setCurrentTurn(0, false);
+		setCurrentTurn(-1, false);
+		appState.update((state) => ({ ...state, turnCount: 0 }));
+		setCurrentTurn(0, false);
+
+		expect(get(appState).turnCount).toBe(0);
+	});
+
+	it('changes active seat without changing turn count for intermediate reverse moves', () => {
+		appSettings.update((settings) => ({ ...settings, playerCount: 4 }));
+		setCurrentTurn(1, true);
+		setCurrentTurn(0, false);
+		setCurrentTurn(3, false);
+
+		expect(get(appState)).toMatchObject({
+			currentTurn: 3,
+			turnCount: 0,
+			startingPlayerIndex: 1
+		});
+	});
+
+	it('force timer reset does not alter round state', () => {
+		setCurrentTurn(2, true);
+		setCurrentTurn(2, false, true);
+
+		expect(get(appState)).toMatchObject({
+			currentTurn: 2,
+			turnCount: 1,
+			startingPlayerIndex: 2
+		});
+	});
 });

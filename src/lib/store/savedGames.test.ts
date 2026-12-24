@@ -44,4 +44,50 @@ describe('completed game records', () => {
 
 		expect(get(savedGames)).toEqual([]);
 	});
+
+	it('starts empty after clear and accepts zero-duration games', () => {
+		clearSavedGames();
+		recordCompletedGame(makeGame(0));
+		recordCompletedGame({ ...makeGame(1), durationSeconds: 0 });
+
+		expect(get(savedGames)).toHaveLength(2);
+		expect(get(savedGames)[1].durationSeconds).toBe(0);
+	});
+
+	it('preserves negative life totals and negative turn indexes', () => {
+		recordCompletedGame({
+			...makeGame(2),
+			startingPlayerIndex: -1,
+			playerStats: [{ name: 'Defeated', lifeAtEnd: -12, turnSeconds: 0 }]
+		});
+
+		expect(get(savedGames)[0]).toMatchObject({
+			startingPlayerIndex: -1,
+			playerStats: [{ name: 'Defeated', lifeAtEnd: -12, turnSeconds: 0 }]
+		});
+	});
+
+	it('preserves player count boundaries', () => {
+		recordCompletedGame({ ...makeGame(3), playerCount: 1 });
+		recordCompletedGame({ ...makeGame(4), playerCount: 8 });
+
+		expect(get(savedGames).map((game) => game.playerCount)).toEqual([1, 8]);
+	});
+
+	it('keeps newest insertion order within the cap', () => {
+		for (let index = 0; index < 105; index++) recordCompletedGame(makeGame(index));
+
+		const games = get(savedGames);
+		expect(games).toHaveLength(100);
+		expect(games[0].timestamp).toBe(5);
+		expect(games[99].timestamp).toBe(104);
+	});
+
+	it('assigns different ids to repeated identical snapshots', () => {
+		recordCompletedGame(makeGame(10));
+		recordCompletedGame(makeGame(10));
+
+		const [first, second] = get(savedGames);
+		expect(first.id).not.toBe(second.id);
+	});
 });
