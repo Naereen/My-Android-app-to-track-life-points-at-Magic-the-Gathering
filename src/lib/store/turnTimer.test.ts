@@ -111,4 +111,20 @@ describe('per-turn timer', () => {
 		expect(vibrate).not.toHaveBeenCalled();
 		expect(playGameplaySound).not.toHaveBeenCalled();
 	});
+
+	it('normalizes malformed remote timer values and clamps negative totals', () => {
+		turnTimer.applyRemoteState({
+			remaining: Number.NaN,
+			total: -20,
+			running: true,
+			playerIndex: null
+		});
+
+		expect(get(turnTimer)).toEqual({
+			remaining: 0,
+			total: 0,
+			running: true,
+			playerIndex: null
+		});
+	});
 });

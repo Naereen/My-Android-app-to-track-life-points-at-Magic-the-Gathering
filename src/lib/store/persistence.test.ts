@@ -1,20 +1,28 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { get } from 'svelte/store';
 
 const storage = new Map<string, string>();
 
-vi.stubGlobal('localStorage', {
-	getItem: (key: string) => storage.get(key) ?? null,
-	setItem: (key: string, value: string) => storage.set(key, value),
-	removeItem: (key: string) => storage.delete(key),
-	clear: () => storage.clear()
-});
-vi.stubGlobal('window', {});
+const stubBrowserStorage = () => {
+	vi.stubGlobal('window', {});
+	vi.stubGlobal('localStorage', {
+		getItem: (key: string) => storage.get(key) ?? null,
+		setItem: (key: string, value: string) => storage.set(key, value),
+		removeItem: (key: string) => storage.delete(key),
+		clear: () => storage.clear()
+	});
+};
 
 describe('persistent stores', () => {
 	beforeEach(() => {
 		storage.clear();
 		vi.resetModules();
+		stubBrowserStorage();
+	});
+
+	afterEach(() => {
+		vi.restoreAllMocks();
+		vi.unstubAllGlobals();
 	});
 
 	it('hydrates a stored value and writes later updates', async () => {
@@ -51,5 +59,67 @@ describe('persistent stores', () => {
 
 		expect(payload).toContain('Infinity');
 		expect(revived.life).toBe(Infinity);
+	});
+
+	it('falls back safely when localStorage access throws', async () => {
+		vi.stubGlobal('localStorage', {
+			getItem: () => {
+				throw new Error('restricted');
+			},
+			setItem: () => undefined
+		});
+		const { persist } = await import('./persist');
+		const store = persist('restricted-store', { enabled: true });
+
+		expect(get(store)).toEqual({ enabled: true });
+		store.set({ enabled: false });
+		expect(get(store)).toEqual({ enabled: false });
+	});
+
+	it('does not throw when localStorage writes are blocked', async () => {
+		vi.stubGlobal('localStorage', {
+			getItem: () => null,
+			setItem: () => {
+				throw new Error('quota exceeded');
+			}
+		});
+		const { persist } = await import('./persist');
+		const store = persist('quota-store', { life: 20 });
+
+		expect(() => store.set({ life: 19 })).not.toThrow();
+		expect(get(store)).toEqual({ life: 19 });
+	});
+
+	it('merges partial array records with their defaults', async () => {
+		storage.set('test-player-array-store', JSON.stringify([{ id: 1, lifeTotal: 12 }, { id: 2 }]));
+		const { persist } = await import('./persist');
+		const store = persist('test-player-array-store', [
+			{ id: 0, lifeTotal: 40, isDead: false },
+			{ id: 0, lifeTotal: 40, isDead: false }
+		]);
+
+		expect(get(store)).toEqual([
+			{ id: 1, lifeTotal: 12, isDead: false },
+			{ id: 2, lifeTotal: 40, isDead: false }
+		]);
+	});
+
+	it('ignores persisted values with the wrong root shape', async () => {
+		storage.set('test-wrong-shape-store', JSON.stringify(['not', 'an', 'object']));
+		const { persist } = await import('./persist');
+		const store = persist('test-wrong-shape-store', { life: 20, enabled: true });
+
+		expect(get(store)).toEqual({ life: 20, enabled: true });
+	});
+
+	it('uses defaults when browser globals are unavailable', async () => {
+		vi.stubGlobal('window', undefined);
+		vi.stubGlobal('localStorage', undefined);
+		const { persist } = await import('./persist');
+		const store = persist('server-store', { life: 40 });
+
+		expect(get(store)).toEqual({ life: 40 });
+		store.set({ life: 37 });
+		expect(get(store)).toEqual({ life: 37 });
 	});
 });

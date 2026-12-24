@@ -96,4 +96,28 @@ describe('turn round boundaries', () => {
 			startingPlayerIndex: 1
 		});
 	});
+
+	it('preserves the starting seat and does not decrement below zero', () => {
+		setCurrentTurn(2, true);
+		appState.update((state) => ({ ...state, turnCount: 0 }));
+
+		setCurrentTurn(1, false);
+
+		expect(get(appState)).toMatchObject({
+			currentTurn: 1,
+			startingPlayerIndex: 2,
+			turnCount: 0
+		});
+	});
+
+	it('keeps starting-seat information when no current player is active', () => {
+		setCurrentTurn(3, true);
+		setCurrentTurn(-1, false);
+
+		expect(get(appState)).toMatchObject({
+			currentTurn: -1,
+			turnCount: 1,
+			startingPlayerIndex: 3
+		});
+	});
 });

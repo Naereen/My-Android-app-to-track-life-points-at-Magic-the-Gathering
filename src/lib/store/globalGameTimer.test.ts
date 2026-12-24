@@ -94,4 +94,19 @@ describe('global game timer', () => {
 			minutePulseKind: 'positive'
 		});
 	});
+
+	it('normalizes malformed remote values and overtime state', () => {
+		globalGameTimer.applyRemoteState({
+			remaining: Number.NaN,
+			total: -4,
+			running: true
+		});
+
+		expect(get(globalGameTimer)).toMatchObject({
+			remaining: 0,
+			total: 0,
+			running: true,
+			minutePulseKind: 'positive'
+		});
+	});
 });
