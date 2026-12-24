@@ -5,6 +5,7 @@ import {
 	BREAKING_GLASS_MAX_CRACKS,
 	evictOldestCracks,
 	generateCrackImpact,
+	generateFractalCracks,
 	generateCrackRays,
 	getBreakingGlassRayCount,
 	getBreakingGlassStage,
@@ -76,6 +77,26 @@ describe('breaking glass impact generator', () => {
 		expect(getBreakingGlassRayCount(8)).toBe(34);
 		expect(generateCrackRays(1, 7)).toHaveLength(3);
 		expect(generateCrackRays(8, 7)).toHaveLength(34);
+	});
+
+	it('includes impact flash, shockwave, drawn cracks, and shard peel phases', () => {
+		const component = readFileSync(
+			resolve(process.cwd(), 'src/lib/components/BreakingGlassOverlay.svelte'),
+			'utf-8'
+		);
+		expect(component).toContain('impact-flash');
+		expect(component).toContain('impact-shockwave');
+		expect(component).toContain('@keyframes crack-draw');
+		expect(component).toContain('@keyframes shard-peel');
+		expect(component).toContain('crack-segment-highlight');
+	});
+
+	it('generates bounded recursive fractal cracks with increasing density', () => {
+		const stageOne = generateFractalCracks(1, 7);
+		const stageEight = generateFractalCracks(8, 7);
+		expect(stageOne.length).toBeGreaterThan(2);
+		expect(stageEight.length).toBeGreaterThan(stageOne.length);
+		expect(stageEight.length).toBeLessThanOrEqual(180);
 	});
 
 	it('filters thresholds and disabled or suppressed hits', () => {

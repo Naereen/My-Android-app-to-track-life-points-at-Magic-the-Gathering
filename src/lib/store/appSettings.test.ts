@@ -65,7 +65,7 @@ describe('app settings defaults', () => {
 		expect(get(appSettings)).toMatchObject({
 			breakingGlassEffect: false,
 			breakingGlassMode: 'fade',
-			breakingGlassMinDamage: 2
+			breakingGlassMinDamage: 1
 		});
 
 		setBreakingGlassEffect(true);

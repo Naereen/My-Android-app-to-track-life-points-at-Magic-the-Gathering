@@ -178,7 +178,7 @@ export const appSettings: Writable<AppSettings> = persist('appSettings', {
 	// opt-in visual effect; legacy saved settings are migrated by persist defaults
 	breakingGlassEffect: false,
 	breakingGlassMode: 'fade',
-	breakingGlassMinDamage: 2,
+	breakingGlassMinDamage: 1,
 	// app locale (default is 'fr' for French, but it will be overridden by the device locale if it's supported by the app)
 	locale: 'fr',
 	// show a glowing border around the current player's panel

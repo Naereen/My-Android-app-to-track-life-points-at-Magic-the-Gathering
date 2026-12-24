@@ -62,6 +62,92 @@ export const generateCrackRays = (stage: number, seed: number): CrackRay[] => {
 	});
 };
 
+export const generateFractalCracks = (stage: number, seed: number): CrackSegment[] => {
+	const normalizedStage = Math.max(1, Math.min(8, Math.round(stage)));
+	const primaryCounts = [0, 3, 5, 8, 12, 17, 23, 30, 38];
+	const primaryCount = primaryCounts[normalizedStage];
+	const safeSeed = Number.isFinite(seed) ? Math.abs(Math.trunc(seed)) : 0;
+	const segments: CrackSegment[] = [];
+	const center = 110;
+	const stageDistance = [0, 18, 30, 44, 60, 78, 94, 112, 132];
+
+	const polar = (angleDeg: number, distance: number, originX = center, originY = center) => {
+		const radians = (angleDeg * Math.PI) / 180;
+		return {
+			x: originX + Math.cos(radians) * distance,
+			y: originY + Math.sin(radians) * distance
+		};
+	};
+
+	const addBranch = (
+		startX: number,
+		startY: number,
+		angleDeg: number,
+		distance: number,
+		depth: number,
+		randomBase: number
+	) => {
+		if (depth <= 0 || distance < 4) return;
+		const jitter = -10 + seededUnit(randomBase + 1) * 20;
+		const end = polar(angleDeg + jitter, distance, startX, startY);
+		const control = polar(
+			angleDeg + jitter + (-12 + seededUnit(randomBase + 2) * 24),
+			distance * 0.55,
+			startX,
+			startY
+		);
+		segments.push({
+			startX,
+			startY,
+			controlX: control.x,
+			controlY: control.y,
+			endX: end.x,
+			endY: end.y,
+			depth
+		});
+
+		const branchDepth = normalizedStage >= 2 ? 2 : 0;
+		if (depth > 1 && branchDepth > 0) {
+			const splitCount = normalizedStage >= 5 ? 2 : normalizedStage >= 3 ? 1 : 0;
+			for (let split = 0; split < splitCount; split++) {
+				const splitPosition = 0.48 + seededUnit(randomBase + 20 + split) * 0.32;
+				const splitStartX = startX + (end.x - startX) * splitPosition;
+				const splitStartY = startY + (end.y - startY) * splitPosition;
+				const splitAngle =
+					angleDeg +
+					jitter +
+					(split === 0 ? 1 : -1) *
+						(32 + seededUnit(randomBase + 30 + split) * (35 + normalizedStage * 4));
+				addBranch(
+					splitStartX,
+					splitStartY,
+					splitAngle,
+					distance * (0.22 + seededUnit(randomBase + 40 + split) * 0.24),
+					depth - 1,
+					randomBase + 50 + split
+				);
+			}
+		}
+	};
+
+	const baseAngle = seededUnit(safeSeed * 17 + 11) * 360;
+	for (let index = 0; index < primaryCount; index++) {
+		const base = safeSeed * 97 + normalizedStage * 389 + index * 47;
+		const angle = baseAngle + (index / primaryCount) * 360 + (-28 + seededUnit(base + 1) * 56);
+		const distance = stageDistance[normalizedStage] * (0.72 + seededUnit(base + 2) * 0.48);
+		addBranch(
+			center,
+			center,
+			angle,
+			distance,
+			normalizedStage >= 7 ? 4 : normalizedStage >= 4 ? 3 : normalizedStage >= 2 ? 2 : 1,
+			base
+		);
+	}
+
+	return segments.slice(0, 180);
+};
+
 export const BREAKING_GLASS_MAX_CRACKS = 7;
 
 export const mapPanelImpactOrigin = (
