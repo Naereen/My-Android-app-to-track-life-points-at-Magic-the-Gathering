@@ -12,7 +12,6 @@ const literalCandidateIds = Array.from(
 	settingsSource.matchAll(/data-setting-id="([^"]+)"/g),
 	(match) => match[1]
 );
-const registryIds = Array.from(settingsSource.matchAll(/\bid:\s*'([^']+)'/g), (match) => match[1]);
 
 describe('Settings toggle row text', () => {
 	it('attaches a delegated row-click action to the Settings root', () => {
@@ -56,13 +55,21 @@ describe('Settings toggle row text', () => {
 
 		for (const id of requiredIds) {
 			expect(literalCandidateIds, `missing DOM candidate ${id}`).toContain(id);
-			expect(registryIds, `missing search metadata ${id}`).toContain(id);
 		}
 		expect(settingsSource).toContain('data-setting-id={`language-${lang.code}`}');
-		expect(settingsSource).toContain('id: `language-${lang.code}`');
-		for (const id of literalCandidateIds) {
-			expect(registryIds, `candidate ${id} must have explicit metadata`).toContain(id);
-		}
+		expect(new Set(literalCandidateIds).size).toBe(literalCandidateIds.length);
+	});
+
+	it('derives searchable text from the DOM with only a compact alias map', () => {
+		const aliasStart = settingsSource.indexOf('const settingsSearchAliases');
+		const aliasEnd = settingsSource.indexOf('const settingsCandidateSelector', aliasStart);
+		expect(aliasStart).toBeGreaterThan(-1);
+		expect(aliasEnd).toBeGreaterThan(aliasStart);
+		expect(settingsSource.slice(aliasStart, aliasEnd).split('\n').length).toBeLessThan(65);
+		expect(settingsSource).not.toContain('registeredSettings');
+		expect(settingsSource).toContain('candidate.textContent?.trim() ??');
+		expect(settingsSource).toContain('getSettingsSectionTitle(node, candidate)');
+		expect(settingsSource).toContain("settingsSearchAliases[candidate.dataset.settingId ?? '']");
 	});
 
 	it('connects live input and reactive updates to the real Settings content', () => {
@@ -77,7 +84,7 @@ describe('Settings toggle row text', () => {
 		expect(settingsSource).toContain('runLiveSettingsSearch?.(settingsSearchInput.value)');
 	});
 
-	it('hides unmatched candidates, containers, separators, and sections with explicit metadata', () => {
+	it('hides unmatched candidates, containers, separators, and sections with live text', () => {
 		expect(settingsSource).toContain("const settingsCandidateSelector = '[data-setting-id]'");
 		expect(settingsSource).toContain('setSettingsSearchHidden(candidate, !matches)');
 		expect(settingsSource).toMatch(/setSettingsSearchHidden\(\s*container,/);
@@ -85,9 +92,7 @@ describe('Settings toggle row text', () => {
 			'setSettingsSearchHidden(divider, normalizedQuery.length > 0)'
 		);
 		expect(settingsSource).toContain('setSettingsSearchHidden(section, !sectionMatch)');
-		expect(settingsSource).toContain('candidate.textContent?.trim() ??');
-		expect(settingsSource).toContain('matchesSettingQuery(liveMetadata, normalizedQuery)');
-		expect(settingsSource).not.toContain('const metadata: SettingSearchMetadata');
+		expect(settingsSource).toContain('matchesSettingQuery(metadata, normalizedQuery)');
 		expect(appCssSource).toContain("[data-settings-search-hidden='true']");
 		expect(appCssSource).toContain('display: none !important');
 	});

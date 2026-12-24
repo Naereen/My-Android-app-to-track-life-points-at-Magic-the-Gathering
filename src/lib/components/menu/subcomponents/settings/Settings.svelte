@@ -937,388 +937,77 @@
 		runLiveSettingsSearch?.(target.value);
 	};
 
-	interface RegisteredSetting extends SettingSearchMetadata {
-		id: string;
-	}
-
-	$: registeredSettings = [
-		{
-			id: 'players',
-			title: $_('players'),
-			description: $_('starting_life'),
-			category: $_('settings_section_game_config'),
-			keywords: ['joueurs', 'player', 'players', 'count', 'vie', 'life']
-		},
-		{
-			id: 'starting-life',
-			title: $_('starting_life'),
-			description: $_('starting_life_custom_label'),
-			category: $_('settings_section_game_config'),
-			keywords: ['life', 'vie', 'PV', 'starting', 'depart', 'départ', 'total']
-		},
-		{
-			id: 'layout-3',
-			title: $_('choose_3players_layout'),
-			category: $_('settings_section_game_config'),
-			keywords: ['layout', 'disposition', 'three', 'trois', '3']
-		},
-		{
-			id: 'layout-4',
-			title: $_('choose_4players_layout'),
-			category: $_('settings_section_game_config'),
-			keywords: ['layout', 'disposition', 'four', 'quatre', '4']
-		},
-		{
-			id: 'layout-5',
-			title: $_('choose_5players_layout'),
-			category: $_('settings_section_game_config'),
-			keywords: ['layout', 'disposition', 'five', 'cinq', '5']
-		},
-		{
-			id: 'layout-6',
-			title: $_('choose_6players_layout'),
-			category: $_('settings_section_game_config'),
-			keywords: ['layout', 'disposition', 'six', '6']
-		},
-		{
-			id: 'layout-8',
-			title: $_('choose_8players_layout'),
-			category: $_('settings_section_game_config'),
-			keywords: ['layout', 'disposition', 'eight', 'huit', '8']
-		},
-		{
-			id: 'fullscreen',
-			title: isFullscreen ? $_('exit_fullscreen') : $_('enter_fullscreen'),
-			category: $_('main_checkboxes_settings'),
-			keywords: ['fullscreen', 'screen', 'plein ecran', 'écran', 'display', 'affichage']
-		},
-		{
-			id: 'prevent-screen-sleep',
-			title: $_('prevent_screen_sleep'),
-			description: $_('prevent_screen_sleep_help'),
-			category: $_('main_checkboxes_settings'),
-			keywords: ['awake', 'ecran', 'screen', 'veille', 'sleep']
-		},
-		{
-			id: 'fun-messages',
-			title: $_('fun_messages_enabled'),
-			category: $_('main_checkboxes_settings'),
-			keywords: ['fun', 'messages', 'jokes', 'humour']
-		},
-		{
-			id: 'haptics',
-			title: $_('haptic_feedback'),
-			category: $_('main_checkboxes_settings'),
-			keywords: ['vibration', 'haptic']
-		},
-		{
-			id: 'sound',
-			title: $_('sound_effects'),
-			category: $_('main_checkboxes_settings'),
-			keywords: ['audio', 'sound', 'volume', 'son']
-		},
-		{
-			id: 'life-history',
-			title: $_('show_life_change_history'),
-			category: $_('main_checkboxes_settings'),
-			keywords: ['history', 'log', 'historique']
-		},
-		{
-			id: 'achievements',
-			title: $_('achievements'),
-			category: $_('main_checkboxes_settings'),
-			keywords: ['achievements', 'success', 'trophies', 'succès', 'trophees']
-		},
-		{
-			id: 'next-player',
-			title: $_('show_next_player_button'),
-			category: $_('main_optional_buttons_settings_title'),
-			keywords: ['next', 'turn', 'suivant', 'tour']
-		},
-		{
-			id: 'player-glow',
-			title: $_('enable_current_player_glow'),
-			category: $_('main_optional_buttons_settings_title'),
-			keywords: ['glow', 'highlight', 'current', 'actif', 'brillance']
-		},
-		{
-			id: 'resources',
-			title: $_('show_resources_button'),
-			category: $_('main_optional_buttons_settings_title'),
-			keywords: ['resources', 'mana', 'poison', 'energy', 'ressources']
-		},
-		{
-			id: 'randomizer',
-			title: $_('show_randomizer_button'),
-			category: $_('main_optional_buttons_settings_title'),
-			keywords: ['dice', 'coin', 'random', 'aleatoire', 'des']
-		},
-		{
-			id: 'emblem',
-			title: $_('show_emblem_menu_button'),
-			category: $_('main_optional_buttons_settings_title'),
-			keywords: ['emblem', 'dungeon', 'embleme', 'donjon']
-		},
-		{
-			id: 'game-history',
-			title: $_('show_game_history_menu_button'),
-			category: $_('main_optional_buttons_settings_title'),
-			keywords: ['history', 'game', 'historique', 'partie']
-		},
-		{
-			id: 'vanguard',
-			title: $_('show_vanguard_menu_button'),
-			category: $_('edh_variants_settings_title'),
-			keywords: ['vanguard', 'EDH', 'variant']
-		},
-		{
-			id: 'vanguard-mode',
-			title: $_('vanguard_mode_enabled'),
-			category: $_('edh_variants_settings_title'),
-			keywords: ['vanguard', 'EDH', 'new game', 'nouvelle partie']
-		},
-		{
-			id: 'vanguard-draft',
-			title: $_('vanguard_draft_three'),
-			category: $_('edh_variants_settings_title'),
-			keywords: ['vanguard', 'draft', 'three', 'trois', 'cards', 'cartes']
-		},
-		{
-			id: 'treachery',
-			title: $_('show_treachery_menu_button'),
-			category: $_('edh_variants_settings_title'),
-			keywords: ['treachery', 'shogun', 'trahison']
-		},
-		{
-			id: 'treachery-mode',
-			title: $_('treachery_mode_enabled'),
-			category: $_('edh_variants_settings_title'),
-			keywords: ['treachery', 'new game', 'nouvelle partie', 'trahison']
-		},
-		{
-			id: 'shogun',
-			title: $_('shogun_variant_enabled'),
-			category: $_('edh_variants_settings_title'),
-			keywords: ['shogun', 'treachery', 'simple', 'trahison']
-		},
-		{
-			id: 'bounty',
-			title: $_('bounty_mode_enabled'),
-			category: $_('edh_variants_settings_title'),
-			keywords: ['bounty', 'reward', 'prime', 'primes']
-		},
-		{
-			id: 'planechase',
-			title: $_('show_planechase_menu_button'),
-			category: $_('edh_variants_settings_title'),
-			keywords: ['planechase', 'planes', 'plan', 'plot']
-		},
-		{
-			id: 'archenemy',
-			title: $_('show_archenemy_menu_button'),
-			category: $_('edh_variants_settings_title'),
-			keywords: ['archenemy', 'scheme', 'complots']
-		},
-		{
-			id: 'global-timer',
-			title: $_('global_game_timer_enabled'),
-			description: $_('global_game_timer_enabled_help'),
-			category: $_('timers_settings_title'),
-			keywords: ['timer', 'clock', 'game', 'minuteur', 'partie']
-		},
-		{
-			id: 'global-timer-duration',
-			title: $_('global_game_timer_duration'),
-			category: $_('timers_settings_title'),
-			keywords: ['timer', 'clock', 'duration', 'minutes', 'global', 'minuteur', 'durée']
-		},
-		{
-			id: 'turn-timer',
-			title: $_('turn_timer_enabled'),
-			description: $_('turn_timer_enabled_help'),
-			category: $_('timers_settings_title'),
-			keywords: ['timer', 'turn', 'clock', 'tour', 'minuteur']
-		},
-		{
-			id: 'turn-timer-duration',
-			title: $_('turn_timer_duration'),
-			category: $_('timers_settings_title'),
-			keywords: ['timer', 'turn', 'duration', 'minutes', 'minuteur', 'tour', 'durée']
-		},
-		{
-			id: 'turn-timer-sound',
-			title: $_('turn_timer_sound'),
-			category: $_('timers_settings_title'),
-			keywords: ['timer', 'sound', 'timeout', 'alarm', 'minuteur', 'son']
-		},
-		{
-			id: 'scryfall',
-			title: $_('search_scryfall_button'),
-			category: $_('search_scryfall_title'),
-			keywords: ['card', 'search', 'carte', 'recherche']
-		},
-		{
-			id: 'sync',
-			title: $_('sync_mode_menu_button'),
-			category: $_('sync_mode_title'),
-			keywords: ['sync', 'P2P', 'players', 'relay', 'joueurs']
-		},
-		{
-			id: 'one-player',
-			title: $_('one_player_mode'),
-			description: $_('one_player_mode_help'),
-			category: $_('additional_checkboxes_settings'),
-			keywords: ['camera', 'single', 'solo', 'camera']
-		},
-		{
-			id: 'negative-life',
-			title: $_('allow_negative_life_global'),
-			category: $_('additional_checkboxes_settings'),
-			keywords: ['negative', 'life', 'points', 'negatif']
-		},
-		{
-			id: 'commander-damage',
-			title: $_('commander_drag_enabled'),
-			category: $_('additional_checkboxes_settings'),
-			keywords: ['commander', 'damage', 'drag', 'degats']
-		},
-		{
-			id: 'breaking-glass',
-			title: $_('breaking_glass_effect'),
-			category: $_('additional_checkboxes_settings'),
-			keywords: ['glass', 'crack', 'damage', 'ecran', 'verre', 'fissure']
-		},
-		{
-			id: 'breaking-glass-options',
-			title: $_('breaking_glass_mode'),
-			description: $_('breaking_glass_min_damage'),
-			category: $_('additional_checkboxes_settings'),
-			keywords: [
-				'glass',
-				'crack',
-				'fade',
-				'accumulate',
-				'minimum',
-				'damage',
-				'verre',
-				'fissure',
-				'dégâts'
-			]
-		},
-		{
-			id: 'roturier',
-			title: $_('enable_roturier_mode'),
-			category: $_('additional_checkboxes_settings'),
-			keywords: ['roturier', 'culture', 'harvest', 'récolte']
-		},
-		{
-			id: 'acorn',
-			title: $_('enable_acorn_mode'),
-			category: $_('additional_checkboxes_settings'),
-			keywords: ['acorn', 'counter', 'squirrel', 'ecureuil']
-		},
-		{
-			id: 'ticket',
-			title: $_('enable_ticket_mode'),
-			category: $_('additional_checkboxes_settings'),
-			keywords: ['ticket', 'counter', 'counter']
-		},
-		{
-			id: 'underline-digits',
-			title: $_('underline_six_and_nine'),
-			category: $_('additional_checkboxes_settings'),
-			keywords: ['underline', 'digits', 'numbers', '6', '8', '9', 'souligner', 'chiffres']
-		},
-		{
-			id: 'touch-before-start',
-			title: $_('touch_before_random_start'),
-			category: $_('additional_checkboxes_settings'),
-			keywords: ['touch', 'random', 'start', 'player', 'toucher', 'aléatoire', 'premier joueur']
-		},
-		{
-			id: 'weighted-start',
-			title: $_('starting_player_probabilities_enable'),
-			description: $_('starting_player_probabilities_caption'),
-			category: $_('starting_player_probabilities_title'),
-			keywords: ['starting', 'probability', 'chance', 'random', 'commence']
-		},
-		{
-			id: 'weighted-start-options',
-			title: $_('starting_player_probabilities_title'),
-			description: $_('starting_player_probabilities_help'),
-			category: $_('starting_player_probabilities_title'),
-			keywords: [
-				'starting',
-				'probability',
-				'weights',
-				'chance',
-				'percent',
-				'premier joueur',
-				'probabilités'
-			]
-		},
-		{
-			id: 'stream-info',
-			title: $_('stream_mode_title'),
-			description: $_('stream_mode_lan_doc'),
-			category: $_('stream_mode_title'),
-			keywords: ['stream', 'LAN', 'relay', 'documentation', 'network', 'reseau', 'réseau']
-		},
-		{
-			id: 'stream-enable',
-			title: $_('stream_mode_enable'),
-			description: $_('stream_mode_help'),
-			category: $_('stream_mode_title'),
-			keywords: ['stream', 'LAN', 'relay', 'network', 'reseau']
-		},
-		{
-			id: 'stream-config',
-			title: $_('stream_mode_server_url'),
-			description: $_('stream_mode_help'),
-			category: $_('stream_mode_title'),
-			keywords: ['stream', 'relay', 'server', 'URL', 'health', 'test', 'reseau', 'réseau']
-		},
-		...languages.map(
-			(lang) =>
-				({
-					id: `language-${lang.code}`,
-					title: lang.label,
-					description: $_('choose_your_language'),
-					category: $_('choose_your_language'),
-					keywords: ['language', 'locale', 'French', 'English', 'langue', lang.code]
-				}) satisfies RegisteredSetting
-		),
-		{
-			id: 'language-warning',
-			title: $_('choose_your_language'),
-			description: $_('i18n_ai_warning'),
-			category: $_('choose_your_language'),
-			keywords: ['language', 'translation', 'locale', 'warning', 'AI', 'langue', 'traduction']
-		},
-		{
-			id: 'about',
-			title: $_('about_title'),
-			description: [
-				$_('about_version'),
-				$_('about_author'),
-				$_('about_license'),
-				$_('about_documentation'),
-				$_('about_thanks')
-			].join(' '),
-			category: $_('about_title'),
-			keywords: ['about', 'version', 'author', 'license', 'documentation', 'GitHub', 'feedback']
-		},
-		{
-			id: 'reset',
-			title: $_('reset_local_storage'),
-			category: $_('about_title'),
-			keywords: ['reset', 'clear', 'storage', 'cache', 'reinitialiser']
-		}
-	] satisfies RegisteredSetting[];
+	const settingsSearchAliases: Readonly<Record<string, string>> = {
+		players: 'player players joueur joueurs count life vie',
+		'starting-life': 'life hp vie PV starting début départ',
+		'layout-3': 'layout disposition player players joueur joueurs three trois 3',
+		'layout-4': 'layout disposition player players joueur joueurs four quatre 4',
+		'layout-5': 'layout disposition player players joueur joueurs five cinq 5',
+		'layout-6': 'layout disposition player players joueur joueurs six 6',
+		'layout-8': 'layout disposition player players joueur joueurs eight huit 8',
+		fullscreen: 'fullscreen plein écran screen display affichage',
+		'prevent-screen-sleep': 'awake veille sleep wake lock écran screen',
+		'fun-messages': 'fun jokes humour messages',
+		haptics: 'haptic vibration vibrations',
+		sound: 'audio volume son sound',
+		'life-history': 'life history log historique PV',
+		achievements: 'achievement achievements success succès trophy trophies',
+		'next-player': 'next player turn suivant tour',
+		'player-glow': 'glow highlight current player actif brillance',
+		resources: 'resource resources mana poison energy storm ressources',
+		randomizer: 'random dice coin aleatoire aléatoire dé dés',
+		emblem: 'emblem emblems dungeon embleme emblème donjon',
+		'game-history': 'game history historique partie',
+		vanguard: 'vanguard EDH variant variante',
+		treachery: 'treachery trahison',
+		bounty: 'bounty reward prime primes',
+		planechase: 'planechase plane planes plan plot',
+		archenemy: 'archenemy scheme complot complots archennemi',
+		'global-timer': 'global game timer clock minuteur partie',
+		'turn-timer': 'turn timer clock minuteur tour',
+		'global-timer-duration': 'global timer duration minutes minuteur durée',
+		'turn-timer-duration': 'turn timer duration minutes minuteur durée',
+		'turn-timer-sound': 'timer timeout sound alarm son minuteur',
+		scryfall: 'card search carte recherche Scryfall',
+		sync: 'sync P2P player players relay joueur joueurs synchronisation',
+		'one-player': 'single solo camera caméra one player un joueur',
+		'negative-life': 'negative life points negatif négatif vie',
+		'commander-damage': 'commander damage drag dégâts glisser',
+		'breaking-glass': 'glass crack breaking damage verre fissure dégâts',
+		'breaking-glass-options': 'fade accumulate minimum damage fissure dégâts',
+		roturier: 'roturier culture harvest récolte',
+		acorn: 'acorn squirrel gland glands ércureuil écureuil',
+		ticket: 'ticket counter compteur',
+		'underline-digits': 'underline digits numbers chiffres souligner 6 8 9',
+		'touch-before-start': 'touch random start player premier joueur toucher aléatoire',
+		'weighted-start': 'weighted starting player probability chance poids probabilités',
+		'weighted-start-options': 'starting player weights chance percentage probabilités',
+		'stream-info': 'stream LAN relay network réseau documentation',
+		'stream-enable': 'stream LAN relay network réseau',
+		'stream-config': 'stream relay server URL health test réseau serveur',
+		'language-warning': 'language locale translation warning AI langue traduction',
+		about: 'about version author license documentation GitHub feedback',
+		reset: 'reset clear storage cache réinitialiser stockage'
+	};
 
 	const settingsCandidateSelector = '[data-setting-id]';
 	const settingsSectionSelector = 'h2[data-setting-section]';
 	const settingsHighlightName = 'settings-search-match';
+
+	const getSettingsSectionTitle = (node: HTMLElement, candidate: HTMLElement): string => {
+		let current: Element | null = candidate;
+		while (current && current !== node) {
+			let sibling = current.previousElementSibling;
+			while (sibling) {
+				if (sibling.matches(settingsSectionSelector)) {
+					return sibling.textContent?.trim() ?? '';
+				}
+				sibling = sibling.previousElementSibling;
+			}
+			current = current.parentElement;
+		}
+		return '';
+	};
 
 	const setSettingsSearchHidden = (element: HTMLElement, hidden: boolean) => {
 		element.hidden = hidden;
@@ -1387,7 +1076,6 @@
 
 	interface SettingsSearchActionOptions {
 		query: string;
-		registry: RegisteredSetting[];
 		input?: HTMLInputElement;
 		onMatchCount: (count: number) => void;
 	}
@@ -1398,29 +1086,19 @@
 		liveQuery: string
 	) => {
 		const query = liveQuery;
-		const registry = options.registry;
 		const normalizedQuery = query.trim();
-		const registryById = new Map(registry.map((entry) => [entry.id, entry]));
 		const candidates = Array.from(node.querySelectorAll<HTMLElement>(settingsCandidateSelector));
 		const visibleCandidates: HTMLElement[] = [];
 		let matchCount = 0;
 
 		for (const candidate of candidates) {
-			const id = candidate.dataset.settingId;
-			const metadata = id ? registryById.get(id) : undefined;
-			if (!metadata && normalizedQuery) {
-				console.error(`Missing Settings search metadata for "${id ?? '(missing id)'}".`);
-			}
-			const liveMetadata: SettingSearchMetadata | undefined = metadata
-				? {
-						...metadata,
-						title: `${metadata.title} ${candidate.textContent?.trim() ?? ''}`,
-						description: metadata.description ?? ''
-					}
-				: undefined;
-			const matches = Boolean(
-				!normalizedQuery || (liveMetadata && matchesSettingQuery(liveMetadata, normalizedQuery))
-			);
+			const aliases = settingsSearchAliases[candidate.dataset.settingId ?? ''];
+			const metadata: SettingSearchMetadata = {
+				title: candidate.textContent?.trim() ?? '',
+				category: getSettingsSectionTitle(node, candidate),
+				keywords: aliases ? [aliases] : []
+			};
+			const matches = !normalizedQuery || matchesSettingQuery(metadata, normalizedQuery);
 			setSettingsSearchHidden(candidate, !matches);
 			if (matches && normalizedQuery) {
 				matchCount += 1;
@@ -1505,7 +1183,6 @@
 
 	$: settingsSearchActionOptions = {
 		query: settingsSearchQuery,
-		registry: registeredSettings,
 		input: settingsSearchInput,
 		onMatchCount: (count: number) => {
 			settingsMatchCount = count;
