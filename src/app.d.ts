@@ -78,6 +78,13 @@ declare global {
 				backgroundImage?: string | string[] | null;
 				tempLifeDiff: number;
 				breakingGlassDamage?: number;
+				breakingGlassRoots?: {
+					id: string;
+					xPct: number;
+					yPct: number;
+					stage: number;
+					createdAt: number;
+				}[];
 				backgroundArtist?: string | null;
 				backgroundSet?: string | null;
 				poison?: number;

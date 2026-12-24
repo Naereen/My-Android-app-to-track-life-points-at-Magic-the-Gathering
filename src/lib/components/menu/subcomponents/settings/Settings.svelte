@@ -1735,7 +1735,7 @@
 
 		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<span class="text-base font-medium"
-				>🪟 {$_('breaking_glass_effect') || 'Breaking glass effect on damage'}</span
+				>🪟 {$_('breaking_glass_effect') || 'Breaking glass effect on damage'} (experimental!)</span
 			>
 			<ToggleSwitch
 				checked={$appSettings.breakingGlassEffect}

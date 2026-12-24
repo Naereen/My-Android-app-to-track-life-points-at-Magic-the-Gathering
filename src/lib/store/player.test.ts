@@ -83,6 +83,7 @@ import {
 	manageLifeTotal,
 	players,
 	registerFirstPlayerSelectionTouch,
+	recordPlayerBreakingGlassRoot,
 	releaseFirstPlayerSelectionTouch,
 	resetLifeTotals,
 	startFirstPlayerTouchSelectionRound,
@@ -337,6 +338,35 @@ describe('game reset state', () => {
 		expect(playGameplaySound).not.toHaveBeenCalled();
 		expect(get(appState).roturierCycleEnabled).toBe(false);
 		expect(get(players)[0].statusEffects?.roturier).toBe(true);
+	});
+
+	it('remembers four distinct breaking-glass roots per player', () => {
+		players.update((currentPlayers) =>
+			currentPlayers.map((player) => ({ ...player, breakingGlassRoots: [] }))
+		);
+		for (const playerId of [1, 2]) {
+			for (let i = 0; i < 4; i++) {
+				recordPlayerBreakingGlassRoot(playerId, 10 + i * 20, 15 + i * 15, i + 1);
+			}
+		}
+
+		expect(get(players)[0].breakingGlassRoots).toHaveLength(4);
+		expect(get(players)[1].breakingGlassRoots).toHaveLength(4);
+		expect(get(players)[0].breakingGlassRoots?.[0]).toMatchObject({ xPct: 10, yPct: 15, stage: 1 });
+	});
+
+	it('levels only the root that receives repeated hits', () => {
+		players.update((currentPlayers) =>
+			currentPlayers.map((player) => ({ ...player, breakingGlassRoots: [] }))
+		);
+		recordPlayerBreakingGlassRoot(1, 20, 20, 20);
+		recordPlayerBreakingGlassRoot(1, 22, 22, 20);
+		recordPlayerBreakingGlassRoot(1, 70, 70, 20);
+
+		const roots = get(players)[0].breakingGlassRoots ?? [];
+		expect(roots).toHaveLength(2);
+		expect(roots.find((root) => root.xPct === 22)).toMatchObject({ stage: 2 });
+		expect(roots.find((root) => root.xPct === 70)).toMatchObject({ stage: 1 });
 	});
 
 	it('tracks breaking-glass damage independently for each player', () => {

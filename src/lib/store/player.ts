@@ -293,7 +293,8 @@ const defaultPlayers: App.Player.Data[] = [
 const getInitialPlayers = (): App.Player.Data[] => {
 	const breakingGlassPlayers = defaultPlayers.map((player) => ({
 		...player,
-		breakingGlassDamage: 0
+		breakingGlassDamage: 0,
+		breakingGlassRoots: []
 	}));
 	// If running in browser and no saved players exist, assign random colors
 	if (typeof window !== 'undefined') {
@@ -351,7 +352,8 @@ export const resetPlayerBreakingGlassDamage = (playerId: number) => {
 			player.id === playerId
 				? {
 						...player,
-						breakingGlassDamage: 0
+						breakingGlassDamage: 0,
+						breakingGlassRoots: []
 					}
 				: player
 		)
@@ -365,6 +367,54 @@ export const schedulePlayerBreakingGlassReset = (playerId: number) => {
 		playerId,
 		setTimeout(() => resetPlayerBreakingGlassDamage(playerId), BREAKING_GLASS_RESET_DELAY_MS)
 	);
+};
+
+export const recordPlayerBreakingGlassRoot = (
+	playerId: number,
+	xPct: number,
+	yPct: number,
+	_stage: number
+): number => {
+	if (!Number.isFinite(xPct) || !Number.isFinite(yPct)) return 1;
+	const now = Date.now();
+	const player = get(players).find((candidate) => candidate.id === playerId);
+	const roots = player?.breakingGlassRoots ?? [];
+	const sameRoot = roots.find(
+		(root) => Math.abs(root.xPct - xPct) <= 8 && Math.abs(root.yPct - yPct) <= 8
+	);
+	const rootStage = sameRoot ? Math.min(20, Math.max(1, sameRoot.stage) + 1) : 1;
+	players.update((currentPlayers) =>
+		currentPlayers.map((player) => {
+			if (player.id !== playerId) return player;
+			const roots = player.breakingGlassRoots ?? [];
+			const sameRootIndex = roots.findIndex(
+				(root) => Math.abs(root.xPct - xPct) <= 8 && Math.abs(root.yPct - yPct) <= 8
+			);
+			if (sameRootIndex >= 0) {
+				const updatedRoots = [...roots];
+				updatedRoots[sameRootIndex] = {
+					...updatedRoots[sameRootIndex],
+					xPct,
+					yPct,
+					stage: rootStage,
+					createdAt: now
+				};
+				return { ...player, breakingGlassRoots: updatedRoots };
+			}
+			const nextRoot = {
+				id: `${playerId}-${now}-${roots.length}`,
+				xPct: Math.max(2, Math.min(98, xPct)),
+				yPct: Math.max(2, Math.min(98, yPct)),
+				stage: rootStage,
+				createdAt: now
+			};
+			return {
+				...player,
+				breakingGlassRoots: [...roots, nextRoot].slice(-20)
+			};
+		})
+	);
+	return rootStage;
 };
 
 export const COMMANDER_DAMAGE_SOURCE_SLOTS = 2;
@@ -1870,6 +1920,7 @@ export const resetLifeTotals = async (alreadyConfirmed: boolean) => {
 				...player,
 				lifeTotal: startingLifeTotal,
 				breakingGlassDamage: 0,
+				breakingGlassRoots: [],
 				tempLifeDiff: 0, // Reset tempLifeDiff to 0
 				poison: 0,
 				vanguard: null,

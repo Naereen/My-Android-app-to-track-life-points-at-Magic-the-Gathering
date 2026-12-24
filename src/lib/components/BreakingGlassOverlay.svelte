@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
+	import { recordPlayerBreakingGlassRoot } from '$lib/store/player';
 	import {
 		evictOldestCracks,
 		generateCrackImpact,
@@ -19,6 +20,7 @@
 	export let originXPct: number | null = null;
 	export let originYPct: number | null = null;
 	export let cumulativeDamage: number = 0;
+	export let roots: NonNullable<App.Player.Data['breakingGlassRoots']> = [];
 
 	let cracks: CrackImpact[] = [];
 	let previousLife: number = lifeTotal;
@@ -26,6 +28,7 @@
 	let previousCumulativeDamage: number = cumulativeDamage;
 	let initialized = false;
 	let sequence = 0;
+	let rootsSynced = false;
 	const fadeTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
 	const clearCracks = () => {
@@ -48,35 +51,69 @@
 			intensity,
 			stage
 		);
+		const rootStage = recordPlayerBreakingGlassRoot(
+			playerId,
+			impact.xPct,
+			impact.yPct,
+			impact.stage
+		);
+		const rootImpact =
+			rootStage === impact.stage
+				? impact
+				: generateCrackImpact(
+						playerId,
+						++sequence,
+						now,
+						impact.xPct,
+						impact.yPct,
+						Math.max(0.18, Math.min(1, 0.18 + (rootStage - 1) / 19)),
+						rootStage
+					);
 
 		if (mode === 'fade') {
 			for (const timer of fadeTimers.values()) clearTimeout(timer);
 			fadeTimers.clear();
-			cracks = [impact];
+			cracks = [rootImpact];
 			const timer = setTimeout(
 				() => {
-					cracks = cracks.filter((crack) => crack.id !== impact.id);
-					fadeTimers.delete(impact.id);
+					cracks = cracks.filter((crack) => crack.id !== rootImpact.id);
+					fadeTimers.delete(rootImpact.id);
 				},
-				700 + stage * 35
+				700 + rootImpact.stage * 35
 			);
-			fadeTimers.set(impact.id, timer);
+			fadeTimers.set(rootImpact.id, timer);
 		} else {
 			const last = cracks[cracks.length - 1];
 			const isSameImpact =
 				last &&
-				Math.abs(last.xPct - impact.xPct) <= 8 &&
-				Math.abs(last.yPct - impact.yPct) <= 8 &&
-				impact.stage >= last.stage;
+				Math.abs(last.xPct - rootImpact.xPct) <= 8 &&
+				Math.abs(last.yPct - rootImpact.yPct) <= 8 &&
+				rootImpact.stage >= last.stage;
 			cracks = isSameImpact
-				? [...cracks.slice(0, -1), impact]
-				: evictOldestCracks([...cracks, impact]);
+				? [...cracks.slice(0, -1), rootImpact]
+				: evictOldestCracks([...cracks, rootImpact]);
 		}
 	};
+
+	$: if (mode === 'accumulate' && !rootsSynced && roots.length > 0) {
+		cracks = roots.map((root, index) =>
+			generateCrackImpact(
+				playerId,
+				index,
+				root.createdAt,
+				root.xPct,
+				root.yPct,
+				Math.max(0.18, Math.min(1, 0.18 + (root.stage - 1) / 19)),
+				root.stage
+			)
+		);
+		rootsSynced = true;
+	}
 
 	$: {
 		if (cumulativeDamage === 0 && previousCumulativeDamage > 0) {
 			clearCracks();
+			rootsSynced = false;
 		}
 		if (!initialized) {
 			previousLife = lifeTotal;

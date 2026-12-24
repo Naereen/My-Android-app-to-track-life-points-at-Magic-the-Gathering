@@ -510,6 +510,7 @@
 		originXPct={damageOriginXPct}
 		originYPct={damageOriginYPct}
 		cumulativeDamage={$players[index].breakingGlassDamage ?? 0}
+		roots={$players[index].breakingGlassRoots ?? []}
 	/>
 	{#if isLifeDanger && !isDead}
 		<DangerFlames
