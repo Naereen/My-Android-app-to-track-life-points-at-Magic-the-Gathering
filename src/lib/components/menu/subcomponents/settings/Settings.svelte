@@ -75,7 +75,12 @@
 	import ToggleSwitch from '$lib/components/shared/toggleSwitch/ToggleSwitch.svelte';
 	import { achievements, wonAchievements } from '$lib/store/achievements';
 	import { Capacitor } from '@capacitor/core';
-	import { onMount } from 'svelte';
+	import { afterUpdate, onMount } from 'svelte';
+	import {
+		matchesSettingQuery,
+		splitHighlightSegments,
+		type SettingSearchMetadata
+	} from '$lib/utils/settingsSearch';
 
 	type RelayHealthStatus = 'idle' | 'testing' | 'ok' | 'ko';
 
@@ -920,6 +925,599 @@
 		{ code: 'el', label: 'Ελληνικά', emoji: '🇬🇷' }
 	];
 
+	let settingsSearchQuery = '';
+	let settingsMatchCount = -1;
+	let settingsSearchInput: HTMLInputElement | undefined;
+	let settingsContentNode: HTMLDivElement | undefined;
+	let runLiveSettingsSearch: ((query: string) => void) | undefined;
+
+	const handleSettingsSearchInput = (event: Event) => {
+		const target = event.currentTarget as HTMLInputElement;
+		settingsSearchQuery = target.value;
+		runLiveSettingsSearch?.(target.value);
+	};
+
+	interface RegisteredSetting extends SettingSearchMetadata {
+		id: string;
+	}
+
+	$: registeredSettings = [
+		{
+			id: 'players',
+			title: $_('players'),
+			description: $_('starting_life'),
+			category: $_('settings_section_game_config'),
+			keywords: ['joueurs', 'player', 'players', 'count', 'vie', 'life']
+		},
+		{
+			id: 'starting-life',
+			title: $_('starting_life'),
+			description: $_('starting_life_custom_label'),
+			category: $_('settings_section_game_config'),
+			keywords: ['life', 'vie', 'PV', 'starting', 'depart', 'départ', 'total']
+		},
+		{
+			id: 'layout-3',
+			title: $_('choose_3players_layout'),
+			category: $_('settings_section_game_config'),
+			keywords: ['layout', 'disposition', 'three', 'trois', '3']
+		},
+		{
+			id: 'layout-4',
+			title: $_('choose_4players_layout'),
+			category: $_('settings_section_game_config'),
+			keywords: ['layout', 'disposition', 'four', 'quatre', '4']
+		},
+		{
+			id: 'layout-5',
+			title: $_('choose_5players_layout'),
+			category: $_('settings_section_game_config'),
+			keywords: ['layout', 'disposition', 'five', 'cinq', '5']
+		},
+		{
+			id: 'layout-6',
+			title: $_('choose_6players_layout'),
+			category: $_('settings_section_game_config'),
+			keywords: ['layout', 'disposition', 'six', '6']
+		},
+		{
+			id: 'layout-8',
+			title: $_('choose_8players_layout'),
+			category: $_('settings_section_game_config'),
+			keywords: ['layout', 'disposition', 'eight', 'huit', '8']
+		},
+		{
+			id: 'fullscreen',
+			title: isFullscreen ? $_('exit_fullscreen') : $_('enter_fullscreen'),
+			category: $_('main_checkboxes_settings'),
+			keywords: ['fullscreen', 'screen', 'plein ecran', 'écran', 'display', 'affichage']
+		},
+		{
+			id: 'prevent-screen-sleep',
+			title: $_('prevent_screen_sleep'),
+			description: $_('prevent_screen_sleep_help'),
+			category: $_('main_checkboxes_settings'),
+			keywords: ['awake', 'ecran', 'screen', 'veille', 'sleep']
+		},
+		{
+			id: 'fun-messages',
+			title: $_('fun_messages_enabled'),
+			category: $_('main_checkboxes_settings'),
+			keywords: ['fun', 'messages', 'jokes', 'humour']
+		},
+		{
+			id: 'haptics',
+			title: $_('haptic_feedback'),
+			category: $_('main_checkboxes_settings'),
+			keywords: ['vibration', 'haptic']
+		},
+		{
+			id: 'sound',
+			title: $_('sound_effects'),
+			category: $_('main_checkboxes_settings'),
+			keywords: ['audio', 'sound', 'volume', 'son']
+		},
+		{
+			id: 'life-history',
+			title: $_('show_life_change_history'),
+			category: $_('main_checkboxes_settings'),
+			keywords: ['history', 'log', 'historique']
+		},
+		{
+			id: 'achievements',
+			title: $_('achievements'),
+			category: $_('main_checkboxes_settings'),
+			keywords: ['achievements', 'success', 'trophies', 'succès', 'trophees']
+		},
+		{
+			id: 'next-player',
+			title: $_('show_next_player_button'),
+			category: $_('main_optional_buttons_settings_title'),
+			keywords: ['next', 'turn', 'suivant', 'tour']
+		},
+		{
+			id: 'player-glow',
+			title: $_('enable_current_player_glow'),
+			category: $_('main_optional_buttons_settings_title'),
+			keywords: ['glow', 'highlight', 'current', 'actif', 'brillance']
+		},
+		{
+			id: 'resources',
+			title: $_('show_resources_button'),
+			category: $_('main_optional_buttons_settings_title'),
+			keywords: ['resources', 'mana', 'poison', 'energy', 'ressources']
+		},
+		{
+			id: 'randomizer',
+			title: $_('show_randomizer_button'),
+			category: $_('main_optional_buttons_settings_title'),
+			keywords: ['dice', 'coin', 'random', 'aleatoire', 'des']
+		},
+		{
+			id: 'emblem',
+			title: $_('show_emblem_menu_button'),
+			category: $_('main_optional_buttons_settings_title'),
+			keywords: ['emblem', 'dungeon', 'embleme', 'donjon']
+		},
+		{
+			id: 'game-history',
+			title: $_('show_game_history_menu_button'),
+			category: $_('main_optional_buttons_settings_title'),
+			keywords: ['history', 'game', 'historique', 'partie']
+		},
+		{
+			id: 'vanguard',
+			title: $_('show_vanguard_menu_button'),
+			category: $_('edh_variants_settings_title'),
+			keywords: ['vanguard', 'EDH', 'variant']
+		},
+		{
+			id: 'vanguard-mode',
+			title: $_('vanguard_mode_enabled'),
+			category: $_('edh_variants_settings_title'),
+			keywords: ['vanguard', 'EDH', 'new game', 'nouvelle partie']
+		},
+		{
+			id: 'vanguard-draft',
+			title: $_('vanguard_draft_three'),
+			category: $_('edh_variants_settings_title'),
+			keywords: ['vanguard', 'draft', 'three', 'trois', 'cards', 'cartes']
+		},
+		{
+			id: 'treachery',
+			title: $_('show_treachery_menu_button'),
+			category: $_('edh_variants_settings_title'),
+			keywords: ['treachery', 'shogun', 'trahison']
+		},
+		{
+			id: 'treachery-mode',
+			title: $_('treachery_mode_enabled'),
+			category: $_('edh_variants_settings_title'),
+			keywords: ['treachery', 'new game', 'nouvelle partie', 'trahison']
+		},
+		{
+			id: 'shogun',
+			title: $_('shogun_variant_enabled'),
+			category: $_('edh_variants_settings_title'),
+			keywords: ['shogun', 'treachery', 'simple', 'trahison']
+		},
+		{
+			id: 'bounty',
+			title: $_('bounty_mode_enabled'),
+			category: $_('edh_variants_settings_title'),
+			keywords: ['bounty', 'reward', 'prime', 'primes']
+		},
+		{
+			id: 'planechase',
+			title: $_('show_planechase_menu_button'),
+			category: $_('edh_variants_settings_title'),
+			keywords: ['planechase', 'planes', 'plan', 'plot']
+		},
+		{
+			id: 'archenemy',
+			title: $_('show_archenemy_menu_button'),
+			category: $_('edh_variants_settings_title'),
+			keywords: ['archenemy', 'scheme', 'complots']
+		},
+		{
+			id: 'global-timer',
+			title: $_('global_game_timer_enabled'),
+			description: $_('global_game_timer_enabled_help'),
+			category: $_('timers_settings_title'),
+			keywords: ['timer', 'clock', 'game', 'minuteur', 'partie']
+		},
+		{
+			id: 'global-timer-duration',
+			title: $_('global_game_timer_duration'),
+			category: $_('timers_settings_title'),
+			keywords: ['timer', 'clock', 'duration', 'minutes', 'global', 'minuteur', 'durée']
+		},
+		{
+			id: 'turn-timer',
+			title: $_('turn_timer_enabled'),
+			description: $_('turn_timer_enabled_help'),
+			category: $_('timers_settings_title'),
+			keywords: ['timer', 'turn', 'clock', 'tour', 'minuteur']
+		},
+		{
+			id: 'turn-timer-duration',
+			title: $_('turn_timer_duration'),
+			category: $_('timers_settings_title'),
+			keywords: ['timer', 'turn', 'duration', 'minutes', 'minuteur', 'tour', 'durée']
+		},
+		{
+			id: 'turn-timer-sound',
+			title: $_('turn_timer_sound'),
+			category: $_('timers_settings_title'),
+			keywords: ['timer', 'sound', 'timeout', 'alarm', 'minuteur', 'son']
+		},
+		{
+			id: 'scryfall',
+			title: $_('search_scryfall_button'),
+			category: $_('search_scryfall_title'),
+			keywords: ['card', 'search', 'carte', 'recherche']
+		},
+		{
+			id: 'sync',
+			title: $_('sync_mode_menu_button'),
+			category: $_('sync_mode_title'),
+			keywords: ['sync', 'P2P', 'players', 'relay', 'joueurs']
+		},
+		{
+			id: 'one-player',
+			title: $_('one_player_mode'),
+			description: $_('one_player_mode_help'),
+			category: $_('additional_checkboxes_settings'),
+			keywords: ['camera', 'single', 'solo', 'camera']
+		},
+		{
+			id: 'negative-life',
+			title: $_('allow_negative_life_global'),
+			category: $_('additional_checkboxes_settings'),
+			keywords: ['negative', 'life', 'points', 'negatif']
+		},
+		{
+			id: 'commander-damage',
+			title: $_('commander_drag_enabled'),
+			category: $_('additional_checkboxes_settings'),
+			keywords: ['commander', 'damage', 'drag', 'degats']
+		},
+		{
+			id: 'breaking-glass',
+			title: $_('breaking_glass_effect'),
+			category: $_('additional_checkboxes_settings'),
+			keywords: ['glass', 'crack', 'damage', 'ecran', 'verre', 'fissure']
+		},
+		{
+			id: 'breaking-glass-options',
+			title: $_('breaking_glass_mode'),
+			description: $_('breaking_glass_min_damage'),
+			category: $_('additional_checkboxes_settings'),
+			keywords: [
+				'glass',
+				'crack',
+				'fade',
+				'accumulate',
+				'minimum',
+				'damage',
+				'verre',
+				'fissure',
+				'dégâts'
+			]
+		},
+		{
+			id: 'roturier',
+			title: $_('enable_roturier_mode'),
+			category: $_('additional_checkboxes_settings'),
+			keywords: ['roturier', 'culture', 'harvest', 'récolte']
+		},
+		{
+			id: 'acorn',
+			title: $_('enable_acorn_mode'),
+			category: $_('additional_checkboxes_settings'),
+			keywords: ['acorn', 'counter', 'squirrel', 'ecureuil']
+		},
+		{
+			id: 'ticket',
+			title: $_('enable_ticket_mode'),
+			category: $_('additional_checkboxes_settings'),
+			keywords: ['ticket', 'counter', 'counter']
+		},
+		{
+			id: 'underline-digits',
+			title: $_('underline_six_and_nine'),
+			category: $_('additional_checkboxes_settings'),
+			keywords: ['underline', 'digits', 'numbers', '6', '8', '9', 'souligner', 'chiffres']
+		},
+		{
+			id: 'touch-before-start',
+			title: $_('touch_before_random_start'),
+			category: $_('additional_checkboxes_settings'),
+			keywords: ['touch', 'random', 'start', 'player', 'toucher', 'aléatoire', 'premier joueur']
+		},
+		{
+			id: 'weighted-start',
+			title: $_('starting_player_probabilities_enable'),
+			description: $_('starting_player_probabilities_caption'),
+			category: $_('starting_player_probabilities_title'),
+			keywords: ['starting', 'probability', 'chance', 'random', 'commence']
+		},
+		{
+			id: 'weighted-start-options',
+			title: $_('starting_player_probabilities_title'),
+			description: $_('starting_player_probabilities_help'),
+			category: $_('starting_player_probabilities_title'),
+			keywords: [
+				'starting',
+				'probability',
+				'weights',
+				'chance',
+				'percent',
+				'premier joueur',
+				'probabilités'
+			]
+		},
+		{
+			id: 'stream-info',
+			title: $_('stream_mode_title'),
+			description: $_('stream_mode_lan_doc'),
+			category: $_('stream_mode_title'),
+			keywords: ['stream', 'LAN', 'relay', 'documentation', 'network', 'reseau', 'réseau']
+		},
+		{
+			id: 'stream-enable',
+			title: $_('stream_mode_enable'),
+			description: $_('stream_mode_help'),
+			category: $_('stream_mode_title'),
+			keywords: ['stream', 'LAN', 'relay', 'network', 'reseau']
+		},
+		{
+			id: 'stream-config',
+			title: $_('stream_mode_server_url'),
+			description: $_('stream_mode_help'),
+			category: $_('stream_mode_title'),
+			keywords: ['stream', 'relay', 'server', 'URL', 'health', 'test', 'reseau', 'réseau']
+		},
+		...languages.map(
+			(lang) =>
+				({
+					id: `language-${lang.code}`,
+					title: lang.label,
+					description: $_('choose_your_language'),
+					category: $_('choose_your_language'),
+					keywords: ['language', 'locale', 'French', 'English', 'langue', lang.code]
+				}) satisfies RegisteredSetting
+		),
+		{
+			id: 'language-warning',
+			title: $_('choose_your_language'),
+			description: $_('i18n_ai_warning'),
+			category: $_('choose_your_language'),
+			keywords: ['language', 'translation', 'locale', 'warning', 'AI', 'langue', 'traduction']
+		},
+		{
+			id: 'about',
+			title: $_('about_title'),
+			description: [
+				$_('about_version'),
+				$_('about_author'),
+				$_('about_license'),
+				$_('about_documentation'),
+				$_('about_thanks')
+			].join(' '),
+			category: $_('about_title'),
+			keywords: ['about', 'version', 'author', 'license', 'documentation', 'GitHub', 'feedback']
+		},
+		{
+			id: 'reset',
+			title: $_('reset_local_storage'),
+			category: $_('about_title'),
+			keywords: ['reset', 'clear', 'storage', 'cache', 'reinitialiser']
+		}
+	] satisfies RegisteredSetting[];
+
+	const settingsCandidateSelector = '[data-setting-id]';
+	const settingsSectionSelector = 'h2[data-setting-section]';
+	const settingsHighlightName = 'settings-search-match';
+
+	const setSettingsSearchHidden = (element: HTMLElement, hidden: boolean) => {
+		element.hidden = hidden;
+		if (hidden) {
+			element.dataset.settingsSearchHidden = 'true';
+		} else {
+			delete element.dataset.settingsSearchHidden;
+		}
+	};
+
+	type HighlightsRegistry = {
+		delete: (name: string) => void;
+		set: (name: string, highlight: unknown) => void;
+	};
+
+	type HighlightConstructor = new (...ranges: Range[]) => unknown;
+
+	const getSettingsHighlightApi = () => {
+		const css = globalThis.CSS as (typeof CSS & { highlights?: HighlightsRegistry }) | undefined;
+		const HighlightApi = (
+			globalThis as typeof globalThis & {
+				Highlight?: HighlightConstructor;
+			}
+		).Highlight;
+
+		return {
+			highlights: css?.highlights,
+			HighlightApi
+		};
+	};
+
+	const clearSettingsHighlighting = () => {
+		getSettingsHighlightApi().highlights?.delete(settingsHighlightName);
+	};
+
+	const applySettingsHighlighting = (candidates: HTMLElement[], query: string) => {
+		clearSettingsHighlighting();
+		if (!query.trim()) return;
+
+		const { highlights, HighlightApi } = getSettingsHighlightApi();
+		if (!highlights || !HighlightApi) return;
+
+		const ranges: Range[] = [];
+		for (const candidate of candidates) {
+			const walker = document.createTreeWalker(candidate, NodeFilter.SHOW_TEXT);
+			while (walker.nextNode()) {
+				const textNode = walker.currentNode as Text;
+				let offset = 0;
+				for (const segment of splitHighlightSegments(textNode.textContent ?? '', query)) {
+					const end = offset + segment.text.length;
+					if (segment.match) {
+						const range = document.createRange();
+						range.setStart(textNode, offset);
+						range.setEnd(textNode, end);
+						ranges.push(range);
+					}
+					offset = end;
+				}
+			}
+		}
+
+		if (ranges.length > 0) {
+			highlights.set(settingsHighlightName, new HighlightApi(...ranges));
+		}
+	};
+
+	interface SettingsSearchActionOptions {
+		query: string;
+		registry: RegisteredSetting[];
+		input?: HTMLInputElement;
+		onMatchCount: (count: number) => void;
+	}
+
+	const updateSettingsSearch = (
+		node: HTMLElement,
+		options: SettingsSearchActionOptions,
+		liveQuery: string
+	) => {
+		const query = liveQuery;
+		const registry = options.registry;
+		const normalizedQuery = query.trim();
+		const registryById = new Map(registry.map((entry) => [entry.id, entry]));
+		const candidates = Array.from(node.querySelectorAll<HTMLElement>(settingsCandidateSelector));
+		const visibleCandidates: HTMLElement[] = [];
+		let matchCount = 0;
+
+		for (const candidate of candidates) {
+			const id = candidate.dataset.settingId;
+			const metadata = id ? registryById.get(id) : undefined;
+			if (!metadata && normalizedQuery) {
+				console.error(`Missing Settings search metadata for "${id ?? '(missing id)'}".`);
+			}
+			const liveMetadata: SettingSearchMetadata | undefined = metadata
+				? {
+						...metadata,
+						title: `${metadata.title} ${candidate.textContent?.trim() ?? ''}`,
+						description: metadata.description ?? ''
+					}
+				: undefined;
+			const matches = Boolean(
+				!normalizedQuery || (liveMetadata && matchesSettingQuery(liveMetadata, normalizedQuery))
+			);
+			setSettingsSearchHidden(candidate, !matches);
+			if (matches && normalizedQuery) {
+				matchCount += 1;
+				visibleCandidates.push(candidate);
+			}
+		}
+
+		for (const container of node.querySelectorAll<HTMLElement>('[data-settings-container]')) {
+			setSettingsSearchHidden(
+				container,
+				normalizedQuery.length > 0 &&
+					!Array.from(container.querySelectorAll<HTMLElement>(settingsCandidateSelector)).some(
+						(candidate) => !candidate.hidden
+					)
+			);
+		}
+
+		for (const divider of node.querySelectorAll<HTMLHRElement>('hr')) {
+			setSettingsSearchHidden(divider, normalizedQuery.length > 0);
+		}
+
+		for (const section of node.querySelectorAll<HTMLElement>(settingsSectionSelector)) {
+			if (!normalizedQuery) {
+				setSettingsSearchHidden(section, false);
+				continue;
+			}
+
+			let sectionMatch = false;
+			let sibling = section.nextElementSibling;
+			while (
+				sibling &&
+				!(sibling instanceof HTMLElement && sibling.matches(settingsSectionSelector))
+			) {
+				if (
+					(sibling instanceof HTMLElement &&
+						sibling.matches(settingsCandidateSelector) &&
+						!sibling.hidden) ||
+					Array.from(sibling.querySelectorAll<HTMLElement>(settingsCandidateSelector)).some(
+						(candidate) => !candidate.hidden
+					)
+				) {
+					sectionMatch = true;
+					break;
+				}
+				sibling = sibling.nextElementSibling;
+			}
+			setSettingsSearchHidden(section, !sectionMatch);
+		}
+
+		applySettingsHighlighting(visibleCandidates, normalizedQuery);
+		options.onMatchCount(normalizedQuery ? matchCount : -1);
+	};
+
+	const settingsSearchAction = (
+		node: HTMLElement,
+		initial: SettingsSearchActionOptions
+	): {
+		update: (options: SettingsSearchActionOptions) => void;
+		destroy: () => void;
+	} => {
+		let options = initial;
+		const apply = (query = options.input?.value ?? options.query) => {
+			updateSettingsSearch(node, options, query);
+		};
+
+		runLiveSettingsSearch = apply;
+		apply();
+
+		return {
+			update(next) {
+				options = next;
+				apply();
+			},
+			destroy() {
+				if (runLiveSettingsSearch === apply) {
+					runLiveSettingsSearch = undefined;
+				}
+				clearSettingsHighlighting();
+			}
+		};
+	};
+
+	$: settingsSearchActionOptions = {
+		query: settingsSearchQuery,
+		registry: registeredSettings,
+		input: settingsSearchInput,
+		onMatchCount: (count: number) => {
+			settingsMatchCount = count;
+		}
+	} satisfies SettingsSearchActionOptions;
+
+	afterUpdate(() => {
+		if (settingsSearchInput) {
+			runLiveSettingsSearch?.(settingsSearchInput.value);
+		}
+	});
+
 	$: documentationUrl = getDocumentationUrl($appSettings.locale);
 
 	/**
@@ -954,42 +1552,85 @@
 			class="text-white absolute left-0 pl-4"><Arrow /></button
 		>
 		<span class="text-white text-center" style="font-size: 2rem;">🛠️ {$_('settings')}</span>
+		<div class="mt-3 w-full max-w-lg">
+			<label class="relative block">
+				<span
+					class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+					aria-hidden="true"
+				>
+					<svg
+						width="18"
+						height="18"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+					>
+						<circle cx="11" cy="11" r="7"></circle>
+						<path d="m20 20-4-4"></path>
+					</svg>
+				</span>
+				<input
+					type="search"
+					class="settings-search-input w-full rounded-xl border border-gray-600 bg-gray-900 py-2.5 pl-10 pr-10 text-left text-base text-white placeholder-gray-400 outline-none focus:border-blue-400"
+					placeholder={$_('settings_search_placeholder')}
+					aria-label={$_('settings_search_placeholder')}
+					bind:this={settingsSearchInput}
+					bind:value={settingsSearchQuery}
+					on:input={handleSettingsSearchInput}
+					on:keydown={(event) => {
+						if (event.key === 'Escape' && settingsSearchQuery.length > 0) {
+							event.preventDefault();
+							event.stopPropagation();
+							settingsSearchQuery = '';
+						}
+					}}
+				/>
+				{#if settingsSearchQuery.length > 0}
+					<button
+						type="button"
+						class="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-xl leading-none text-gray-300 hover:bg-gray-700"
+						aria-label={$_('settings_search_clear_aria')}
+						on:click={() => (settingsSearchQuery = '')}
+					>
+						×
+					</button>
+				{/if}
+			</label>
+		</div>
 	</div>
 
-	<!-- Disabled for now -->
-	{#if false && achievements.length > 0}
-		<div class="w-full text-white flex flex-col">
-			<div class="px-4 py-3 text-center text-gray-300 space-y-1">
-				<div class="text-sm">
-					<button
-						class="bg-yellow-800 hover:bg-yellow-700 text-white px-6 py-2 rounded-full text-sm font-medium"
-						on:click={openAchievementsModal}
-					>
-						🏆 {$_('achievements')} ({$wonAchievements.length}/{achievements.length})
-					</button>
-					<br />
-					<a
-						class="text-blue-400 underline text-sm"
-						href={documentationUrl}
-						target="_blank"
-						rel="noreferrer"
-					>
-						{$_('about_documentation')}
-					</a>
+	<div
+		bind:this={settingsContentNode}
+		use:settingsSearchAction={settingsSearchActionOptions}
+		class="w-full text-white flex flex-col"
+	>
+		{#if settingsSearchQuery.trim().length > 0 && settingsMatchCount === 0}
+			<div class="mx-4 mt-4 rounded-xl border border-gray-700 bg-gray-900 px-4 py-5 text-center">
+				<div class="text-sm text-gray-300">
+					{$_('settings_search_empty')} « {settingsSearchQuery.trim()} »
 				</div>
+				<button
+					type="button"
+					class="mt-3 rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500"
+					on:click={() => (settingsSearchQuery = '')}
+				>
+					{$_('settings_search_clear')}
+				</button>
 			</div>
-		</div>
-	{/if}
+		{/if}
 
-	<div class="w-full text-white flex flex-col">
 		<!-- ── Game Configuration ──────────────────────────────────────────── -->
-		<h2 class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
+		<h2
+			data-setting-section="game-config"
+			class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1"
+		>
 			{$_('settings_section_game_config') || 'Game Configuration'}
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
 
 		<!-- Player Count -->
-		<div class="px-4 pt-3 pb-2 text-center">
+		<div data-setting-id="players" class="px-4 pt-3 pb-2 text-center">
 			<div class="text-base font-semibold text-gray-200 mb-2">{$_('players')}</div>
 			<div class="grid grid-cols-4 justify-items-center gap-2 mb-2">
 				{#each [1, 2, 3, 4] as playerCount}
@@ -1017,7 +1658,7 @@
 
 		<!-- Layout picker (shown only when relevant) -->
 		{#if $appSettings.playerCount === 3}
-			<div class="px-4 pb-3">
+			<div data-setting-id="layout-3" class="px-4 pb-3">
 				<div class="flex gap-3 justify-center">
 					<div class="text-sm text-gray-400 mb-2">
 						{$_('choose_3players_layout')}
@@ -1059,7 +1700,7 @@
 		{/if}
 
 		{#if $appSettings.playerCount === 4}
-			<div class="px-4 pb-3">
+			<div data-setting-id="layout-4" class="px-4 pb-3">
 				<div class="flex gap-3 justify-center">
 					<div class="text-sm text-gray-400 mb-2">{$_('choose_4players_layout')}</div>
 				</div>
@@ -1099,7 +1740,7 @@
 		{/if}
 
 		{#if $appSettings.playerCount === 5}
-			<div class="px-4 pb-3">
+			<div data-setting-id="layout-5" class="px-4 pb-3">
 				<div class="flex gap-3 justify-center">
 					<div class="text-sm text-gray-400 mb-2">{$_('choose_5players_layout')}</div>
 				</div>
@@ -1147,7 +1788,7 @@
 		{/if}
 
 		{#if $appSettings.playerCount === 6}
-			<div class="px-4 pb-3">
+			<div data-setting-id="layout-6" class="px-4 pb-3">
 				<div class="flex gap-3 justify-center">
 					<div class="text-sm text-gray-400 mb-2">{$_('choose_6players_layout')}</div>
 				</div>
@@ -1184,7 +1825,7 @@
 		{/if}
 
 		{#if $appSettings.playerCount === 8}
-			<div class="px-4 pb-3">
+			<div data-setting-id="layout-8" class="px-4 pb-3">
 				<div class="flex gap-3 justify-center">
 					<div class="text-sm text-gray-400 mb-2">{$_('choose_8players_layout')}</div>
 				</div>
@@ -1223,7 +1864,7 @@
 		{/if}
 
 		<!-- Starting Life Total -->
-		<div class="px-4 pb-3 text-center">
+		<div data-setting-id="starting-life" class="px-4 pb-3 text-center">
 			<div class="text-base font-semibold text-gray-200 mb-2">{$_('starting_life')}</div>
 			<div class="flex flex-row justify-center gap-2 flex-wrap mt-1">
 				{#each [20, 25, 30, 40, 'custom'] as lifeTotal}
@@ -1289,17 +1930,21 @@
 		</div>
 
 		<!-- ── Main Options ────────────────────────────────────────────────── -->
-		<h2 class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
+		<h2
+			data-setting-section="main-options"
+			class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1"
+		>
 			{$_('main_checkboxes_settings')}
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
 
 		{#if showFullscreenButton}
 			<div
+				data-setting-id="fullscreen"
 				class="flex w-full cursor-pointer items-center justify-between px-4 py-3 text-left text-white"
 			>
 				<span class="flex items-center gap-3 text-base font-medium">
-					<span class="text-xl">{isFullscreen ? 'x' : '⛶'}</span>
+					{isFullscreen ? 'x' : '⛶'}
 					{isFullscreen
 						? $_('exit_fullscreen') || 'Exit fullscreen'
 						: $_('enter_fullscreen') || 'Enter fullscreen'}
@@ -1313,7 +1958,10 @@
 			<hr class="border-gray-800 mx-4" />
 		{/if}
 
-		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div
+			data-setting-id="prevent-screen-sleep"
+			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+		>
 			<span class="text-base font-medium"
 				>🔆 {$_('prevent_screen_sleep') || 'Prevent screen sleep'}</span
 			>
@@ -1324,7 +1972,10 @@
 		</div>
 		<hr class="border-gray-800 mx-4" />
 
-		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div
+			data-setting-id="fun-messages"
+			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+		>
 			<span class="text-base font-medium"
 				>🗯️ {$_('fun_messages_enabled') || 'Fun game messages'}</span
 			>
@@ -1332,13 +1983,19 @@
 		</div>
 		<hr class="border-gray-800 mx-4" />
 
-		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div
+			data-setting-id="haptics"
+			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+		>
 			<span class="text-base font-medium">{$_('haptic_feedback') || 'Enable haptic feedback'}</span>
 			<ToggleSwitch checked={$appSettings.hapticsEnabled} on:change={handleHapticsChange} />
 		</div>
 		<hr class="border-gray-800 mx-4" />
 
-		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div
+			data-setting-id="sound"
+			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+		>
 			<span class="text-base font-medium">{$_('sound_effects') || 'Sound effects'}</span>
 			<ToggleSwitch
 				checked={$appSettings.soundEffectsEnabled}
@@ -1347,7 +2004,10 @@
 		</div>
 		<hr class="border-gray-800 mx-4" />
 
-		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div
+			data-setting-id="life-history"
+			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+		>
 			<span class="text-base font-medium"
 				>📜 {$_('show_life_change_history') || 'Show life change history'}</span
 			>
@@ -1358,7 +2018,7 @@
 			/>
 		</div>
 
-		<div class="px-4 py-3 text-center text-gray-300 space-y-1">
+		<div data-setting-id="achievements" class="px-4 py-3 text-center text-gray-300 space-y-1">
 			<div class="text-sm">
 				<button
 					class="bg-yellow-800 hover:bg-yellow-700 text-white px-6 py-2 rounded-full text-sm font-medium"
@@ -1372,12 +2032,18 @@
 		<hr class="border-gray-800 mx-4" />
 
 		<!-- ── Main Optional Buttons ───────────────────────────────────────── -->
-		<h2 class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
+		<h2
+			data-setting-section="optional-buttons"
+			class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1"
+		>
 			{$_('main_optional_buttons_settings_title') || 'Main optional buttons'}
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
 
-		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div
+			data-setting-id="next-player"
+			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+		>
 			<span class="text-base font-medium"
 				>🔂 {$_('show_next_player_button') || 'Show next-player button'}</span
 			>
@@ -1389,6 +2055,7 @@
 		<hr class="border-gray-800 mx-4" />
 
 		<div
+			data-setting-id="player-glow"
 			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
 			class:opacity-40={!$appSettings.showNextPlayerButton}
 		>
@@ -1403,7 +2070,10 @@
 		</div>
 		<hr class="border-gray-800 mx-4" />
 
-		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div
+			data-setting-id="resources"
+			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+		>
 			<span class="text-base font-medium"
 				>⚡ {$_('show_resources_button') || 'Show resources button'}</span
 			>
@@ -1414,7 +2084,10 @@
 		</div>
 		<hr class="border-gray-800 mx-4" />
 
-		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div
+			data-setting-id="randomizer"
+			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+		>
 			<span class="text-base font-medium"
 				>{$_('show_randomizer_button') || 'Show randomizer button'}</span
 			>
@@ -1425,7 +2098,10 @@
 		</div>
 		<hr class="border-gray-800 mx-4" />
 
-		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div
+			data-setting-id="emblem"
+			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+		>
 			<span class="text-base font-medium"
 				>🗺️ {$_('show_emblem_menu_button') || 'Show emblem & dungeon button'}</span
 			>
@@ -1433,7 +2109,10 @@
 		</div>
 		<hr class="border-gray-800 mx-4" />
 
-		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div
+			data-setting-id="game-history"
+			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+		>
 			<span class="text-base font-medium"
 				>📊 {$_('show_game_history_menu_button') || 'Show game history button'}</span
 			>
@@ -1444,12 +2123,18 @@
 		</div>
 
 		<!-- ── EDH Variants ────────────────────────────────────────────────── -->
-		<h2 class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
+		<h2
+			data-setting-section="edh-variants"
+			class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1"
+		>
 			{$_('edh_variants_settings_title') || 'EDH variants (experimental)'}
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
 
-		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div
+			data-setting-id="vanguard"
+			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+		>
 			<span class="text-base font-medium"
 				>🛡️ {$_('show_vanguard_menu_button') || 'Show Vanguard menu'}</span
 			>
@@ -1461,7 +2146,10 @@
 
 		{#if $appSettings.showVanguardMenu}
 			<hr class="border-gray-800 mx-4" />
-			<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+			<div
+				data-setting-id="vanguard-mode"
+				class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+			>
 				<div>
 					<div class="text-base font-medium">
 						{$_('vanguard_mode_enabled') || 'Enable Vanguard on new game'}
@@ -1475,7 +2163,10 @@
 
 			{#if $appSettings.vanguardModeEnabled}
 				<hr class="border-gray-800 mx-4" />
-				<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+				<div
+					data-setting-id="vanguard-draft"
+					class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+				>
 					<div>
 						<div class="text-base font-medium">
 							{$_('vanguard_draft_three') || 'Draft 3 Vanguard cards then keep one'}
@@ -1491,7 +2182,10 @@
 
 		<hr class="border-gray-800 mx-4" />
 
-		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div
+			data-setting-id="treachery"
+			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+		>
 			<span class="text-base font-medium"
 				>🎭 {$_('show_treachery_menu_button') || 'Show Treachery menu'}</span
 			>
@@ -1503,7 +2197,10 @@
 
 		{#if $appSettings.showTreacheryMenu}
 			<hr class="border-gray-800 mx-4" />
-			<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+			<div
+				data-setting-id="treachery-mode"
+				class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+			>
 				<div>
 					<div class="text-base font-medium">
 						{$_('treachery_mode_enabled') || 'Enable Treachery on new game'}
@@ -1517,7 +2214,10 @@
 
 			{#if $appSettings.treacheryModeEnabled}
 				<hr class="border-gray-800 mx-4" />
-				<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+				<div
+					data-setting-id="shogun"
+					class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+				>
 					<div>
 						<div class="text-base font-medium">
 							{$_('shogun_variant_enabled') || 'Enable Shogun variant (simpler)'}
@@ -1533,7 +2233,10 @@
 
 		<hr class="border-gray-800 mx-4" />
 
-		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div
+			data-setting-id="bounty"
+			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+		>
 			<span class="text-base font-medium">{$_('bounty_mode_enabled') || 'Enable Bounty mode'}</span>
 			<ToggleSwitch
 				checked={$appSettings.bountyModeEnabled || $appSettings.showBountyMenu}
@@ -1542,7 +2245,10 @@
 		</div>
 		<hr class="border-gray-800 mx-4" />
 
-		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div
+			data-setting-id="planechase"
+			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+		>
 			<span class="text-base font-medium"
 				>{$_('show_planechase_menu_button') || 'Show Planechase menu'}</span
 			>
@@ -1553,7 +2259,10 @@
 		</div>
 		<hr class="border-gray-800 mx-4" />
 
-		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div
+			data-setting-id="archenemy"
+			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+		>
 			<span class="text-base font-medium"
 				>{$_('show_archenemy_menu_button') || 'Show Archenemy menu'}</span
 			>
@@ -1564,12 +2273,18 @@
 		</div>
 
 		<!-- ── Timers ──────────────────────────────────────────────────────── -->
-		<h2 class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
+		<h2
+			data-setting-section="timers"
+			class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1"
+		>
 			{$_('timers_settings_title') || 'Timers'}
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
 
-		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div
+			data-setting-id="global-timer"
+			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+		>
 			<div class="flex-1 pr-4">
 				<div class="text-base font-medium">
 					⏱️ {$_('global_game_timer_enabled') || 'Enable global game timer'}
@@ -1587,7 +2302,10 @@
 
 		{#if $appSettings.globalGameTimerEnabled}
 			<hr class="border-gray-800 mx-4" />
-			<div class="flex items-center justify-between px-4 py-3 w-full">
+			<div
+				data-setting-id="global-timer-duration"
+				class="flex items-center justify-between px-4 py-3 w-full"
+			>
 				<span class="text-base font-medium"
 					>{$_('global_game_timer_duration') || 'Duration (minutes)'}</span
 				>
@@ -1605,7 +2323,10 @@
 
 		<hr class="border-gray-800 mx-4" />
 
-		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div
+			data-setting-id="turn-timer"
+			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+		>
 			<div class="flex-1 pr-4">
 				<div class="text-base font-medium">
 					⏳ {$_('turn_timer_enabled') || 'Enable per-turn timer'}
@@ -1622,7 +2343,10 @@
 
 		{#if $appSettings.turnTimerEnabled}
 			<hr class="border-gray-800 mx-4" />
-			<div class="flex items-center justify-between px-4 py-3 w-full">
+			<div
+				data-setting-id="turn-timer-duration"
+				class="flex items-center justify-between px-4 py-3 w-full"
+			>
 				<span class="text-base font-medium"
 					>{$_('turn_timer_duration') || 'Turn duration (minutes)'}</span
 				>
@@ -1637,7 +2361,10 @@
 				/>
 			</div>
 			<hr class="border-gray-800 mx-4" />
-			<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+			<div
+				data-setting-id="turn-timer-sound"
+				class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+			>
 				<span class="text-base font-medium"
 					>🔔 {$_('turn_timer_sound') || 'Play sound on timeout'}</span
 				>
@@ -1649,11 +2376,14 @@
 		{/if}
 
 		<!-- ── Card Search ─────────────────────────────────────────────────── -->
-		<h2 class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
+		<h2
+			data-setting-section="card-search"
+			class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1"
+		>
 			{$_('search_scryfall_title') || 'Card Search'}
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
-		<div class="px-4 py-3">
+		<div data-setting-id="scryfall" class="px-4 py-3">
 			<button
 				class="w-full flex items-center gap-3 bg-gray-800 hover:bg-gray-700 text-white rounded-xl px-4 py-3 transition-colors"
 				on:click={() => {
@@ -1671,11 +2401,14 @@
 		</div>
 
 		<!-- ── Sync Mode ───────────────────────────────────────────────────── -->
-		<h2 class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
+		<h2
+			data-setting-section="sync"
+			class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1"
+		>
 			{$_('sync_mode_title') || 'Sync Mode'}
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
-		<div class="px-4 py-3">
+		<div data-setting-id="sync" class="px-4 py-3">
 			<button
 				class="w-full flex items-center gap-3 bg-gray-800 hover:bg-gray-700 text-white rounded-xl px-4 py-3 transition-colors"
 				on:click={() => {
@@ -1693,12 +2426,18 @@
 		</div>
 
 		<!-- ── Additional Options ──────────────────────────────────────────── -->
-		<h2 class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
+		<h2
+			data-setting-section="additional-options"
+			class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1"
+		>
 			{$_('additional_checkboxes_settings')}
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
 
-		<div class="flex w-full cursor-pointer items-center justify-between px-4 py-3">
+		<div
+			data-setting-id="one-player"
+			class="flex w-full cursor-pointer items-center justify-between px-4 py-3"
+		>
 			<div class="flex-1 pr-4">
 				<div class="text-base font-medium">👤 {$_('one_player_mode') || 'One player mode'}</div>
 				<div class="mt-0.5 text-xs text-gray-400">
@@ -1714,7 +2453,10 @@
 		</div>
 		<hr class="border-gray-800 mx-4" />
 
-		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div
+			data-setting-id="negative-life"
+			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+		>
 			<span class="text-base font-medium"
 				>➖ {$_('allow_negative_life_global') || 'Allow negative life (global)'}</span
 			>
@@ -1722,7 +2464,10 @@
 		</div>
 		<hr class="border-gray-800 mx-4" />
 
-		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div
+			data-setting-id="commander-damage"
+			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+		>
 			<span class="text-base font-medium"
 				>⚔️ {$_('commander_drag_enabled') || 'Drag to deal Commander damage'}</span
 			>
@@ -1733,7 +2478,10 @@
 		</div>
 		<hr class="border-gray-800 mx-4" />
 
-		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div
+			data-setting-id="breaking-glass"
+			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+		>
 			<span class="text-base font-medium"
 				>🪟 {$_('breaking_glass_effect') || 'Breaking glass effect on damage'} (experimental!)</span
 			>
@@ -1743,7 +2491,7 @@
 			/>
 		</div>
 		{#if $appSettings.breakingGlassEffect}
-			<div class="px-4 pb-3 space-y-3">
+			<div data-setting-id="breaking-glass-options" class="px-4 pb-3 space-y-3">
 				<label class="flex items-center justify-between gap-4 text-sm text-gray-200">
 					<span>{$_('breaking_glass_mode') || 'Crack behavior'}</span>
 					<select
@@ -1773,7 +2521,10 @@
 		{/if}
 		<hr class="border-gray-800 mx-4" />
 
-		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div
+			data-setting-id="roturier"
+			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+		>
 			<span class="text-base font-medium inline-flex items-center gap-1.5">
 				<span aria-hidden="true">🌾</span>
 				{$_('enable_roturier_mode') || 'Enable Roturier mode'}
@@ -1785,7 +2536,10 @@
 		</div>
 		<hr class="border-gray-800 mx-4" />
 
-		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div
+			data-setting-id="acorn"
+			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+		>
 			<span class="text-base font-medium inline-flex items-center gap-1.5">
 				<Acorn />
 				{$_('enable_acorn_mode') || 'Enable Acorn counter'}
@@ -1797,7 +2551,10 @@
 		</div>
 		<hr class="border-gray-800 mx-4" />
 
-		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div
+			data-setting-id="ticket"
+			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+		>
 			<span class="text-base font-medium inline-flex items-center gap-1.5">
 				<Ticket />
 				{$_('enable_ticket_mode') || 'Enable Ticket counter'}
@@ -1809,7 +2566,10 @@
 		</div>
 		<hr class="border-gray-800 mx-4" />
 
-		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div
+			data-setting-id="underline-digits"
+			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+		>
 			<span class="text-base font-medium"
 				>{$_('underline_six_and_nine') || 'Underline digits 6, 8 and 9'}</span
 			>
@@ -1820,7 +2580,10 @@
 		</div>
 		<hr class="border-gray-800 mx-4" />
 
-		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div
+			data-setting-id="touch-before-start"
+			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+		>
 			<div class="flex-1 pr-4">
 				<div class="text-base font-medium">
 					👇🏻 {$_('touch_before_random_start')}
@@ -1833,12 +2596,18 @@
 		</div>
 
 		<!-- ── Starting Player Probabilities ──────────────────────────────── -->
-		<h2 class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
+		<h2
+			data-setting-section="starting-probabilities"
+			class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1"
+		>
 			{$_('starting_player_probabilities_title') || 'Starting Player Probabilities'}
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
 
-		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div
+			data-setting-id="weighted-start"
+			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+		>
 			<div class="flex-1 pr-4">
 				<div class="text-base font-medium">
 					🎰 {$_('starting_player_probabilities_enable') || 'Custom starting probabilities'}
@@ -1854,7 +2623,7 @@
 			/>
 		</div>
 		{#if $appSettings.useWeightedStartingPlayer}
-			<div class="px-4 pb-3">
+			<div data-setting-id="weighted-start-options" class="px-4 pb-3">
 				<div class="text-xs text-gray-400 mb-3">
 					{$_('starting_player_probabilities_help') ||
 						'Values are weights — they do not need to sum to 100.'}
@@ -1900,11 +2669,14 @@
 		{/if}
 
 		<!-- ── Stream Mode ─────────────────────────────────────────────────── -->
-		<h2 class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
+		<h2
+			data-setting-section="stream"
+			class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1"
+		>
 			{$_('stream_mode_title') || 'Stream Mode (LAN relay)'}
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
-		<div class="px-4 pb-2 text-xs text-gray-400">
+		<div data-setting-id="stream-info" class="px-4 pb-2 text-xs text-gray-400">
 			{$_('stream_mode_lan_doc') ||
 				'LAN streaming mode: start a local relay on your network, then use its URL below.'}
 			<a
@@ -1917,7 +2689,10 @@
 			</a>
 		</div>
 
-		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+		<div
+			data-setting-id="stream-enable"
+			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+		>
 			<span class="text-base font-medium"
 				>📡 {$_('stream_mode_enable') || 'Enable stream mode'}</span
 			>
@@ -1925,7 +2700,7 @@
 		</div>
 
 		{#if $appSettings.isStreamMode}
-			<div class="px-4 pb-4">
+			<div data-setting-id="stream-config" class="px-4 pb-4">
 				<div class="text-xs text-gray-400 mb-2">
 					{$_('stream_mode_help') || 'Use the local relay URL, e.g. http://192.168.1.113:8787'}
 				</div>
@@ -1982,14 +2757,18 @@
 		{/if}
 
 		<!-- ── Language ────────────────────────────────────────────────────── -->
-		<h2 class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
+		<h2
+			data-setting-section="language"
+			class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1"
+		>
 			{$_('choose_your_language')}
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
 
-		<div class="px-4 py-3 grid grid-cols-3 gap-2">
+		<div data-settings-container class="px-4 py-3 grid grid-cols-3 gap-2">
 			{#each languages as lang}
 				<button
+					data-setting-id={`language-${lang.code}`}
 					class="px-2 py-2 rounded-xl text-sm font-medium border transition-colors"
 					class:bg-blue-600={$appSettings.locale === lang.code}
 					class:border-blue-500={$appSettings.locale === lang.code}
@@ -2005,17 +2784,20 @@
 			{/each}
 		</div>
 
-		<div class="px-4 pb-3 text-xs text-yellow-400 italic">
+		<div data-setting-id="language-warning" class="px-4 pb-3 text-xs text-yellow-400 italic">
 			{$_('i18n_ai_warning')}
 		</div>
 
 		<!-- ── Reset & About ──────────────────────────────────────────────── -->
-		<h2 class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
+		<h2
+			data-setting-section="about-reset"
+			class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1"
+		>
 			{$_('about_title')}
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
 
-		<div class="px-4 py-3 text-center text-gray-300 space-y-1">
+		<div data-setting-id="about" class="px-4 py-3 text-center text-gray-300 space-y-1">
 			<div class="text-sm">
 				<button
 					class="bg-yellow-800 hover:bg-yellow-700 text-white px-6 py-2 rounded-full text-sm font-medium"
@@ -2080,7 +2862,7 @@
 
 		<hr class="border-gray-700 mx-4 mt-2 mb-3" />
 
-		<div class="flex flex-col items-center gap-3 px-4 pb-8">
+		<div data-setting-id="reset" class="flex flex-col items-center gap-3 px-4 pb-8">
 			<button
 				class="bg-red-900 hover:bg-red-800 text-white px-6 py-2 rounded-full text-sm font-medium"
 				on:click={resetLocalStorage}

@@ -2,6 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
+::highlight(settings-search-match) {
+	background: #fde68a;
+	color: #111827;
+}
+
+[data-settings-search-hidden='true'] {
+	display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.settings-search-input,
+	.settings-search-input * {
+		scroll-behavior: auto;
+		transition: none !important;
+		animation: none !important;
+	}
+}
+
 @layer base {
 	input[type='number']::-webkit-inner-spin-button,
 	input[type='number']::-webkit-outer-spin-button {
