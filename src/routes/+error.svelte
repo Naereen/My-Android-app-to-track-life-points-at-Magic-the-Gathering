@@ -44,16 +44,52 @@
 	};
 </script>
 
-<div class="p-6 text-white bg-neutral-900 min-h-screen">
-	<h1 class="text-2xl font-bold text-red-400">{$_('error_title')} {page.status}</h1>
-	<pre class="mt-4 p-3 bg-black/60 rounded text-xs whitespace-pre-wrap break-all">
-    {page.error?.message ?? $_('error_unknown')}
-  </pre>
-	<button
-		class="mt-6 px-4 py-2 rounded bg-blue-600"
-		disabled={clearing}
-		on:click={clearCacheAndReload}
+<div class="flex min-h-screen w-full items-center justify-center bg-neutral-950 p-5 text-white">
+	<section
+		class="w-full max-w-md rounded-2xl border border-white/10 bg-neutral-900 p-6 shadow-2xl"
+		aria-labelledby="error-heading"
 	>
-		{clearing ? $_('error_clearing') : $_('error_clear_cache_reload')}
-	</button>
+		<div
+			class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-400/15 text-2xl font-bold text-amber-300"
+			aria-hidden="true"
+		>
+			!
+		</div>
+
+		<h1 id="error-heading" class="mt-4 text-center text-2xl font-bold">
+			{$_('error_heading')} <span class="text-amber-300">{page.status}</span>
+		</h1>
+		<p class="mt-3 text-center text-sm leading-6 text-neutral-300">
+			{$_('error_description')}
+		</p>
+
+		<button
+			class="mt-5 w-full rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-500 disabled:cursor-wait disabled:opacity-70"
+			disabled={clearing}
+			on:click={clearCacheAndReload}
+		>
+			{clearing ? $_('error_clearing') : $_('error_clear_cache_reload')}
+		</button>
+
+		<details class="mt-5 rounded-xl border border-white/10 bg-black/30 p-3">
+			<summary class="cursor-pointer text-sm font-medium text-neutral-300">
+				{$_('error_technical_details')}
+			</summary>
+			<pre class="mt-3 whitespace-pre-wrap break-all text-xs text-neutral-400">
+				{page.error?.message ?? $_('error_unknown')}
+			</pre>
+		</details>
+
+		<p class="mt-5 text-center text-sm text-neutral-400">
+			{$_('error_issue_prompt')}
+			<a
+				class="font-semibold text-blue-400 underline decoration-blue-400/50 underline-offset-4 hover:text-blue-300"
+				href="https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/issues/201"
+				target="_blank"
+				rel="noreferrer"
+			>
+				{$_('error_issue_link')}
+			</a>
+		</p>
+	</section>
 </div>
