@@ -21,7 +21,10 @@ import {
 	setFunMessagesEnabled,
 	setOnePlayerMode,
 	setCommanderDragEnabled,
-	setShowLifeChangeHistory
+	setShowLifeChangeHistory,
+	setBreakingGlassEffect,
+	setBreakingGlassMode,
+	setBreakingGlassMinDamage
 } from './appSettings';
 
 const defaultSettings = structuredClone(get(appSettings));
@@ -56,6 +59,24 @@ describe('app settings defaults', () => {
 		expect(get(appSettings).commanderDragEnabled).toBe(false);
 		setCommanderDragEnabled(true);
 		expect(get(appSettings).commanderDragEnabled).toBe(true);
+	});
+
+	it('keeps the breaking glass effect opt-in and safely configurable', () => {
+		expect(get(appSettings)).toMatchObject({
+			breakingGlassEffect: false,
+			breakingGlassMode: 'fade',
+			breakingGlassMinDamage: 2
+		});
+
+		setBreakingGlassEffect(true);
+		setBreakingGlassMode('accumulate');
+		setBreakingGlassMinDamage(7);
+
+		expect(get(appSettings)).toMatchObject({
+			breakingGlassEffect: true,
+			breakingGlassMode: 'accumulate',
+			breakingGlassMinDamage: 7
+		});
 	});
 });
 

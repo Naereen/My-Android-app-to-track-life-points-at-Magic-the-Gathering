@@ -99,6 +99,12 @@ interface AppSettings {
 	startingPlayerProbabilities: number[];
 	// underline 6, 8 and 9 in life totals and life-change diffs for readability
 	underlineSixAndNine: boolean;
+	// Lotus-style crack overlay on life loss
+	breakingGlassEffect: boolean;
+	// keep cracks briefly visible or accumulate until reset
+	breakingGlassMode: 'fade' | 'accumulate';
+	// minimum life loss that creates an impact
+	breakingGlassMinDamage: number;
 }
 
 const MAX_PLAYER_SLOTS = 8;
@@ -169,6 +175,10 @@ export const appSettings: Writable<AppSettings> = persist('appSettings', {
 	showLifeChangeHistory: false,
 	// underline 6, 8 and 9 in life totals and life-change diffs for readability
 	underlineSixAndNine: true,
+	// opt-in visual effect; legacy saved settings are migrated by persist defaults
+	breakingGlassEffect: false,
+	breakingGlassMode: 'fade',
+	breakingGlassMinDamage: 2,
 	// app locale (default is 'fr' for French, but it will be overridden by the device locale if it's supported by the app)
 	locale: 'fr',
 	// show a glowing border around the current player's panel
@@ -441,6 +451,21 @@ export const setShowLifeChangeHistory = (showLifeChangeHistory: boolean) => {
  */
 export const setUnderlineSixAndNine = (underlineSixAndNine: boolean) => {
 	appSettings.update((data) => ({ ...data, underlineSixAndNine }));
+};
+
+export const setBreakingGlassEffect = (breakingGlassEffect: boolean) => {
+	appSettings.update((data) => ({ ...data, breakingGlassEffect }));
+};
+
+export const setBreakingGlassMode = (breakingGlassMode: 'fade' | 'accumulate') => {
+	appSettings.update((data) => ({ ...data, breakingGlassMode }));
+};
+
+export const setBreakingGlassMinDamage = (breakingGlassMinDamage: number) => {
+	const minDamage = Number.isFinite(breakingGlassMinDamage)
+		? Math.max(1, Math.min(100, Math.round(breakingGlassMinDamage)))
+		: 1;
+	appSettings.update((data) => ({ ...data, breakingGlassMinDamage: minDamage }));
 };
 
 // Backward compatibility for existing localStorage payloads that predate this option.

@@ -58,6 +58,7 @@
 	import PlayerBackground from './PlayerBackground.svelte';
 	import DangerFlames from './DangerFlames.svelte';
 	import BubblingPoison from './BubblingPoison.svelte';
+	import BreakingGlassOverlay from '../BreakingGlassOverlay.svelte';
 	import { backgroundRotationForOrientation } from './playerBackground';
 	import { COMMANDER_DRAG_STATE_EVENT } from '$lib/actions/commanderDrag';
 
@@ -76,6 +77,34 @@
 	let lastTouchAt = 0;
 	let commanderDragSourceId: number | null = null;
 	let commanderDragTargetId: number | null = null;
+	let damageOriginXPct: number | null = null;
+	let damageOriginYPct: number | null = null;
+
+	const captureDamageOrigin = (event: PointerEvent | MouseEvent | TouchEvent) => {
+		const target = event.target as HTMLElement | null;
+		if (!target?.closest('[data-life-action="subtract"]')) return;
+		const panel = target.closest('[data-player-id]') as HTMLElement | null;
+		if (!panel) return;
+		const rect = panel.getBoundingClientRect();
+		let clientX: number;
+		let clientY: number;
+		if ('touches' in event && event.touches.length > 0) {
+			clientX = event.touches[0].clientX;
+			clientY = event.touches[0].clientY;
+		} else if ('clientX' in event) {
+			clientX = event.clientX;
+			clientY = event.clientY;
+		} else {
+			return;
+		}
+		damageOriginXPct = Math.max(2, Math.min(98, ((clientX - rect.left) / rect.width) * 100));
+		damageOriginYPct = Math.max(2, Math.min(98, ((clientY - rect.top) / rect.height) * 100));
+	};
+
+	const handlePanelPointerDown = (event: PointerEvent) => {
+		captureDamageOrigin(event);
+		handleFirstPlayerSelectionPointerDown(event);
+	};
 
 	const onCommanderDragState = (event: Event) => {
 		const payload = (
@@ -450,10 +479,10 @@
 		timerFraction <= 0.03}
 	class:bg-rotated-horizontal={!!$players[index].backgroundImage}
 	class:dead={isDead}
-	class:overflow-hidden={!!$players[index].backgroundImage}
+	class:overflow-hidden={!!$players[index].backgroundImage || $appSettings.breakingGlassEffect}
 	style:background={bg}
 	class:h-full={!$appState.isMenuOpen}
-	on:pointerdown={handleFirstPlayerSelectionPointerDown}
+	on:pointerdown={handlePanelPointerDown}
 	on:pointerup={handleFirstPlayerSelectionPointerUp}
 	on:pointercancel={handleFirstPlayerSelectionPointerUp}
 >
@@ -471,6 +500,17 @@
 		class:dead={isDead}
 		aria-hidden="true"
 	></div>
+	<BreakingGlassOverlay
+		playerId={id}
+		lifeTotal={$players[index].lifeTotal}
+		resetToken={$lifeChangeHistoryResetKey}
+		enabled={$appSettings.breakingGlassEffect}
+		mode={$appSettings.breakingGlassMode}
+		minDamage={$appSettings.breakingGlassMinDamage}
+		originXPct={damageOriginXPct}
+		originYPct={damageOriginYPct}
+		cumulativeDamage={$players[index].breakingGlassDamage ?? 0}
+	/>
 	{#if isLifeDanger && !isDead}
 		<DangerFlames
 			rotation={backgroundRotationForOrientation(orientation)}
@@ -561,9 +601,16 @@
 						</div>
 					{/if}
 					<button
-						on:mousedown={() => handleMouseDown('subtract')}
+						data-life-action="subtract"
+						on:mousedown={(event) => {
+							captureDamageOrigin(event);
+							handleMouseDown('subtract');
+						}}
 						on:mouseup={() => handleMouseUp('subtract')}
-						on:touchstart={() => handleTouchStart('subtract')}
+						on:touchstart={(event) => {
+							captureDamageOrigin(event);
+							handleTouchStart('subtract');
+						}}
 						on:touchend={() => handleTouchEnd('subtract')}
 						on:contextmenu|preventDefault
 						draggable="false"

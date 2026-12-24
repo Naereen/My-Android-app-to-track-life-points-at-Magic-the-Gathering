@@ -77,6 +77,7 @@ declare global {
 				treacherySeen?: boolean;
 				backgroundImage?: string | string[] | null;
 				tempLifeDiff: number;
+				breakingGlassDamage?: number;
 				backgroundArtist?: string | null;
 				backgroundSet?: string | null;
 				poison?: number;

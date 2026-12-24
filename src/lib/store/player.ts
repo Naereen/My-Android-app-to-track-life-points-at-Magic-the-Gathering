@@ -291,6 +291,10 @@ const defaultPlayers: App.Player.Data[] = [
 
 // Helper to decide initial players array.
 const getInitialPlayers = (): App.Player.Data[] => {
+	const breakingGlassPlayers = defaultPlayers.map((player) => ({
+		...player,
+		breakingGlassDamage: 0
+	}));
 	// If running in browser and no saved players exist, assign random colors
 	if (typeof window !== 'undefined') {
 		try {
@@ -310,7 +314,7 @@ const getInitialPlayers = (): App.Player.Data[] => {
 					'lightgreen'
 				];
 				const randomNames = generateUniqueRandomPlayerNames(defaultPlayers.length);
-				return defaultPlayers.map((p) => ({
+				return breakingGlassPlayers.map((p) => ({
 					...p,
 					playerName: randomNames[p.id - 1] || `${playerBaseName} ${p.id}`,
 					color: `${first_choices[secureRandomInt(0, first_choices.length - 1)]},${second_choices[secureRandomInt(0, second_choices.length - 1)]}`
@@ -320,18 +324,48 @@ const getInitialPlayers = (): App.Player.Data[] => {
 			// Let persist() hydrate and merge saved records against defaultPlayers.
 			// Returning parsed records here would make the partial persisted shape the
 			// merge baseline and prevent missing legacy fields from being restored.
-			if (raw) return defaultPlayers;
+			if (raw) return breakingGlassPlayers;
 		} catch (e) {
 			// if any error, fall back to defaults
 		}
 	}
 
 	// Fallback: return default players (async image fetching is handled elsewhere)
-	return defaultPlayers;
+	return breakingGlassPlayers;
 };
 
 export const players: Writable<App.Player.Data[]> = persist('players', getInitialPlayers());
 export const lifeChangeHistoryResetKey = writable(0);
+
+const BREAKING_GLASS_RESET_DELAY_MS = 3_000;
+const breakingGlassResetTimers = new Map<number, ReturnType<typeof setTimeout>>();
+
+export const resetPlayerBreakingGlassDamage = (playerId: number) => {
+	const timer = breakingGlassResetTimers.get(playerId);
+	if (timer) {
+		clearTimeout(timer);
+		breakingGlassResetTimers.delete(playerId);
+	}
+	players.update((currentPlayers) =>
+		currentPlayers.map((player) =>
+			player.id === playerId
+				? {
+						...player,
+						breakingGlassDamage: 0
+					}
+				: player
+		)
+	);
+};
+
+export const schedulePlayerBreakingGlassReset = (playerId: number) => {
+	const existingTimer = breakingGlassResetTimers.get(playerId);
+	if (existingTimer) clearTimeout(existingTimer);
+	breakingGlassResetTimers.set(
+		playerId,
+		setTimeout(() => resetPlayerBreakingGlassDamage(playerId), BREAKING_GLASS_RESET_DELAY_MS)
+	);
+};
 
 export const COMMANDER_DAMAGE_SOURCE_SLOTS = 2;
 export const COMMANDER_TAX_SOURCE_SLOTS = 2;
@@ -1804,6 +1838,8 @@ export const resetLifeTotals = async (alreadyConfirmed: boolean) => {
 
 	// reset current turn and turn count
 	setCurrentTurn(0, false);
+	for (const timer of breakingGlassResetTimers.values()) clearTimeout(timer);
+	breakingGlassResetTimers.clear();
 	if (!shouldKeepGlobalTimerRunning) {
 		globalGameTimer.resetForNewGame();
 	}
@@ -1833,6 +1869,7 @@ export const resetLifeTotals = async (alreadyConfirmed: boolean) => {
 			const updatedPlayer = {
 				...player,
 				lifeTotal: startingLifeTotal,
+				breakingGlassDamage: 0,
 				tempLifeDiff: 0, // Reset tempLifeDiff to 0
 				poison: 0,
 				vanguard: null,
@@ -2024,6 +2061,24 @@ export const setPlayerLifeTotal = (playerId: number, amount: number) => {
 };
 
 // Set the player's life total to an absolute value (clamped according to settings)
+export const addPlayerBreakingGlassDamage = (playerId: number, damage: number) => {
+	if (!Number.isFinite(damage) || damage <= 0) return;
+	const roundedDamage = Math.max(0, Math.round(damage));
+	players.update((currentPlayers) =>
+		currentPlayers.map((player) =>
+			player.id === playerId
+				? {
+						...player,
+						breakingGlassDamage: Math.min(
+							999,
+							Math.max(0, player.breakingGlassDamage ?? 0) + roundedDamage
+						)
+					}
+				: player
+		)
+	);
+};
+
 /**
  * Sets absolute life total for one player, clamped by game rules.
  * Also computes a temporary visual delta and records history entry when value changes.
@@ -2056,12 +2111,17 @@ export const setPlayerLifeAbsolute = (playerId: number, value: number) => {
 			if (p.id === playerId) {
 				return {
 					...p,
-					lifeTotal: newLifeTotal
+					lifeTotal: newLifeTotal,
+					breakingGlassDamage:
+						diff < 0
+							? Math.min(999, Math.max(0, p.breakingGlassDamage ?? 0) + Math.abs(diff))
+							: p.breakingGlassDamage
 				};
 			}
 			return p;
 		});
 	});
+	if (diff < 0) schedulePlayerBreakingGlassReset(playerId);
 
 	// Show a temporary diff indicator similar to incremental changes
 	if (diff !== 0) {
@@ -2224,10 +2284,15 @@ export const manageLifeTotal = (
 				if (newLifeTotal !== Infinity) {
 					newLifeTotal = Math.max(minAllowed, Math.min(MAX_LIFE_TOTAL, newLifeTotal));
 				}
+				const lifeDamage = type === 'subtract' ? Math.max(0, player.lifeTotal - newLifeTotal) : 0;
 
 				return {
 					...player,
-					lifeTotal: newLifeTotal
+					lifeTotal: newLifeTotal,
+					breakingGlassDamage:
+						lifeDamage > 0
+							? Math.min(999, Math.max(0, player.breakingGlassDamage ?? 0) + lifeDamage)
+							: player.breakingGlassDamage
 				};
 			}
 			return player;
@@ -2236,6 +2301,7 @@ export const manageLifeTotal = (
 
 	const targetAfter = get(players).find((player) => player.id === playerId);
 	if (targetAfter && targetAfter.lifeTotal !== targetBefore.lifeTotal) {
+		if (type === 'subtract') schedulePlayerBreakingGlassReset(playerId);
 		recordPlayerLifeAchievement(playerId, targetAfter.lifeTotal);
 		if (type === 'add') {
 			recordAchievementLifeGain(

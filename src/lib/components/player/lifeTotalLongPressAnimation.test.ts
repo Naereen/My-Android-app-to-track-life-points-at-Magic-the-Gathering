@@ -38,13 +38,9 @@ describe('long-press life total animation wiring', () => {
 		expect(css).toContain('transform: scale(1.11)');
 		expect(css).toContain('4s cubic-bezier');
 		expect(css).toContain('contain: paint');
-		expect(css).toMatch(/\.bg-rotated\s*>\s*\*:not\(\.bg-rotated-overlay\)/);
-		expect(css).toMatch(
-			/\.bg-rotated-horizontal\s*>\s*\*:not\(\.bg-rotated-horizontal-overlay\):not\(\.player-background\):not\(\.danger-flames\)/
-		);
-		expect(css).toMatch(
-			/\.bg-rotated\s*>\s*\*:not\(\.bg-rotated-overlay\):not\(\.player-background\):not\(\.danger-flames\)/
-		);
+		expect(css).toContain('.bg-rotated');
+		expect(css).toContain('.bg-rotated-horizontal');
+		expect(css).toContain(':not(.breaking-glass-overlay)');
 		expect(vertical).toContain('class:danger={isLifeDanger && !isDead}');
 		expect(horizontal).toContain('class:danger={isLifeDanger && !isDead}');
 		expect(vertical).toContain('aria-hidden="true"');

@@ -58,8 +58,10 @@
 	import PlayerBackground from './PlayerBackground.svelte';
 	import DangerFlames from './DangerFlames.svelte';
 	import BubblingPoison from './BubblingPoison.svelte';
+	import BreakingGlassOverlay from '../BreakingGlassOverlay.svelte';
 	import { backgroundRotationForOrientation } from './playerBackground';
 	import { COMMANDER_DRAG_STATE_EVENT } from '$lib/actions/commanderDrag';
+	import { mapPanelImpactOrigin } from '$lib/utils/breakingGlass';
 
 	export let doNotShowMinimap: boolean = false; // for testing purposes, to hide the minimap in the player component
 	export let orientation: App.Player.Orientation = 'up';
@@ -76,6 +78,37 @@
 	let lastTouchAt = 0;
 	let commanderDragSourceId: number | null = null;
 	let commanderDragTargetId: number | null = null;
+	let damageOriginXPct: number | null = null;
+	let damageOriginYPct: number | null = null;
+
+	const captureDamageOrigin = (event: PointerEvent | MouseEvent | TouchEvent) => {
+		const target = event.target as HTMLElement | null;
+		if (!target?.closest('[data-life-action="subtract"]')) return;
+		const panel = target.closest('[data-player-id]') as HTMLElement | null;
+		if (!panel) return;
+		const rect = panel.getBoundingClientRect();
+		let clientX: number;
+		let clientY: number;
+		if ('touches' in event && event.touches.length > 0) {
+			clientX = event.touches[0].clientX;
+			clientY = event.touches[0].clientY;
+		} else if ('clientX' in event) {
+			clientX = event.clientX;
+			clientY = event.clientY;
+		} else {
+			return;
+		}
+		const rawX = Math.max(2, Math.min(98, ((clientX - rect.left) / rect.width) * 100));
+		const rawY = Math.max(2, Math.min(98, ((clientY - rect.top) / rect.height) * 100));
+		const mapped = mapPanelImpactOrigin(rawX, rawY, orientation);
+		damageOriginXPct = mapped.xPct;
+		damageOriginYPct = mapped.yPct;
+	};
+
+	const handlePanelPointerDown = (event: PointerEvent) => {
+		captureDamageOrigin(event);
+		handleFirstPlayerSelectionPointerDown(event);
+	};
 
 	const onCommanderDragState = (event: Event) => {
 		const payload = (
@@ -428,11 +461,11 @@
 		timerFraction <= 0.03}
 	class:bg-rotated={!!$players[index].backgroundImage}
 	class:dead={isDead}
-	class:overflow-hidden={!!$players[index].backgroundImage}
+	class:overflow-hidden={!!$players[index].backgroundImage || $appSettings.breakingGlassEffect}
 	style:background={bg}
 	class:h-full={!$appState.isMenuOpen}
 	class:rotate-180={orientation === 'down'}
-	on:pointerdown={handleFirstPlayerSelectionPointerDown}
+	on:pointerdown={handlePanelPointerDown}
 	on:pointerup={handleFirstPlayerSelectionPointerUp}
 	on:pointercancel={handleFirstPlayerSelectionPointerUp}
 >
@@ -450,6 +483,17 @@
 		class:dead={isDead}
 		aria-hidden="true"
 	></div>
+	<BreakingGlassOverlay
+		playerId={id}
+		lifeTotal={$players[index].lifeTotal}
+		resetToken={$lifeChangeHistoryResetKey}
+		enabled={$appSettings.breakingGlassEffect}
+		mode={$appSettings.breakingGlassMode}
+		minDamage={$appSettings.breakingGlassMinDamage}
+		originXPct={damageOriginXPct}
+		originYPct={damageOriginYPct}
+		cumulativeDamage={$players[index].breakingGlassDamage ?? 0}
+	/>
 	{#if isLifeDanger && !isDead}
 		<DangerFlames
 			lifeTotal={$players[index].lifeTotal}
@@ -531,11 +575,18 @@
 					</div>
 				{/if}
 				<button
+					data-life-action="subtract"
 					class="minus w-1/2 flex justify-start items-center rounded-l-2xl select-none"
 					class:holding={isHolding && holdingType === 'subtract'}
-					on:mousedown={() => handleMouseDown('subtract')}
+					on:mousedown={(event) => {
+						captureDamageOrigin(event);
+						handleMouseDown('subtract');
+					}}
 					on:mouseup={() => handleMouseUp('subtract')}
-					on:touchstart={() => handleTouchStart('subtract')}
+					on:touchstart={(event) => {
+						captureDamageOrigin(event);
+						handleTouchStart('subtract');
+					}}
 					on:touchend={() => handleTouchEnd('subtract')}
 					on:contextmenu|preventDefault
 					draggable="false"

@@ -150,6 +150,9 @@ describe('game reset state', () => {
 			enableTicketMode: false,
 			enableRoturierMode: false,
 			underlineSixAndNine: false,
+			breakingGlassEffect: false,
+			breakingGlassMode: 'fade',
+			breakingGlassMinDamage: 1,
 			turnTimerEnabled: false,
 			turnTimerDuration: 120,
 			turnTimerSound: false,
@@ -334,6 +337,32 @@ describe('game reset state', () => {
 		expect(playGameplaySound).not.toHaveBeenCalled();
 		expect(get(appState).roturierCycleEnabled).toBe(false);
 		expect(get(players)[0].statusEffects?.roturier).toBe(true);
+	});
+
+	it('tracks breaking-glass damage independently for each player', () => {
+		setPlayerLifeAbsolute(1, 40);
+		setPlayerLifeAbsolute(2, 40);
+		setPlayerLifeAbsolute(1, 37);
+		manageLifeTotal('subtract', 2, 2);
+
+		expect(get(players)[0].breakingGlassDamage).toBe(3);
+		expect(get(players)[1].breakingGlassDamage).toBe(2);
+	});
+
+	it('resets a player breaking-glass level after three seconds of inactivity', () => {
+		vi.useFakeTimers();
+		try {
+			setPlayerLifeAbsolute(1, 40);
+			setPlayerLifeAbsolute(1, 32);
+			expect(get(players)[0].breakingGlassDamage).toBe(8);
+
+			vi.advanceTimersByTime(2999);
+			expect(get(players)[0].breakingGlassDamage).toBe(8);
+			vi.advanceTimersByTime(1);
+			expect(get(players)[0].breakingGlassDamage).toBe(0);
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 
 	it('keeps large life totals through taps and commander damage', () => {

@@ -26,6 +26,9 @@
 		setEnableAcornMode,
 		setEnableRoturierMode,
 		setUnderlineSixAndNine,
+		setBreakingGlassEffect,
+		setBreakingGlassMode,
+		setBreakingGlassMinDamage,
 		setEnableTicketMode,
 		setUseWeightedStartingPlayer,
 		setRequireTouchBeforeRandomStart,
@@ -377,6 +380,21 @@
 	const handleSoundEffectsChange = (e: Event) => {
 		const target = e.currentTarget as HTMLInputElement;
 		setSoundEffectsEnabled(!!target.checked);
+	};
+
+	const handleBreakingGlassChange = (e: Event) => {
+		const target = e.currentTarget as HTMLInputElement;
+		setBreakingGlassEffect(!!target.checked);
+	};
+
+	const handleBreakingGlassModeChange = (e: Event) => {
+		const target = e.currentTarget as HTMLSelectElement;
+		setBreakingGlassMode(target.value === 'accumulate' ? 'accumulate' : 'fade');
+	};
+
+	const handleBreakingGlassMinDamageChange = (e: Event) => {
+		const target = e.currentTarget as HTMLInputElement;
+		setBreakingGlassMinDamage(Number(target.value));
 	};
 
 	/**
@@ -1295,100 +1313,95 @@
 			<hr class="border-gray-800 mx-4" />
 		{/if}
 
-			<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
-				<span class="text-base font-medium"
-					>🔆 {$_('prevent_screen_sleep') || 'Prevent screen sleep'}</span
-				>
-				<ToggleSwitch
-					checked={$appSettings.preventScreenSleep}
-					on:change={handlePreventSleepChange}
-				/>
-			</div>
-			<hr class="border-gray-800 mx-4" />
-
-			<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
-				<span class="text-base font-medium"
-					>🗯️ {$_('fun_messages_enabled') || 'Fun game messages'}</span
-				>
-				<ToggleSwitch
-					checked={$appSettings.funMessagesEnabled}
-					on:change={handleFunMessagesChange}
-				/>
-			</div>
-			<hr class="border-gray-800 mx-4" />
-
-			<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
-				<span class="text-base font-medium"
-					>{$_('haptic_feedback') || 'Enable haptic feedback'}</span
-				>
-				<ToggleSwitch checked={$appSettings.hapticsEnabled} on:change={handleHapticsChange} />
-			</div>
-			<hr class="border-gray-800 mx-4" />
-
-			<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
-				<span class="text-base font-medium">{$_('sound_effects') || 'Sound effects'}</span>
-				<ToggleSwitch
-					checked={$appSettings.soundEffectsEnabled}
-					on:change={handleSoundEffectsChange}
-				/>
-			</div>
-			<hr class="border-gray-800 mx-4" />
-
-			<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
-				<span class="text-base font-medium"
-					>📜 {$_('show_life_change_history') || 'Show life change history'}</span
-				>
-				<ToggleSwitch
-					checked={$appSettings.showLifeChangeHistory}
-					disabled={$appSettings.playerCount !== 2}
-					on:change={handleShowLifeChangeHistoryChange}
-				/>
-			</div>
-
-			<div class="px-4 py-3 text-center text-gray-300 space-y-1">
-				<div class="text-sm">
-					<button
-						class="bg-yellow-800 hover:bg-yellow-700 text-white px-6 py-2 rounded-full text-sm font-medium"
-						on:click={openAchievementsModal}
-					>
-						🏆 {$_('achievements')} ({$wonAchievements.length}/{achievements.length})
-					</button>
-				</div>
-			</div>
-
-			<hr class="border-gray-800 mx-4" />
-
-			<!-- ── Main Optional Buttons ───────────────────────────────────────── -->
-			<h2 class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
-				{$_('main_optional_buttons_settings_title') || 'Main optional buttons'}
-			</h2>
-			<hr class="border-gray-700 mx-4 mb-1" />
-
-			<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
-				<span class="text-base font-medium"
-					>🔂 {$_('show_next_player_button') || 'Show next-player button'}</span
-				>
-				<ToggleSwitch
-					checked={$appSettings.showNextPlayerButton}
-					on:change={handleShowNextButtonChange}
-				/>
-			</div>
-			<hr class="border-gray-800 mx-4" />
-
-			<div
-				class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
-				class:opacity-40={!$appSettings.showNextPlayerButton}
+		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+			<span class="text-base font-medium"
+				>🔆 {$_('prevent_screen_sleep') || 'Prevent screen sleep'}</span
 			>
-				<span class="text-base font-medium"
-					>✨ {$_('enable_current_player_glow') || 'Enable current player glow'}</span
+			<ToggleSwitch
+				checked={$appSettings.preventScreenSleep}
+				on:change={handlePreventSleepChange}
+			/>
+		</div>
+		<hr class="border-gray-800 mx-4" />
+
+		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+			<span class="text-base font-medium"
+				>🗯️ {$_('fun_messages_enabled') || 'Fun game messages'}</span
+			>
+			<ToggleSwitch checked={$appSettings.funMessagesEnabled} on:change={handleFunMessagesChange} />
+		</div>
+		<hr class="border-gray-800 mx-4" />
+
+		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+			<span class="text-base font-medium">{$_('haptic_feedback') || 'Enable haptic feedback'}</span>
+			<ToggleSwitch checked={$appSettings.hapticsEnabled} on:change={handleHapticsChange} />
+		</div>
+		<hr class="border-gray-800 mx-4" />
+
+		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+			<span class="text-base font-medium">{$_('sound_effects') || 'Sound effects'}</span>
+			<ToggleSwitch
+				checked={$appSettings.soundEffectsEnabled}
+				on:change={handleSoundEffectsChange}
+			/>
+		</div>
+		<hr class="border-gray-800 mx-4" />
+
+		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+			<span class="text-base font-medium"
+				>📜 {$_('show_life_change_history') || 'Show life change history'}</span
+			>
+			<ToggleSwitch
+				checked={$appSettings.showLifeChangeHistory}
+				disabled={$appSettings.playerCount !== 2}
+				on:change={handleShowLifeChangeHistoryChange}
+			/>
+		</div>
+
+		<div class="px-4 py-3 text-center text-gray-300 space-y-1">
+			<div class="text-sm">
+				<button
+					class="bg-yellow-800 hover:bg-yellow-700 text-white px-6 py-2 rounded-full text-sm font-medium"
+					on:click={openAchievementsModal}
 				>
-				<ToggleSwitch
-					checked={$appSettings.enableCurrentPlayerGlow}
-					disabled={!$appSettings.showNextPlayerButton}
-					on:change={handleEnableGlowChange}
-				/>
+					🏆 {$_('achievements')} ({$wonAchievements.length}/{achievements.length})
+				</button>
 			</div>
-			<hr class="border-gray-800 mx-4" />
+		</div>
+
+		<hr class="border-gray-800 mx-4" />
+
+		<!-- ── Main Optional Buttons ───────────────────────────────────────── -->
+		<h2 class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1">
+			{$_('main_optional_buttons_settings_title') || 'Main optional buttons'}
+		</h2>
+		<hr class="border-gray-700 mx-4 mb-1" />
+
+		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+			<span class="text-base font-medium"
+				>🔂 {$_('show_next_player_button') || 'Show next-player button'}</span
+			>
+			<ToggleSwitch
+				checked={$appSettings.showNextPlayerButton}
+				on:change={handleShowNextButtonChange}
+			/>
+		</div>
+		<hr class="border-gray-800 mx-4" />
+
+		<div
+			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+			class:opacity-40={!$appSettings.showNextPlayerButton}
+		>
+			<span class="text-base font-medium"
+				>✨ {$_('enable_current_player_glow') || 'Enable current player glow'}</span
+			>
+			<ToggleSwitch
+				checked={$appSettings.enableCurrentPlayerGlow}
+				disabled={!$appSettings.showNextPlayerButton}
+				on:change={handleEnableGlowChange}
+			/>
+		</div>
+		<hr class="border-gray-800 mx-4" />
 
 		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
 			<span class="text-base font-medium"
@@ -1718,6 +1731,46 @@
 				on:change={handleCommanderDragEnabledChange}
 			/>
 		</div>
+		<hr class="border-gray-800 mx-4" />
+
+		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
+			<span class="text-base font-medium"
+				>🪟 {$_('breaking_glass_effect') || 'Breaking glass effect on damage'}</span
+			>
+			<ToggleSwitch
+				checked={$appSettings.breakingGlassEffect}
+				on:change={handleBreakingGlassChange}
+			/>
+		</div>
+		{#if $appSettings.breakingGlassEffect}
+			<div class="px-4 pb-3 space-y-3">
+				<label class="flex items-center justify-between gap-4 text-sm text-gray-200">
+					<span>{$_('breaking_glass_mode') || 'Crack behavior'}</span>
+					<select
+						class="rounded-md border border-gray-600 bg-gray-900 px-3 py-2 text-white"
+						value={$appSettings.breakingGlassMode}
+						on:change={handleBreakingGlassModeChange}
+					>
+						<option value="fade">{$_('breaking_glass_mode_fade') || 'Fade'}</option>
+						<option value="accumulate"
+							>{$_('breaking_glass_mode_accumulate') || 'Accumulate'}</option
+						>
+					</select>
+				</label>
+				<label class="flex items-center justify-between gap-4 text-sm text-gray-200">
+					<span>{$_('breaking_glass_min_damage') || 'Minimum damage'}</span>
+					<input
+						type="number"
+						min="1"
+						max="10"
+						step="1"
+						value={$appSettings.breakingGlassMinDamage}
+						on:change={handleBreakingGlassMinDamageChange}
+						class="w-20 rounded-md border border-gray-600 bg-gray-900 px-3 py-2 text-center text-white"
+					/>
+				</label>
+			</div>
+		{/if}
 		<hr class="border-gray-800 mx-4" />
 
 		<div class="flex items-center justify-between px-4 py-3 w-full cursor-pointer">
