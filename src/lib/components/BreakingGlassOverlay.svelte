@@ -53,10 +53,13 @@
 			for (const timer of fadeTimers.values()) clearTimeout(timer);
 			fadeTimers.clear();
 			cracks = [impact];
-			const timer = setTimeout(() => {
-				cracks = cracks.filter((crack) => crack.id !== impact.id);
-				fadeTimers.delete(impact.id);
-			}, 1450);
+			const timer = setTimeout(
+				() => {
+					cracks = cracks.filter((crack) => crack.id !== impact.id);
+					fadeTimers.delete(impact.id);
+				},
+				700 + stage * 35
+			);
 			fadeTimers.set(impact.id, timer);
 		} else {
 			const last = cracks[cracks.length - 1];
@@ -106,10 +109,23 @@
 				style:left={`${crack.xPct}%`}
 				style:top={`${crack.yPct}%`}
 				style:--crack-intensity={crack.intensity}
+				style:--glass-duration={`${700 + crack.stage * 35}ms`}
 				style:transform={`translate(-50%, -50%) rotate(${crack.rotationDeg}deg) scale(${crack.scale})`}
 			>
-				<circle class="impact-flash" cx="110" cy="110" r={5 + crack.stage * 0.35} />
-				<circle class="impact-shockwave" cx="110" cy="110" r="12" />
+				<circle
+					class="impact-flash"
+					cx="110"
+					cy="110"
+					r={5 + crack.stage * 0.35}
+					style:animation-duration={`${260 + crack.stage * 10}ms`}
+				/>
+				<circle
+					class="impact-shockwave"
+					cx="110"
+					cy="110"
+					r="12"
+					style:animation-duration={`${480 + crack.stage * 20}ms`}
+				/>
 				{#if crack.stage >= 3}
 					<circle
 						class="crack-ring"
@@ -139,7 +155,8 @@
 						class="crack-shadow crack-segment-shadow"
 						d={`M${segment.startX.toFixed(1)} ${segment.startY.toFixed(1)} Q${segment.controlX.toFixed(1)} ${segment.controlY.toFixed(1)} ${segment.endX.toFixed(1)} ${segment.endY.toFixed(1)}`}
 						style:stroke-width={`${1.35 + segment.depth * 0.18 + crack.stage * 0.12}px`}
-						style:animation-delay={`${Math.min(index * 12, 320)}ms`}
+						style:animation-duration={`${360 + crack.stage * 20 + segment.depth * 30}ms`}
+						style:animation-delay={`${Math.min(index * 6, 180)}ms`}
 						pathLength="100"
 						stroke-dasharray="100"
 						stroke-dashoffset="100"
@@ -153,7 +170,8 @@
 						class="crack-highlight crack-segment-highlight"
 						d={`M${segment.startX.toFixed(1)} ${segment.startY.toFixed(1)} Q${segment.controlX.toFixed(1)} ${segment.controlY.toFixed(1)} ${segment.endX.toFixed(1)} ${segment.endY.toFixed(1)}`}
 						style:stroke-width={`${0.45 + crack.stage * 0.05}px`}
-						style:animation-delay={`${Math.min(index * 12, 320)}ms`}
+						style:animation-duration={`${320 + crack.stage * 18 + segment.depth * 25}ms`}
+						style:animation-delay={`${Math.min(index * 6, 180)}ms`}
 						pathLength="100"
 						stroke-dasharray="100"
 						stroke-dashoffset="100"
@@ -166,30 +184,6 @@
 				{/each}
 				<path class="crack-core" d="M104 110 L116 110 M110 104 L110 116" />
 				<circle class="impact-core" cx="110" cy="110" r="3" />
-				{#if crack.stage >= 7}
-					<path
-						class="missing-shard missing-shard-animated"
-						d={crack.variant === 0
-							? 'M126 78 L162 48 L171 96 Z'
-							: crack.variant === 1
-								? 'M78 126 L48 162 L96 171 Z'
-								: 'M142 138 L178 168 L155 194 Z'}
-						fill="rgba(18,22,28,0.48)"
-						stroke="rgba(255,255,255,0.72)"
-						stroke-width="1"
-						vector-effect="non-scaling-stroke"
-					/>
-				{/if}
-				{#if crack.stage >= 8}
-					<path
-						class="missing-shard missing-shard-large missing-shard-animated"
-						d="M25 42 L82 18 L76 82 Z M158 128 L204 105 L194 171 Z"
-						fill="rgba(8,10,14,0.82)"
-						stroke="rgba(255,255,255,0.58)"
-						stroke-width="1.25"
-						vector-effect="non-scaling-stroke"
-					/>
-				{/if}
 			</svg>
 		{/each}
 	</div>
@@ -222,7 +216,7 @@
 	.breaking-glass-overlay:not(.accumulate) .crack-impact {
 		animation:
 			glass-impact-in 220ms cubic-bezier(0.2, 0.75, 0.25, 1) both,
-			glass-impact-fade 1450ms 220ms ease-out both;
+			glass-impact-fade var(--glass-duration) 220ms ease-out both;
 	}
 
 	.impact-flash {
@@ -257,12 +251,6 @@
 		animation-duration: 290ms;
 	}
 
-	:global(.missing-shard-animated) {
-		transform-box: fill-box;
-		transform-origin: center;
-		animation: shard-peel 680ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
-	}
-
 	.crack-ring {
 		fill: none;
 		stroke: rgba(255, 255, 255, 0.82);
@@ -292,19 +280,6 @@
 		stroke: #fff8ba;
 		stroke-width: 2;
 		fill: #fff8ba;
-	}
-
-	.missing-shard {
-		fill: rgba(18, 22, 28, 0.48);
-		stroke: rgba(255, 255, 255, 0.72);
-		stroke-width: 1;
-		vector-effect: non-scaling-stroke;
-	}
-
-	.missing-shard-large {
-		fill: rgba(8, 10, 14, 0.82);
-		stroke: rgba(255, 255, 255, 0.58);
-		stroke-width: 1.25;
 	}
 
 	.crack-variant-1 {
@@ -367,20 +342,6 @@
 		}
 	}
 
-	@keyframes shard-peel {
-		0% {
-			opacity: 0;
-			transform: translate(0, 0) scale(0.72) rotate(0deg);
-		}
-		35% {
-			opacity: 1;
-		}
-		100% {
-			opacity: 0.92;
-			transform: translate(7px, -5px) scale(1.04) rotate(4deg);
-		}
-	}
-
 	@keyframes glass-impact-fade {
 		0%,
 		72% {
@@ -399,16 +360,12 @@
 		.impact-flash,
 		.impact-shockwave,
 		:global(.crack-segment-shadow),
-		:global(.crack-segment-highlight),
-		:global(.missing-shard-animated) {
+		:global(.crack-segment-highlight) {
 			animation: none;
 		}
 		:global(.crack-segment-shadow),
 		:global(.crack-segment-highlight) {
 			stroke-dashoffset: 0;
-		}
-		.missing-shard {
-			display: none;
 		}
 	}
 </style>

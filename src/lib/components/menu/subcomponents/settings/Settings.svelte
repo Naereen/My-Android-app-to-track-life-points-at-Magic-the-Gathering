@@ -220,7 +220,7 @@
 	 */
 	const clampCustomStartingLifeTotal = (value: number) => {
 		if (!Number.isFinite(value)) return 1;
-		return Math.max(1, Math.min(999, Math.round(value)));
+		return Math.max(1, Math.min(9999, Math.round(value)));
 	};
 
 	/**

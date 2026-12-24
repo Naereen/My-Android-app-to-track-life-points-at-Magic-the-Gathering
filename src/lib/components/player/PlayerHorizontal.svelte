@@ -721,8 +721,8 @@
 								class:-translate-x-[25%]={orientation === 'right'}
 								class:left-[50%]={orientation === 'left'}
 								class:-left-[50%]={orientation === 'right'}
-								class:translate-y-[75%]={orientation === 'left'}
-								class:-translate-y-[175%]={orientation === 'right'}
+								class:translate-y-[100%]={orientation === 'left'}
+								class:-translate-y-[200%]={orientation === 'right'}
 							>
 								{#if $players[index].tempLifeDiff < 0}
 									{@html $appSettings.underlineSixAndNine
@@ -851,8 +851,8 @@
 								style="text-shadow: 0 0 20px black;"
 								class:rotate-180={orientation === 'left'}
 								class:h-8={$appSettings.playerCount >= 5}
-								class:-translate-y-[175%]={orientation === 'left'}
-								class:translate-y-[75%]={orientation === 'right'}
+								class:-translate-y-[200%]={orientation === 'left'}
+								class:translate-y-[100%]={orientation === 'right'}
 								class:translate-x-[100%]={orientation === 'left'}
 								class:-translate-x-[0%]={orientation === 'right'}
 							>

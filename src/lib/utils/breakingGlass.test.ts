@@ -68,18 +68,20 @@ describe('breaking glass impact generator', () => {
 		expect(mapPanelImpactOrigin(90, 10, 'up')).toEqual({ xPct: 90, yPct: 10 });
 	});
 
-	it('progresses from sparse cracks to a dense stage-eight limit', () => {
+	it('progresses through 20 dense staged levels', () => {
 		expect(getBreakingGlassStage(1)).toBe(1);
 		expect(getBreakingGlassStage(4)).toBe(4);
 		expect(getBreakingGlassStage(8)).toBe(8);
-		expect(getBreakingGlassStage(40)).toBe(8);
-		expect(getBreakingGlassRayCount(1)).toBe(3);
-		expect(getBreakingGlassRayCount(8)).toBe(34);
-		expect(generateCrackRays(1, 7)).toHaveLength(3);
-		expect(generateCrackRays(8, 7)).toHaveLength(34);
+		expect(getBreakingGlassStage(20)).toBe(20);
+		expect(getBreakingGlassStage(40)).toBe(20);
+		expect(getBreakingGlassRayCount(1)).toBe(2);
+		expect(getBreakingGlassRayCount(8)).toBe(12);
+		expect(getBreakingGlassRayCount(20)).toBe(43);
+		expect(generateCrackRays(1, 7)).toHaveLength(2);
+		expect(generateCrackRays(20, 7)).toHaveLength(43);
 	});
 
-	it('includes impact flash, shockwave, drawn cracks, and shard peel phases', () => {
+	it('includes impact flash, shockwave, and drawn cracks without dark shard polygons', () => {
 		const component = readFileSync(
 			resolve(process.cwd(), 'src/lib/components/BreakingGlassOverlay.svelte'),
 			'utf-8'
@@ -87,16 +89,16 @@ describe('breaking glass impact generator', () => {
 		expect(component).toContain('impact-flash');
 		expect(component).toContain('impact-shockwave');
 		expect(component).toContain('@keyframes crack-draw');
-		expect(component).toContain('@keyframes shard-peel');
 		expect(component).toContain('crack-segment-highlight');
+		expect(component).not.toContain('missing-shard');
 	});
 
 	it('generates bounded recursive fractal cracks with increasing density', () => {
 		const stageOne = generateFractalCracks(1, 7);
-		const stageEight = generateFractalCracks(8, 7);
-		expect(stageOne.length).toBeGreaterThan(2);
-		expect(stageEight.length).toBeGreaterThan(stageOne.length);
-		expect(stageEight.length).toBeLessThanOrEqual(180);
+		const stageTwenty = generateFractalCracks(20, 7);
+		expect(stageOne.length).toBeGreaterThanOrEqual(2);
+		expect(stageTwenty.length).toBeGreaterThan(stageOne.length);
+		expect(stageTwenty.length).toBeLessThanOrEqual(180);
 	});
 
 	it('filters thresholds and disabled or suppressed hits', () => {

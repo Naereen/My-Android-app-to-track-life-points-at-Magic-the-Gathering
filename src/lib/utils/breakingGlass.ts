@@ -33,16 +33,28 @@ export interface CrackSegment {
 
 export const getBreakingGlassStage = (cumulativeDamage: number): number => {
 	if (!Number.isFinite(cumulativeDamage) || cumulativeDamage <= 0) return 1;
-	return Math.max(1, Math.min(8, Math.ceil(cumulativeDamage)));
+	return Math.max(1, Math.min(20, Math.ceil(cumulativeDamage)));
 };
 
 export const getBreakingGlassRayCount = (stage: number): number => {
-	const counts = [0, 3, 5, 8, 11, 15, 20, 26, 34];
-	return counts[Math.max(1, Math.min(8, Math.round(stage)))];
+	const normalizedStage = Math.max(1, Math.min(20, Math.round(stage)));
+	return normalizedStage <= 1
+		? 2
+		: normalizedStage <= 2
+			? 3
+			: normalizedStage <= 3
+				? 5
+				: normalizedStage <= 5
+					? 8
+					: normalizedStage <= 8
+						? 12
+						: normalizedStage <= 12
+							? 22
+							: 43;
 };
 
 export const generateCrackRays = (stage: number, seed: number): CrackRay[] => {
-	const normalizedStage = Math.max(1, Math.min(8, Math.round(stage)));
+	const normalizedStage = Math.max(1, Math.min(20, Math.round(stage)));
 	const rayCount = getBreakingGlassRayCount(normalizedStage);
 	const safeSeed = Number.isFinite(seed) ? Math.abs(Math.trunc(seed)) : 0;
 	const rayDistanceScale = 0.22 + normalizedStage * 0.075;
@@ -63,13 +75,24 @@ export const generateCrackRays = (stage: number, seed: number): CrackRay[] => {
 };
 
 export const generateFractalCracks = (stage: number, seed: number): CrackSegment[] => {
-	const normalizedStage = Math.max(1, Math.min(8, Math.round(stage)));
-	const primaryCounts = [0, 3, 5, 8, 12, 17, 23, 30, 38];
-	const primaryCount = primaryCounts[normalizedStage];
+	const normalizedStage = Math.max(1, Math.min(20, Math.round(stage)));
+	const primaryCount =
+		normalizedStage <= 1
+			? 2
+			: normalizedStage <= 2
+				? 3
+				: normalizedStage <= 3
+					? 5
+					: normalizedStage <= 5
+						? 8
+						: normalizedStage <= 8
+							? 12
+							: normalizedStage <= 12
+								? 22
+								: 43;
 	const safeSeed = Number.isFinite(seed) ? Math.abs(Math.trunc(seed)) : 0;
 	const segments: CrackSegment[] = [];
 	const center = 110;
-	const stageDistance = [0, 18, 30, 44, 60, 78, 94, 112, 132];
 
 	const polar = (angleDeg: number, distance: number, originX = center, originY = center) => {
 		const radians = (angleDeg * Math.PI) / 180;
@@ -108,7 +131,8 @@ export const generateFractalCracks = (stage: number, seed: number): CrackSegment
 
 		const branchDepth = normalizedStage >= 2 ? 2 : 0;
 		if (depth > 1 && branchDepth > 0) {
-			const splitCount = normalizedStage >= 5 ? 2 : normalizedStage >= 3 ? 1 : 0;
+			const splitCount =
+				normalizedStage >= 10 ? 3 : normalizedStage >= 5 ? 2 : normalizedStage >= 3 ? 1 : 0;
 			for (let split = 0; split < splitCount; split++) {
 				const splitPosition = 0.48 + seededUnit(randomBase + 20 + split) * 0.32;
 				const splitStartX = startX + (end.x - startX) * splitPosition;
@@ -134,13 +158,22 @@ export const generateFractalCracks = (stage: number, seed: number): CrackSegment
 	for (let index = 0; index < primaryCount; index++) {
 		const base = safeSeed * 97 + normalizedStage * 389 + index * 47;
 		const angle = baseAngle + (index / primaryCount) * 360 + (-28 + seededUnit(base + 1) * 56);
-		const distance = stageDistance[normalizedStage] * (0.72 + seededUnit(base + 2) * 0.48);
+		const stageDistance = 18 + normalizedStage * 6;
+		const distance = stageDistance * (0.72 + seededUnit(base + 2) * 0.48);
 		addBranch(
 			center,
 			center,
 			angle,
 			distance,
-			normalizedStage >= 7 ? 4 : normalizedStage >= 4 ? 3 : normalizedStage >= 2 ? 2 : 1,
+			normalizedStage >= 14
+				? 5
+				: normalizedStage >= 10
+					? 4
+					: normalizedStage >= 5
+						? 3
+						: normalizedStage >= 2
+							? 2
+							: 1,
 			base
 		);
 	}
@@ -185,8 +218,8 @@ export const generateCrackImpact = (
 	const safeSequence = Number.isFinite(sequence) ? Math.abs(Math.trunc(sequence)) : 0;
 	const base = safeSeed * 31 + safeSequence * 17;
 	const normalizedIntensity = Math.max(0.18, Math.min(1, intensity));
-	const normalizedStage = Math.max(1, Math.min(8, Math.round(stage)));
-	const stageScales = [0, 0.28, 0.38, 0.52, 0.68, 0.84, 1.02, 1.22, 1.48];
+	const normalizedStage = Math.max(1, Math.min(20, Math.round(stage)));
+	const stageScale = 0.28 + ((normalizedStage - 1) / 19) * 1.2;
 	const xPct =
 		originXPct !== undefined
 			? Math.max(2, Math.min(98, originXPct))
@@ -201,7 +234,7 @@ export const generateCrackImpact = (
 		xPct,
 		yPct,
 		rotationDeg: -180 + seededUnit(base + 3) * 360,
-		scale: stageScales[normalizedStage] + seededUnit(base + 4) * 0.06,
+		scale: stageScale + seededUnit(base + 4) * 0.04,
 		variant: Math.floor(seededUnit(base + 5) * 3) as 0 | 1 | 2,
 		createdAt,
 		intensity: normalizedIntensity,
