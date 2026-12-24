@@ -383,7 +383,7 @@ See [this directory: `relay-server/`](./relay-server/).
 ## 📝 [License](./LICENSE)
 
 This project is open source and available for personal use: **MIT Licensed**.
-Current version is: **0.6.2**.
+Current version is: **0.6.3**.
 
 ## 🙏 Acknowledgments
 
