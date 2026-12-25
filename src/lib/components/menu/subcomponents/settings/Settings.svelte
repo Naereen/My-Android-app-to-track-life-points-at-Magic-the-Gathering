@@ -989,7 +989,7 @@
 		acorn: 'acorn squirrel gland glands ércureuil écureuil',
 		ticket: 'ticket counter compteur',
 		'usual-tokens':
-			'usual tokens token treasure food gold shard clue blood powerstone lithoforce incubator map junk lander mutagen vibranium heartwood feather etherium cell icy manalith land mine lotus meteorite munitions rock jetons trésor nourriture or éclat indice sang lithoforce incubateur carte déchets atterrisseur mutagène vibranium bois-de-coeur',
+			'usual tokens token treasure food gold shard clue blood powerstone lithoforce incubator map junk lander module de descente mutagen vibranium heartwood boiscœur feather etherium cell icy manalith land mine lotus meteorite munitions jetons courants trésor nourriture or éclat indice sang lithoforce incubateur carte déchets mutagène vibranium',
 		'underline-digits': 'underline digits numbers chiffres souligner 6 8 9',
 		'touch-before-start': 'touch random start player premier joueur toucher aléatoire',
 		'weighted-start': 'weighted starting player probability chance poids probabilités',

@@ -30,7 +30,7 @@ describe('usual-token player badges', () => {
 	});
 
 	it('opens the status modal directly on the usual-tokens sub-tab', () => {
-		expect(horizontalSource).toContain("openPlayerModal(id, 'status_effects', 'tokens')");
-		expect(verticalSource).toContain("openPlayerModal(id, 'status_effects', 'tokens')");
+		expect(horizontalSource).toContain("openPlayerModal(id, 'status_effects', 'tokens', token.id)");
+		expect(verticalSource).toContain("openPlayerModal(id, 'status_effects', 'tokens', token.id)");
 	});
 });

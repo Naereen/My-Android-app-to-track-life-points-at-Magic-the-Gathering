@@ -20,6 +20,16 @@ describe('settingsSearch', () => {
 		expect(matchesSettingQuery(setting, 'plane')).toBe(true);
 	});
 
+	it('does not match the usual-tokens setting for an unrelated removed token', () => {
+		const setting = {
+			title: 'Suivre les jetons courants par joueur',
+			keywords: [
+				'usual tokens treasure food gold shard clue blood powerstone lithoforce incubator map junk lander mutagen vibranium heartwood feather etherium cell icy manalith land mine lotus meteorite munitions'
+			]
+		};
+		expect(matchesSettingQuery(setting, 'ro')).toBe(false);
+	});
+
 	it('matches progressively longer translated titles', () => {
 		const setting = { title: 'Activer le mode Roturier', keywords: ['roturier'] };
 		expect(matchesSettingQuery(setting, 'rot')).toBe(true);

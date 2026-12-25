@@ -20,6 +20,8 @@ describe('PlayerDataModal status effect labels', () => {
 			'$players.find((player) => player.id === $playerModalData.playerId)'
 		);
 		expect(modalSource).toContain("statusSubtab = $playerModalData.statusSubtab ?? 'effects'");
+		expect(modalSource).toContain('scrollToUsualTokenId');
+		expect(modalSource).toContain('id={`usual-token-${token.id}`}');
 		expect(modalSource).toContain(')[token.id] ?? 0) > 0}');
 	});
 

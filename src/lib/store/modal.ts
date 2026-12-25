@@ -264,7 +264,8 @@ const initialPlayerModalData = {
 	isOpen: false,
 	playerId: 0,
 	mode: 'status_effects' as 'background' | 'commander' | 'status_effects',
-	statusSubtab: 'effects' as 'effects' | 'tokens'
+	statusSubtab: 'effects' as 'effects' | 'tokens',
+	scrollToUsualTokenId: null as string | null
 };
 
 export const playerModalData = writable(initialPlayerModalData);
@@ -272,9 +273,10 @@ export const playerModalData = writable(initialPlayerModalData);
 export const openPlayerModal = (
 	playerId: number,
 	mode: 'background' | 'commander' | 'status_effects' = 'status_effects',
-	statusSubtab: 'effects' | 'tokens' = 'effects'
+	statusSubtab: 'effects' | 'tokens' = 'effects',
+	scrollToUsualTokenId: string | null = null
 ) => {
-	playerModalData.set({ isOpen: true, playerId, mode, statusSubtab });
+	playerModalData.set({ isOpen: true, playerId, mode, statusSubtab, scrollToUsualTokenId });
 };
 
 /**

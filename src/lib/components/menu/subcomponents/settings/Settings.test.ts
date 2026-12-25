@@ -50,6 +50,7 @@ describe('Settings toggle row text', () => {
 			'combo-search',
 			'yawgatog',
 			'academy-ruins',
+			'usual-tokens',
 			'sync',
 			'stream-enable',
 			'stream-config',
@@ -77,6 +78,10 @@ describe('Settings toggle row text', () => {
 		expect(settingsSource).toContain("'combo-search':");
 		expect(settingsSource).toContain('yawgatog:');
 		expect(settingsSource).toContain("'academy-ruins':");
+		expect(settingsSource).toContain("'usual-tokens':");
+		expect(settingsSource).not.toMatch(/usual-tokens[^}]*\brock\b/);
+		expect(settingsSource).toContain('module de descente');
+		expect(settingsSource).toContain('boiscœur');
 	});
 
 	it('connects live input and reactive updates to the real Settings content', () => {

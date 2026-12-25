@@ -65,6 +65,7 @@
 	let selectedColors: string[] = [];
 	let mode: PlayerDataPanel = 'status_effects';
 	let statusSubtab: 'effects' | 'tokens' = 'effects';
+	let lastScrolledUsualTokenKey: string | null = null;
 	let panelSlideDirection: 'left' | 'right' | 'up' | 'down' | 'none' = 'none';
 	const setPlayerDataMode = (
 		nextMode: PlayerDataPanel,
@@ -481,6 +482,23 @@
 	$: if ($playerModalData && $playerModalData.isOpen) {
 		mode = $playerModalData.mode ?? 'status_effects';
 		statusSubtab = $playerModalData.statusSubtab ?? 'effects';
+	}
+
+	$: if (
+		$playerModalData?.isOpen &&
+		mode === 'status_effects' &&
+		statusSubtab === 'tokens' &&
+		$playerModalData.scrollToUsualTokenId
+	) {
+		const scrollKey = `${$playerModalData.playerId}:${$playerModalData.scrollToUsualTokenId}`;
+		if (scrollKey !== lastScrolledUsualTokenKey) {
+			lastScrolledUsualTokenKey = scrollKey;
+			void tick().then(() => {
+				document
+					.getElementById(`usual-token-${$playerModalData.scrollToUsualTokenId}`)
+					?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+			});
+		}
 	}
 
 	$: if (!$playerModalData?.isOpen) {
@@ -1663,7 +1681,7 @@
 							{/if}
 
 							{#if !$appSettings.trackUsualTokens || statusSubtab === 'effects'}
-								<div class="status-toggle-grid grid grid-cols-2 gap-2 m-1 justify-left">
+								<div class="status-toggle-grid grid grid-cols-1 gap-2 m-1 justify-left">
 									<label class="status-toggle-card flex items-center gap-2"
 										><input
 											type="checkbox"
@@ -2410,12 +2428,13 @@
 								</div>
 							{:else}
 								<div
-									class="w-full max-w-md grid grid-cols-1 sm:grid-cols-2 gap-1 px-2 pb-2"
+									class="w-full max-w-md grid grid-cols-1 gap-1 px-2 pb-2"
 									role="tabpanel"
 									aria-label={$_('usual_tokens')}
 								>
 									{#each USUAL_TOKENS as token (token.id)}
 										<div
+											id={`usual-token-${token.id}`}
 											class="flex items-center justify-between gap-2 rounded-xl border px-2 py-1 bg-white/70"
 										>
 											<button

@@ -1145,13 +1145,13 @@
 									<div
 										title={String($_(token.nameKey))}
 										class="px-0.5 py-0.5 rounded-full bg-gray-800/50 text-white flex flex-col items-center justify-center gap-0"
-										on:click={() => openPlayerModal(id, 'status_effects', 'tokens')}
+										on:click={() => openPlayerModal(id, 'status_effects', 'tokens', token.id)}
 										role="button"
 										tabindex="0"
 										on:keydown={(event) => {
 											if (event.key === 'Enter' || event.key === ' ') {
 												event.preventDefault();
-												openPlayerModal(id, 'status_effects', 'tokens');
+												openPlayerModal(id, 'status_effects', 'tokens', token.id);
 											}
 										}}
 									>
