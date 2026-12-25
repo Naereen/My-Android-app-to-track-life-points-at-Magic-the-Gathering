@@ -171,6 +171,8 @@
 	"scryfall_searching": "Scryfall 검색 중...",
 	"scryfall_search": "카드 이름 검색",
 	"search_scryfall_title": "인터넷에서 검색",
+	"search_magic_rules_button": "마법 규칙(CR) 검색",
+	"search_academy_ruins_button": "CR, MTR 및 IPG 문서 검색",
 	"search_scryfall_button": "Scryfall 검색",
 	"scryfall_results": "결과",
 	"scryfall_rulings": "재정",

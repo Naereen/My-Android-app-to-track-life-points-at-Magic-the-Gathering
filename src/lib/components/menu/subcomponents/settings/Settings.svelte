@@ -2092,6 +2092,38 @@
 				>
 			</button>
 		</div>
+		<div class="px-4 pb-3">
+			<a
+				href="https://yawgatog.com/resources/magic-rules/"
+				target="_blank"
+				rel="noopener noreferrer"
+				class="w-full flex items-center gap-3 bg-gray-800 hover:bg-gray-700 text-white rounded-xl px-4 py-3 transition-colors"
+				on:click={() => toggleIsMenuOpen('')}
+				on:contextmenu|preventDefault
+				draggable="false"
+			>
+				<span class="text-xl">📖</span>
+				<span class="text-base font-medium"
+					>{$_('search_magic_rules_button') || 'Search the Magic rules (CR)'}</span
+				>
+			</a>
+		</div>
+		<div class="px-4 pb-3">
+			<a
+				href="https://academyruins.com/"
+				target="_blank"
+				rel="noopener noreferrer"
+				class="w-full flex items-center gap-3 bg-gray-800 hover:bg-gray-700 text-white rounded-xl px-4 py-3 transition-colors"
+				on:click={() => toggleIsMenuOpen('')}
+				on:contextmenu|preventDefault
+				draggable="false"
+			>
+				<span class="text-xl">🏛️</span>
+				<span class="text-base font-medium"
+					>{$_('search_academy_ruins_button') || 'Search the CR, MTR and IPG documents'}</span
+				>
+			</a>
+		</div>
 
 		<!-- ── Sync Mode ───────────────────────────────────────────────────── -->
 		<h2

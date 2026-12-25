@@ -261,6 +261,8 @@
 	"combo_search_view_source": "View on Commander Spellbook",
 	"search_scryfall_title": "Search on Internet",
 	"search_scryfall_button": "Search Scryfall",
+	"search_magic_rules_button": "Search the Magic rules (CR)",
+	"search_academy_ruins_button": "Search the CR, MTR and IPG documents",
 	"scryfall_results": "results",
 	"scryfall_rulings": "Rulings",
 	"scryfall_printings": "Printings",
