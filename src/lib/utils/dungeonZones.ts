@@ -98,6 +98,7 @@ export const getDungeonSlugFromEmblem = (
 	if (name.includes('tomb of annihilation')) return 'tomb-of-annihilation';
 	if (name.includes('lost mine of phandelver')) return 'lost-mine-of-phandelver';
 	if (name.includes('dungeon of the mad mage')) return 'dungeon-of-the-mad-mage';
+	if (name.includes('baldur') && name.includes('wilderness')) return 'baldurs-gate-wilderness';
 	return null;
 };
 

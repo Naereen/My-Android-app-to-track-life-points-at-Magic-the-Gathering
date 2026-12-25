@@ -5,6 +5,7 @@ import {
 	findNearestRoom,
 	getReachableNextRooms,
 	getRoomById,
+	getDungeonSlugFromEmblem,
 	isRoomMoveAllowed,
 	migrateLegacyDungeonPosition
 } from './dungeonZones';
@@ -13,11 +14,12 @@ const dungeonIds = [
 	'undercity',
 	'tomb-of-annihilation',
 	'lost-mine-of-phandelver',
-	'dungeon-of-the-mad-mage'
+	'dungeon-of-the-mad-mage',
+	'baldurs-gate-wilderness'
 ];
 
 describe('dungeon room registry', () => {
-	it('contains all four supported dungeons with valid start and final rooms', () => {
+	it('contains all official dungeons, including Wilderness, with valid start and final rooms', () => {
 		for (const dungeonId of dungeonIds) {
 			const rooms = DUNGEON_ROOM_ZONES[dungeonId];
 			expect(rooms, dungeonId).toBeDefined();
@@ -61,6 +63,14 @@ describe('dungeon room registry', () => {
 });
 
 describe('dungeon room lookups and snapping', () => {
+	it('maps official dungeon names including the fifth Wilderness dungeon', () => {
+		expect(getDungeonSlugFromEmblem("Baldur's Gate Wilderness")).toBe('baldurs-gate-wilderness');
+		expect(getDungeonSlugFromEmblem('Baldur’s Gate: The Wilderness')).toBe(
+			'baldurs-gate-wilderness'
+		);
+		expect(getDungeonSlugFromEmblem('Unknown Dungeon')).toBeNull();
+	});
+
 	it('allows Waiting Room Meeples to move only to the first room', () => {
 		expect(isRoomMoveAllowed('undercity', 'waiting-room', 'secret-entrance')).toBe(true);
 		expect(isRoomMoveAllowed('undercity', 'waiting-room', 'forge')).toBe(false);
@@ -72,6 +82,10 @@ describe('dungeon room lookups and snapping', () => {
 		expect(isRoomMoveAllowed('dungeon-of-the-mad-mage', 'waiting-room', 'yawning-portal')).toBe(
 			true
 		);
+		expect(isRoomMoveAllowed('baldurs-gate-wilderness', 'waiting-room', 'crash-landing')).toBe(
+			true
+		);
+		expect(isRoomMoveAllowed('baldurs-gate-wilderness', 'waiting-room', 'goblin-camp')).toBe(false);
 		expect(isRoomMoveAllowed('unknown', 'waiting-room', 'secret-entrance')).toBe(false);
 	});
 
@@ -80,7 +94,8 @@ describe('dungeon room lookups and snapping', () => {
 		expect(findNearestRoom('undercity', 0, 0)?.id).toBe('forge');
 		expect(findNearestRoom('undercity', 100, 100)?.id).toBe('catacombs');
 		expect(findNearestRoom('undercity', 50, 82.2)?.id).toBe('throne-of-the-dead-three');
-		expect(findNearestRoom('baldurs-gate-wilderness', 50, 50)).toBeUndefined();
+		expect(findNearestRoom('baldurs-gate-wilderness', 50, 17.75)?.id).toBe('crash-landing');
+		expect(findNearestRoom('baldurs-gate-wilderness', 50, 50)).toBeDefined();
 		expect(findNearestRoom('undercity', Number.NaN, 50)).toBeUndefined();
 		expect(getRoomById('undercity', 'forge')?.label).toBe('Forge');
 		expect(getRoomById('unknown', 'forge')).toBeUndefined();
@@ -98,6 +113,9 @@ describe('dungeon room lookups and snapping', () => {
 		]);
 		expect(getReachableNextRooms('dungeon-of-the-mad-mage', 'waiting-room')).toEqual([
 			'yawning-portal'
+		]);
+		expect(getReachableNextRooms('baldurs-gate-wilderness', 'waiting-room')).toEqual([
+			'crash-landing'
 		]);
 		expect(getReachableNextRooms('undercity', 'throne-of-the-dead-three')).toEqual([]);
 		expect(getReachableNextRooms('unknown', 'secret-entrance')).toEqual([]);

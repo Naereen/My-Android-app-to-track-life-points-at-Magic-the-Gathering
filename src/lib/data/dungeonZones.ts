@@ -17,13 +17,15 @@ export const OFFICIAL_FOUR_DUNGEONS = [
 	'undercity',
 	'tomb-of-annihilation',
 	'lost-mine-of-phandelver',
-	'dungeon-of-the-mad-mage'
+	'dungeon-of-the-mad-mage',
+	// 'baldurs-gate-wilderness'
 ] as const;
 
 export type OfficialFourDungeonId = (typeof OFFICIAL_FOUR_DUNGEONS)[number];
 
 export const DUNGEON_ROOM_ZONES: Record<string, DungeonRoomZone[]> = {
-	undercity: [
+	// Undercity
+	'undercity': [
 		{
 			id: 'waiting-room',
 			label: 'Waiting Room (Undercity)',
@@ -138,6 +140,7 @@ export const DUNGEON_ROOM_ZONES: Record<string, DungeonRoomZone[]> = {
 			isFinal: true
 		}
 	],
+	// Tomb of Annihilation
 	'tomb-of-annihilation': [
 		{
 			id: 'waiting-room',
@@ -209,6 +212,7 @@ export const DUNGEON_ROOM_ZONES: Record<string, DungeonRoomZone[]> = {
 			isFinal: true
 		}
 	],
+	// Lost Mine of Phandelver
 	'lost-mine-of-phandelver': [
 		{
 			id: 'waiting-room',
@@ -302,6 +306,7 @@ export const DUNGEON_ROOM_ZONES: Record<string, DungeonRoomZone[]> = {
 			isFinal: true
 		}
 	],
+	// Dungeon of the Mad Mage
 	'dungeon-of-the-mad-mage': [
 		{
 			id: 'waiting-room',
@@ -416,5 +421,234 @@ export const DUNGEON_ROOM_ZONES: Record<string, DungeonRoomZone[]> = {
 			nextRoomIds: [],
 			isFinal: true
 		}
+	],
+	// Baldur's Gate Wilderness
+	'baldurs-gate-wilderness': [
+		{
+			id: 'waiting-room',
+			label: "Waiting Room (Baldur's Gate Wilderness)",
+			xPct: 4.5,
+			yPct: 4,
+			widthPct: 91,
+			heightPct: 8.2,
+			anchorXPct: 50,
+			anchorYPct: 8.1,
+			nextRoomIds: ['crash-landing'],
+			isWaitingRoom: true
+		},
+		{
+			id: 'crash-landing',
+			label: 'Crash Landing',
+			xPct: 6,
+			yPct: 13.5,
+			widthPct: 88,
+			heightPct: 8.5,
+			anchorXPct: 50,
+			anchorYPct: 17.75,
+			nextRoomIds: ['goblin-camp', 'emerald-grove', 'aunties-teahouse'],
+			isStart: true
+		},
+		{
+			id: 'goblin-camp',
+			label: 'Goblin Camp',
+			xPct: 6,
+			yPct: 22,
+			widthPct: 28,
+			heightPct: 8,
+			anchorXPct: 20,
+			anchorYPct: 26,
+			nextRoomIds: ['defiled-temple']
+		},
+		{
+			id: 'emerald-grove',
+			label: 'Emerald Grove',
+			xPct: 34,
+			yPct: 22,
+			widthPct: 32,
+			heightPct: 8,
+			anchorXPct: 50,
+			anchorYPct: 26,
+			nextRoomIds: ['defiled-temple', 'mountain-pass']
+		},
+		{
+			id: 'aunties-teahouse',
+			label: "Auntie's Teahouse",
+			xPct: 66,
+			yPct: 22,
+			widthPct: 28,
+			heightPct: 8,
+			anchorXPct: 80,
+			anchorYPct: 26,
+			nextRoomIds: ['mountain-pass']
+		},
+		{
+			id: 'defiled-temple',
+			label: 'Defiled Temple',
+			xPct: 6,
+			yPct: 30,
+			widthPct: 44,
+			heightPct: 8.5,
+			anchorXPct: 28,
+			anchorYPct: 34.25,
+			nextRoomIds: ['ebonlake-grotto', 'grymforge']
+		},
+		{
+			id: 'mountain-pass',
+			label: 'Mountain Pass',
+			xPct: 50,
+			yPct: 30,
+			widthPct: 44,
+			heightPct: 8.5,
+			anchorXPct: 72,
+			anchorYPct: 34.25,
+			nextRoomIds: ['grymforge', 'githyanki-creche']
+		},
+		{
+			id: 'ebonlake-grotto',
+			label: 'Ebonlake Grotto',
+			xPct: 6,
+			yPct: 38.5,
+			widthPct: 28,
+			heightPct: 12.5,
+			anchorXPct: 20,
+			anchorYPct: 44.75,
+			nextRoomIds: ['last-light-inn']
+		},
+		{
+			id: 'grymforge',
+			label: 'Grymforge',
+			xPct: 34,
+			yPct: 38.5,
+			widthPct: 32,
+			heightPct: 12.5,
+			anchorXPct: 50,
+			anchorYPct: 44.75,
+			nextRoomIds: ['last-light-inn', 'reithwin-tollhouse']
+		},
+		{
+			id: 'githyanki-creche',
+			label: 'Githyanki Crèche',
+			xPct: 66,
+			yPct: 38.5,
+			widthPct: 28,
+			heightPct: 12.5,
+			anchorXPct: 80,
+			anchorYPct: 44.75,
+			nextRoomIds: ['reithwin-tollhouse']
+		},
+		{
+			id: 'last-light-inn',
+			label: 'Last Light Inn',
+			xPct: 6,
+			yPct: 51,
+			widthPct: 44,
+			heightPct: 8,
+			anchorXPct: 28,
+			anchorYPct: 55,
+			nextRoomIds: ['moonrise-towers', 'gauntlet-of-shar']
+		},
+		{
+			id: 'reithwin-tollhouse',
+			label: 'Reithwin Tollhouse',
+			xPct: 50,
+			yPct: 51,
+			widthPct: 44,
+			heightPct: 8,
+			anchorXPct: 72,
+			anchorYPct: 55,
+			nextRoomIds: ['gauntlet-of-shar', 'balthazars-lab']
+		},
+		{
+			id: 'moonrise-towers',
+			label: 'Moonrise Towers',
+			xPct: 6,
+			yPct: 59,
+			widthPct: 28,
+			heightPct: 8,
+			anchorXPct: 20,
+			anchorYPct: 63,
+			nextRoomIds: ['circus-of-the-last-days']
+		},
+		{
+			id: 'gauntlet-of-shar',
+			label: 'Gauntlet of Shar',
+			xPct: 34,
+			yPct: 59,
+			widthPct: 32,
+			heightPct: 8,
+			anchorXPct: 50,
+			anchorYPct: 63,
+			nextRoomIds: ['circus-of-the-last-days', 'undercity-ruins']
+		},
+		{
+			id: 'balthazars-lab',
+			label: "Balthazar's Lab",
+			xPct: 66,
+			yPct: 59,
+			widthPct: 28,
+			heightPct: 8,
+			anchorXPct: 80,
+			anchorYPct: 63,
+			nextRoomIds: ['undercity-ruins']
+		},
+		{
+			id: 'circus-of-the-last-days',
+			label: 'Circus of the Last Days',
+			xPct: 6,
+			yPct: 67,
+			widthPct: 44,
+			heightPct: 8.5,
+			anchorXPct: 28,
+			anchorYPct: 71.25,
+			nextRoomIds: ['steel-watch-foundry', 'ansurs-sanctum']
+		},
+		{
+			id: 'undercity-ruins',
+			label: 'Undercity Ruins',
+			xPct: 50,
+			yPct: 67,
+			widthPct: 44,
+			heightPct: 8.5,
+			anchorXPct: 72,
+			anchorYPct: 71.25,
+			nextRoomIds: ['ansurs-sanctum', 'temple-of-bhaal']
+		},
+		{
+			id: 'steel-watch-foundry',
+			label: 'Steel Watch Foundry',
+			xPct: 6,
+			yPct: 75.5,
+			widthPct: 28,
+			heightPct: 16.3,
+			anchorXPct: 20,
+			anchorYPct: 83.65,
+			nextRoomIds: [],
+			isFinal: true
+		},
+		{
+			id: 'ansurs-sanctum',
+			label: "Ansur's Sanctum",
+			xPct: 34,
+			yPct: 75.5,
+			widthPct: 32,
+			heightPct: 16.3,
+			anchorXPct: 50,
+			anchorYPct: 83.65,
+			nextRoomIds: [],
+			isFinal: true
+		},
+		{
+			id: 'temple-of-bhaal',
+			label: 'Temple of Bhaal',
+			xPct: 66,
+			yPct: 75.5,
+			widthPct: 28,
+			heightPct: 16.3,
+			anchorXPct: 80,
+			anchorYPct: 83.65,
+			nextRoomIds: [],
+			isFinal: true
+		}
 	]
+	// Add more dungeons here as needed
 };
