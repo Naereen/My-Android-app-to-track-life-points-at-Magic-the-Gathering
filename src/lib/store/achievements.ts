@@ -370,7 +370,7 @@ export const achievements: AchievementDefinition[] = [
 	},
 	{
 		id: 'ruby_storm_specialist',
-		icon: '🔴',
+		icon: '🔥',
 		titleKey: 'achievement_ruby_storm_specialist_title',
 		descriptionKey: 'achievement_ruby_storm_specialist_description'
 	},

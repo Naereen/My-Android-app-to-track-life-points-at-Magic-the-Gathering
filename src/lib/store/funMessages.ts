@@ -64,7 +64,7 @@ export const triggerFunMessage = (event: FunMessageEvent, playerId?: number) => 
 			activeFunMessages.update((messages) =>
 				messages.filter((message) => message.id !== activeMessage.id)
 			);
-		}, 3400);
+		}, 1800);
 	}
 
 	if (event === 'ko') playGameplaySound('ko');

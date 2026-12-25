@@ -1,6 +1,5 @@
 <script>
 	import Arrow from '$lib/assets/icons/Arrow.svelte';
-	import Button from '$lib/components/shared/button/Button.svelte';
 	import { appSettings } from '$lib/store/appSettings';
 	import { toggleIsMenuOpen } from '$lib/store/appState';
 	import { resetResources } from '$lib/store/resources';
@@ -51,6 +50,9 @@
 					</ul>
 				</div>
 			</div>
+
+			<hr class="border-gray-700 mx-4 mb-1 mt-4 mb-4" />
+
 			<div class="w-full text-center text-white my-2 flex flex-col items-center">
 				<span class="text-white text-center text-3xl ml-4">{$_('storm_counter')}</span>
 				<div class="w-2/4 flex justify-center">
@@ -61,8 +63,26 @@
 			</div>
 			<div class="flex justify-center gap-2 py-2">
 				<!-- Close and clear are separate because clearing resources is destructive. -->
-				<Button on:click={() => toggleIsMenuOpen('')} hapticPattern={100}>{$_('close')}</Button>
-				<Button on:click={resetResources} hapticPattern={100} type="dark">{$_('clear')}</Button>
+				<button
+					type="button"
+					on:click={() => toggleIsMenuOpen('')}
+					use:haptic={100}
+					on:contextmenu|preventDefault
+					draggable="false"
+					class="no-longpress h-12 w-42 whitespace-nowrap rounded-md border border-gray-500 bg-[#2d2f30] px-3"
+				>
+					{$_('close')} ❌
+				</button>
+				<button
+					type="button"
+					on:click={resetResources}
+					use:haptic={100}
+					on:contextmenu|preventDefault
+					draggable="false"
+					class="no-longpress h-12 w-42 whitespace-nowrap rounded-md border border-red-500 bg-[#2d2f30] px-3"
+				>
+					{$_('clear')} 🗑️
+				</button>
 			</div>
 		</div>
 	</div>
