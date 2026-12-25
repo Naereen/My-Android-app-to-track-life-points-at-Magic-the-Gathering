@@ -64,6 +64,32 @@ export const appState = persist('appState', {
 	startingPlayerIndex: null as number | null
 });
 
+export const resolveForwardRoundAnchor = (
+	startingPlayerIndex: number,
+	playerCount: number,
+	isAliveSeat: (index: number) => boolean
+): number | null => {
+	if (playerCount <= 0) return null;
+	for (let offset = 0; offset < playerCount; offset++) {
+		const index = (startingPlayerIndex + offset + playerCount) % playerCount;
+		if (isAliveSeat(index)) return index;
+	}
+	return null;
+};
+
+export const resolveReverseRoundAnchor = (
+	startingPlayerIndex: number,
+	playerCount: number,
+	isAliveSeat: (index: number) => boolean
+): number | null => {
+	if (playerCount <= 0) return null;
+	for (let offset = 1; offset <= playerCount; offset++) {
+		const index = (startingPlayerIndex - offset + playerCount * 2) % playerCount;
+		if (isAliveSeat(index)) return index;
+	}
+	return null;
+};
+
 /**
  * Opens/closes the global menu and synchronizes turn-timer pause/resume behavior.
  * Also emits short haptic feedback to acknowledge menu toggle on mobile.
@@ -260,7 +286,8 @@ export const syncRoturierPhaseForTurn = (turnCount: number) => {
 
 /**
  * Sets the active player turn and updates round counter semantics.
- * The round counter increments when cycling back to starting player, decrements on reverse wrap.
+ * The round counter follows the first alive seat at or after the original starting seat,
+ * so eliminated starting players do not freeze the counter.
  * @param {number} index New active player index (`-1` means no active turn).
  * @param {boolean} updateIsPositive `true` for forward turn progression, `false` for backward.
  * @param {boolean} forceTimerReset Forces turn timer reset even when the same player remains active.
@@ -288,8 +315,30 @@ export const setCurrentTurn = (
 			return newData;
 		}
 
-		// If we moved back to the starting player, increment the turn counter
-		if (index === data.startingPlayerIndex && updateIsPositive) {
+		const totalPlayers = get(appSettings).playerCount || 4;
+		const poisonLethalLimit = getPoisonLethalLimit(get(appSettings).startingLifeTotal);
+		const playersList = get(players);
+		const isAliveSeat = (seat: number) =>
+			!!playersList[seat] && !isTurnCandidateEliminated(playersList[seat], poisonLethalLimit);
+		const forwardAnchor = resolveForwardRoundAnchor(
+			data.startingPlayerIndex,
+			totalPlayers,
+			isAliveSeat
+		);
+		const reverseAnchor = resolveReverseRoundAnchor(
+			data.startingPlayerIndex,
+			totalPlayers,
+			isAliveSeat
+		);
+
+		// Increment once when a forward transition reaches the resolved alive round anchor.
+		if (
+			updateIsPositive &&
+			index === forwardAnchor &&
+			data.currentTurn >= 0 &&
+			data.currentTurn !== index &&
+			isAliveSeat(data.currentTurn)
+		) {
 			vibrate(50);
 			const nextCount = Math.max(0, (data.turnCount || 0) + 1);
 			newData.turnCount = nextCount;
@@ -297,13 +346,13 @@ export const setCurrentTurn = (
 			return newData;
 		}
 
-		// Reverse navigation semantics: moving "just before" the starting player means
-		// crossing a full turn boundary backward, so turnCount must decrease.
+		// Reverse navigation decreases the count at the first alive seat before the start.
 		if (
-			index ===
-				(data.startingPlayerIndex - 1 + (get(appSettings).playerCount || 4)) %
-					(get(appSettings).playerCount || 4) &&
-			!updateIsPositive
+			!updateIsPositive &&
+			index === reverseAnchor &&
+			data.currentTurn >= 0 &&
+			data.currentTurn !== index &&
+			isAliveSeat(data.currentTurn)
 		) {
 			vibrate(50);
 			const nextCount = Math.max(0, (data.turnCount || 0) - 1);

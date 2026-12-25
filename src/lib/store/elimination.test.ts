@@ -150,6 +150,83 @@ describe('game elimination rules', () => {
 		expect(get(appState).currentTurn).toBe(-1);
 	});
 
+	it('keeps incrementing rounds when the starting seat is eliminated', () => {
+		setPlayerPoison(1, 10);
+
+		nextTurn();
+		expect(get(appState).turnCount).toBe(1);
+
+		nextTurn();
+		nextTurn();
+		nextTurn();
+
+		expect(get(appState).currentTurn).toBe(1);
+		expect(get(appState).turnCount).toBe(2);
+	});
+
+	it('does not increment when the starting player is eliminated on Turn 1 before a cycle', () => {
+		setPlayerPoison(1, 10);
+
+		nextTurn();
+
+		expect(get(appState).currentTurn).toBe(1);
+		expect(get(appState).turnCount).toBe(1);
+	});
+
+	it('increments exactly once across multiple eliminated seats at the starting boundary', () => {
+		setPlayerPoison(1, 10);
+		setPlayerPoison(2, 10);
+
+		nextTurn();
+		expect(get(appState).currentTurn).toBe(2);
+		expect(get(appState).turnCount).toBe(1);
+
+		nextTurn();
+		nextTurn();
+
+		expect(get(appState).currentTurn).toBe(2);
+		expect(get(appState).turnCount).toBe(2);
+	});
+
+	it('handles one alive player and zero alive players without incrementing', () => {
+		setPlayerPoison(1, 10);
+		setPlayerPoison(2, 10);
+		setPlayerPoison(3, 10);
+
+		nextTurn();
+		expect(get(appState).currentTurn).toBe(3);
+		expect(get(appState).turnCount).toBe(1);
+
+		nextTurn();
+		expect(get(appState).currentTurn).toBe(3);
+		expect(get(appState).turnCount).toBe(1);
+
+		setPlayerPoison(4, 10);
+		nextTurn();
+		expect(get(appState).currentTurn).toBe(-1);
+		expect(get(appState).turnCount).toBe(1);
+	});
+
+	it('restores turn tracking when the starting player is revived', () => {
+		setPlayerPoison(1, 10);
+		nextTurn();
+		nextTurn();
+		nextTurn();
+		nextTurn();
+		expect(get(appState).turnCount).toBe(2);
+
+		setPlayerPoison(1, 0);
+		setPlayerLifeAbsolute(1, 40);
+
+		nextTurn();
+		nextTurn();
+		nextTurn();
+		nextTurn();
+
+		expect(get(appState).startingPlayerIndex).toBe(0);
+		expect(get(appState).turnCount).toBeGreaterThanOrEqual(2);
+	});
+
 	it('tracks partner damage separately and merges it when partner mode is disabled', () => {
 		setPlayerPartnerMode(1, true);
 		expect(isPartnerModeEnabledForPlayer(1)).toBe(true);
