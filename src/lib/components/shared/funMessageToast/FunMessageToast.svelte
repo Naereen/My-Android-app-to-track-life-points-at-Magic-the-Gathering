@@ -117,7 +117,7 @@
 		});
 		hideTimer = setTimeout(() => {
 			visible = false;
-		}, 3400);
+		}, 1800);
 	});
 
 	onDestroy(() => {

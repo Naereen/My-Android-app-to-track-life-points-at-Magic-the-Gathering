@@ -50,7 +50,7 @@ describe('fun game messages', () => {
 
 	it('removes active messages after the toast duration', () => {
 		triggerFunMessage('victory', 1);
-		vi.advanceTimersByTime(3400);
+		vi.advanceTimersByTime(1800);
 
 		expect(get(activeFunMessages)).toEqual([]);
 	});

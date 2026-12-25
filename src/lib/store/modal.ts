@@ -263,16 +263,18 @@ export const resetRandomizer = () => {
 const initialPlayerModalData = {
 	isOpen: false,
 	playerId: 0,
-	mode: 'status_effects' as 'background' | 'commander' | 'status_effects'
+	mode: 'status_effects' as 'background' | 'commander' | 'status_effects',
+	statusSubtab: 'effects' as 'effects' | 'tokens'
 };
 
 export const playerModalData = writable(initialPlayerModalData);
 
 export const openPlayerModal = (
 	playerId: number,
-	mode: 'background' | 'commander' | 'status_effects' = 'status_effects'
+	mode: 'background' | 'commander' | 'status_effects' = 'status_effects',
+	statusSubtab: 'effects' | 'tokens' = 'effects'
 ) => {
-	playerModalData.set({ isOpen: true, playerId, mode });
+	playerModalData.set({ isOpen: true, playerId, mode, statusSubtab });
 };
 
 /**

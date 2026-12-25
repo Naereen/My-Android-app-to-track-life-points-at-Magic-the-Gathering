@@ -473,6 +473,7 @@
 	// When the modal opens, use any requested mode from the store (for example 'commander')
 	$: if ($playerModalData && $playerModalData.isOpen) {
 		mode = $playerModalData.mode ?? 'status_effects';
+		statusSubtab = $playerModalData.statusSubtab ?? 'effects';
 	}
 
 	$: if (!$playerModalData?.isOpen) {

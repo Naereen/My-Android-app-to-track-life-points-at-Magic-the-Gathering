@@ -62,6 +62,7 @@
 	import { backgroundRotationForOrientation } from './playerBackground';
 	import { COMMANDER_DRAG_STATE_EVENT } from '$lib/actions/commanderDrag';
 	import { mapPanelImpactOrigin } from '$lib/utils/breakingGlass';
+	import { USUAL_TOKENS, normalizeUsualTokenCounts } from '$lib/data/usualTokens';
 
 	export let doNotShowMinimap: boolean = false; // for testing purposes, to hide the minimap in the player component
 	export let orientation: App.Player.Orientation = 'up';
@@ -173,6 +174,10 @@
 		: `${commandTaxCount}`;
 	$: ringBearerCount = status.ringBearer ?? 0;
 	$: startYourEngineSpeedCount = status.startYourEngineSpeed ?? 0;
+	$: usualTokenCounts = normalizeUsualTokenCounts($players[index].usualTokens);
+	$: visibleUsualTokenCount = $appSettings.trackUsualTokens
+		? USUAL_TOKENS.filter((token) => (usualTokenCounts[token.id] ?? 0) > 0).length
+		: 0;
 	$: commanderDamageArray = getCommanderDamageTotalsForPlayer(
 		$players[index],
 		$appSettings.playerCount
@@ -191,7 +196,9 @@
 			commandTaxCount,
 			ringBearerCount,
 			startYourEngineSpeedCount
-		].filter((count) => count > 0).length + commanderDamageVisibleCount;
+		].filter((count) => count > 0).length +
+		visibleUsualTokenCount +
+		commanderDamageVisibleCount;
 	$: shouldWrapStatusEffects = statusEffectItemCount > 10;
 	$: maxCommanderDamage = getMaxCommanderDamageSingleSource(
 		$players[index],
@@ -941,6 +948,29 @@
 									<StartYourEngineSpeed level={startYourEngineSpeedCount} />
 									<span class="leading-none">{startYourEngineSpeedCount}</span>
 								</div>
+							{/if}
+							{#if $appSettings.trackUsualTokens}
+								{#each USUAL_TOKENS as token (token.id)}
+									{@const count = usualTokenCounts[token.id] ?? 0}
+									{#if count > 0}
+										<div
+											title={String($_(token.nameKey))}
+											class="px-1 py-0.5 rounded-full bg-gray-800/50 text-white flex flex-col items-center justify-center gap-0 text-base"
+											on:click={() => openPlayerModal(id, 'status_effects', 'tokens')}
+											role="button"
+											tabindex="0"
+											on:keydown={(event) => {
+												if (event.key === 'Enter' || event.key === ' ') {
+													event.preventDefault();
+													openPlayerModal(id, 'status_effects', 'tokens');
+												}
+											}}
+										>
+											<span class="leading-none" aria-hidden="true">{token.emoji}</span>
+											<span class="leading-none">{count}</span>
+										</div>
+									{/if}
+								{/each}
 							{/if}
 							{#if doNotShowMinimap}
 								<!-- If the minimap is disabled, show a placeholder icon to indicate CommanderDamage (like before) -->

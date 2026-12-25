@@ -19,6 +19,7 @@ describe('PlayerDataModal status effect labels', () => {
 		expect(modalSource).toContain(
 			'$players.find((player) => player.id === $playerModalData.playerId)'
 		);
+		expect(modalSource).toContain("statusSubtab = $playerModalData.statusSubtab ?? 'effects'");
 		expect(modalSource).toContain(')[token.id] ?? 0) > 0}');
 	});
 

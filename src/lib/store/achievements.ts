@@ -396,7 +396,7 @@ let turnPoisonKills = new Set<number>();
 let turnDamageDealt = 0;
 let turnStatuses = new Set<string>();
 const platinumAngelTimers = new Map<number, ReturnType<typeof setTimeout>>();
-export const PLATINUM_ANGEL_DELAY_MS = 10_000;
+export const PLATINUM_ANGEL_DELAY_MS = 5_000;
 
 const isKnownAchievement = (value: unknown): value is AchievementId =>
 	achievements.some((achievement) => achievement.id === value);
