@@ -171,10 +171,12 @@
 	};
 
 	const openUsualTokenSearch = (tokenId: UsualTokenId) => {
+		const token = getUsualToken(tokenId);
 		openScryfallModal(
 			buildUsualTokenScryfallQuery(tokenId),
 			buildUsualTokenScryfallUrl(tokenId),
-			'rulings'
+			'rulings',
+			token?.oracleText
 		);
 	};
 
@@ -449,6 +451,7 @@
 		USUAL_TOKENS,
 		buildUsualTokenScryfallQuery,
 		buildUsualTokenScryfallUrl,
+		getUsualToken,
 		normalizeUsualTokenCounts,
 		type UsualTokenId
 	} from '$lib/data/usualTokens';

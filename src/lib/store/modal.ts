@@ -438,14 +438,23 @@ type ScryfallModalState = {
 	query?: string;
 	fallbackUrl?: string;
 	openExpandedMode?: 'rulings' | 'printings' | 'legality';
+	offlineOracleText?: string;
 };
 const initialScryfallModalState: ScryfallModalState = { isOpen: false };
 export const scryfallModalData = writable<ScryfallModalState>(initialScryfallModalState);
 export const openScryfallModal = (
 	query?: string,
 	fallbackUrl?: string,
-	openExpandedMode?: 'rulings' | 'printings' | 'legality'
-) => scryfallModalData.set({ isOpen: true, query, fallbackUrl, openExpandedMode });
+	openExpandedMode?: 'rulings' | 'printings' | 'legality',
+	offlineOracleText?: string
+) =>
+	scryfallModalData.set({
+		isOpen: true,
+		query,
+		fallbackUrl,
+		openExpandedMode,
+		offlineOracleText
+	});
 export const closeScryfallModal = () => scryfallModalData.set({ isOpen: false });
 
 // MTG combo search modal

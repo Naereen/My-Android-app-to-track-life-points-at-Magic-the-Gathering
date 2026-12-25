@@ -42,11 +42,11 @@ describe('usual token registry', () => {
 	});
 
 	it('builds exact Blood query and an encoded fallback URL', () => {
-		const query = '"Blood" type=Blood type=token order:released dir:desc';
+		const query = '!"Blood" type=Blood type=token order:released dir:desc -is:dfc';
 		expect(buildUsualTokenScryfallQuery('blood')).toBe(query);
 		const url = buildUsualTokenScryfallUrl('blood');
 		expect(url).toBe(
-			'https://scryfall.com/search?q=%22Blood%22%20type%3DBlood%20type%3Dtoken%20order%3Areleased%20dir%3Adesc&unique=prints&as=grid&order=released&dir=desc'
+			'https://scryfall.com/search?q=!%22Blood%22%20type%3DBlood%20type%3Dtoken%20order%3Areleased%20dir%3Adesc%20-is%3Adfc&unique=prints&as=grid&order=released&dir=desc'
 		);
 	});
 

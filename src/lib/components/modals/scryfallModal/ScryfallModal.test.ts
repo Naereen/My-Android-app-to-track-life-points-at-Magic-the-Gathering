@@ -23,4 +23,10 @@ describe('predefined Scryfall token rulings', () => {
 		expect(modalSource).toContain('fetch(card.rulings_uri)');
 		expect(modalSource).toContain("expandedMode = 'rulings'");
 	});
+
+	it('renders predefined oracle text when a Scryfall request fails', () => {
+		expect(modalSource).toContain('$scryfallModalData.offlineOracleText');
+		expect(modalSource).toContain("{$_('scryfall_oracle_text') || 'Oracle Text'}");
+		expect(playerModalSource).toContain('token?.oracleText');
+	});
 });

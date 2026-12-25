@@ -307,6 +307,17 @@
 					{$_('scryfall_search_noresult') ||
 						'Scryfall syntax is supported. No result. Offline? Try another search?'}
 				</p>
+				{#if $scryfallModalData.offlineOracleText}
+					<div class="mx-4 mb-3 bg-gray-800 rounded-lg p-3 flex-shrink-0">
+						<p class="text-xs text-gray-400 text-center mb-1">
+							{$_('scryfall_oracle_text') || 'Oracle Text'}
+						</p>
+						<hr class="border-gray-700 mb-2" />
+						<p class="text-sm text-gray-200 whitespace-pre-line">
+							{$scryfallModalData.offlineOracleText}
+						</p>
+					</div>
+				{/if}
 				{#if $scryfallModalData.fallbackUrl}
 					<a
 						class="text-center text-sm text-blue-300 underline py-1 px-4 flex-shrink-0"
