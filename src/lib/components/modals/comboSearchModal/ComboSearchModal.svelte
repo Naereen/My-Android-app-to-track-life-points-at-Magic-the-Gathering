@@ -24,7 +24,7 @@
 	let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 	let activeController: AbortController | null = null;
 
-	const examples = ['Thassa + Dramatic Reversal', 'Kiki-Jiki', 'Infinity mana'];
+	const examples = ["Marwyn", "Kiki-Jiki", "Painter's Servant", "Demonic Consultation"];
 
 	function handleKeydown(event: KeyboardEvent) {
 		if (event.key === 'Escape') closeComboSearchModal();

@@ -1,4 +1,11 @@
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
+import {
+	Configuration,
+	FetchError,
+	ResponseError,
+	VariantsApi,
+	type FetchAPI
+} from '@space-cow-media/spellbook-client';
 
 export type ComboProviderId = 'commander-spellbook' | 'edh-combos';
 
@@ -188,11 +195,6 @@ export class CommanderSpellbookProvider implements ComboProvider {
 		if (!normalizedQuery) return { items: [], provider: 'commander-spellbook', nextCursor: null };
 
 		const combinedQuery = buildCommanderSpellbookQuery(normalizedQuery, options.colors);
-		const url = new URL('https://backend.commanderspellbook.com/variants/');
-		url.searchParams.set('q', combinedQuery);
-		url.searchParams.set('limit', '30');
-		url.searchParams.set('page', '1');
-		if (options.cursor) url.searchParams.set('cursor', options.cursor);
 
 		if (typeof navigator !== 'undefined' && navigator.onLine === false) {
 			throw new ComboSearchError('offline', 'The device is offline');
@@ -206,54 +208,46 @@ export class CommanderSpellbookProvider implements ComboProvider {
 		if (options.signal?.aborted) abort();
 
 		try {
+			let fetchApi: FetchAPI | undefined;
 			if (Capacitor.isNativePlatform()) {
-				const response = await CapacitorHttp.request({
-					url: 'https://backend.commanderspellbook.com/variants/',
-					method: 'GET',
-					headers: { Accept: 'application/json' },
-					params: {
-						q: combinedQuery,
-						limit: '30',
-						page: '1',
-						...(options.cursor ? { cursor: options.cursor } : {})
-					},
-					responseType: 'json',
-					connectTimeout: timeoutMs,
-					readTimeout: timeoutMs
-				});
-				if (response.status === 429) {
-					throw new ComboSearchError('rate-limit', 'Commander Spellbook rate limit reached', 429);
-				}
-				if (response.status < 200 || response.status >= 300) {
-					throw new ComboSearchError(
-						'http',
-						`Commander Spellbook returned HTTP ${response.status}`,
-						response.status
-					);
-				}
-				const payload =
-					typeof response.data === 'string'
-						? (JSON.parse(response.data) as unknown)
-						: response.data;
-				return parseCommanderSpellbookResponse(payload);
+				fetchApi = async (input, init) => {
+					const response = await CapacitorHttp.request({
+						url: input.toString(),
+						method: 'GET',
+						headers: { Accept: 'application/json' },
+						responseType: 'json',
+						connectTimeout: timeoutMs,
+						readTimeout: timeoutMs
+					});
+					const data =
+						typeof response.data === 'string' ? response.data : JSON.stringify(response.data);
+					return new Response(data, {
+						status: response.status,
+						headers: { 'Content-Type': 'application/json' }
+					});
+				};
 			}
 
-			const response = await fetch(url.toString(), {
-				headers: { Accept: 'application/json' },
-				signal: timeoutController.signal
+			const variants = new VariantsApi(
+				new Configuration({
+					basePath: 'https://backend.commanderspellbook.com',
+					headers: { Accept: 'application/json' },
+					...(fetchApi ? { fetchApi } : {})
+				})
+			);
+			const payload = await variants.variantsList(
+				{
+					q: combinedQuery,
+					limit: 30,
+					...(options.cursor ? { offset: Number(options.cursor) || undefined } : {})
+				},
+				{ signal: timeoutController.signal }
+			);
+			return parseCommanderSpellbookResponse({
+				count: payload.count,
+				next: payload.next,
+				results: payload.results
 			});
-			if (!response.ok) {
-				if (response.status === 429) {
-					throw new ComboSearchError('rate-limit', 'Commander Spellbook rate limit reached', 429);
-				}
-				throw new ComboSearchError(
-					'http',
-					`Commander Spellbook returned HTTP ${response.status}`,
-					response.status
-				);
-			}
-			const payload: unknown = await response.json();
-			return parseCommanderSpellbookResponse(payload);
 		} catch (error) {
 			if (options.signal?.aborted) {
 				throw new ComboSearchError('aborted', 'Combo search aborted');
@@ -262,6 +256,19 @@ export class CommanderSpellbookProvider implements ComboProvider {
 				throw new ComboSearchError('timeout', 'Commander Spellbook request timed out');
 			}
 			if (error instanceof ComboSearchError) throw error;
+			if (error instanceof ResponseError) {
+				if (error.response.status === 429) {
+					throw new ComboSearchError('rate-limit', 'Commander Spellbook rate limit reached', 429);
+				}
+				throw new ComboSearchError(
+					'http',
+					`Commander Spellbook returned HTTP ${error.response.status}`,
+					error.response.status
+				);
+			}
+			if (error instanceof FetchError) {
+				throw new ComboSearchError('network', 'Could not reach Commander Spellbook');
+			}
 			if (error instanceof SyntaxError) {
 				throw new ComboSearchError('invalid-response', 'Malformed Commander Spellbook response');
 			}

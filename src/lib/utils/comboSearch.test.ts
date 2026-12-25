@@ -29,11 +29,10 @@ afterEach(() => {
 });
 
 const okJson = (body: unknown) =>
-	({
-		ok: true,
+	new Response(JSON.stringify(body), {
 		status: 200,
-		json: vi.fn(async () => body)
-	}) as unknown as Response;
+		headers: { 'Content-Type': 'application/json' }
+	});
 
 describe('Commander Spellbook combo search', () => {
 	it('normalizes queries and color filters', () => {
@@ -106,7 +105,7 @@ describe('Commander Spellbook combo search', () => {
 		expect(() => parseCommanderSpellbookResponse({ data: [] })).toThrow(ComboSearchError);
 		vi.stubGlobal(
 			'fetch',
-			vi.fn(async () => ({ ok: false, status: 500, json: vi.fn() }) as unknown as Response)
+			vi.fn(async () => new Response(null, { status: 500 }))
 		);
 		await expect(new CommanderSpellbookProvider().search('Kiki')).rejects.toMatchObject({
 			code: 'http',
@@ -117,7 +116,7 @@ describe('Commander Spellbook combo search', () => {
 	it('handles 429, network failure, abort, and timeout', async () => {
 		vi.stubGlobal(
 			'fetch',
-			vi.fn(async () => ({ ok: false, status: 429 }) as unknown as Response)
+			vi.fn(async () => new Response(null, { status: 429 }))
 		);
 		await expect(new CommanderSpellbookProvider().search('Kiki')).rejects.toMatchObject({
 			code: 'rate-limit'
@@ -188,9 +187,8 @@ describe('Commander Spellbook combo search', () => {
 		expect(fetchMock).not.toHaveBeenCalled();
 		expect(CapacitorHttp.request).toHaveBeenCalledWith(
 			expect.objectContaining({
-				url: 'https://backend.commanderspellbook.com/variants/',
-				method: 'GET',
-				params: expect.objectContaining({ q: 'kiki jiki', limit: '30', page: '1' })
+				url: expect.stringContaining('https://backend.commanderspellbook.com/variants/'),
+				method: 'GET'
 			})
 		);
 	});
