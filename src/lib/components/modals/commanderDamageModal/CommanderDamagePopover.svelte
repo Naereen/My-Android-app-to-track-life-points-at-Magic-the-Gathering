@@ -61,6 +61,15 @@
 		sourceIndex = 0;
 	};
 
+	const onEscapeClose = (event: Event) => {
+		if (event.type !== 'mtg:close-commander-damage-popover') return;
+		if (sourceId !== null && targetId !== null) {
+			close();
+			const detail = (event as CustomEvent<{ closed: boolean }>).detail;
+			if (detail) detail.closed = true;
+		}
+	};
+
 	$: if (!$appSettings.commanderDragEnabled && sourceId !== null) close();
 	$: if ($playerModalData.isOpen && sourceId !== null) close();
 
@@ -76,8 +85,12 @@
 
 	onMount(() => {
 		window.addEventListener(COMMANDER_DRAG_DROP_EVENT, onDrop);
+		window.addEventListener('mtg:close-commander-damage-popover', onEscapeClose);
 	});
-	onDestroy(() => window.removeEventListener(COMMANDER_DRAG_DROP_EVENT, onDrop));
+	onDestroy(() => {
+		window.removeEventListener(COMMANDER_DRAG_DROP_EVENT, onDrop);
+		window.removeEventListener('mtg:close-commander-damage-popover', onEscapeClose);
+	});
 </script>
 
 {#if sourceId !== null && targetId !== null && !$playerModalData.isOpen}

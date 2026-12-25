@@ -50,6 +50,7 @@
 	import { achievementsModalOpen } from '$lib/store/modal';
 	import CommanderDragOverlay from '$lib/components/CommanderDragOverlay.svelte';
 	import CommanderDamagePopover from '$lib/components/modals/commanderDamageModal/CommanderDamagePopover.svelte';
+	import { closeCurrentModalOrMenu } from '$lib/utils/escapeClose';
 
 	$: innerWidth = 0;
 	import { onMount, onDestroy } from 'svelte';
@@ -269,9 +270,17 @@
 		streamSyncAbortController?.abort();
 		stopWakeLockManager();
 	});
+
+	const handleEscapeKey = (event: KeyboardEvent) => {
+		if (event.key !== 'Escape') return;
+		if (closeCurrentModalOrMenu()) {
+			event.preventDefault();
+			event.stopPropagation();
+		}
+	};
 </script>
 
-<svelte:window bind:innerWidth />
+<svelte:window bind:innerWidth on:keydown={handleEscapeKey} />
 
 <div class="w-full bg-black px-1 pt-2 relative" style="max-width: {innerWidth}px;">
 	{#if $appSettings.onePlayerMode || $appSettings.playerCount === 1}
