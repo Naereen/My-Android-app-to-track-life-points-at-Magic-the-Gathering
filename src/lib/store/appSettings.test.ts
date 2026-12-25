@@ -24,7 +24,8 @@ import {
 	setShowLifeChangeHistory,
 	setBreakingGlassEffect,
 	setBreakingGlassMode,
-	setBreakingGlassMinDamage
+	setBreakingGlassMinDamage,
+	setTrackUsualTokens
 } from './appSettings';
 
 const defaultSettings = structuredClone(get(appSettings));
@@ -53,6 +54,12 @@ describe('app settings defaults', () => {
 		expect(get(appSettings).funMessagesEnabled).toBe(true);
 		setFunMessagesEnabled(false);
 		expect(get(appSettings).funMessagesEnabled).toBe(false);
+	});
+
+	it('keeps the usual-token tracker opt-in', () => {
+		expect(get(appSettings).trackUsualTokens).toBe(false);
+		setTrackUsualTokens(true);
+		expect(get(appSettings).trackUsualTokens).toBe(true);
 	});
 
 	it('keeps Commander drag-to-target disabled by default', () => {

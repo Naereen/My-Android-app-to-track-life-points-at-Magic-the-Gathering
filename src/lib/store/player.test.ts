@@ -93,6 +93,8 @@ import {
 	setPlayerLifeTotal,
 	setPlayerPoison,
 	setPlayerStatusBoolean,
+	setPlayerUsualToken,
+	adjustPlayerUsualToken,
 	clearDayNightStatus
 } from './player';
 import { savedGames } from './savedGames';
@@ -149,6 +151,7 @@ describe('game reset state', () => {
 			showArchenemyMenu: false,
 			enableAcornMode: false,
 			enableTicketMode: false,
+			trackUsualTokens: false,
 			enableRoturierMode: false,
 			underlineSixAndNine: false,
 			breakingGlassEffect: false,
@@ -221,6 +224,32 @@ describe('game reset state', () => {
 				isDead: false
 			}
 		]);
+	});
+
+	it('stores and clamps per-player usual token counts', () => {
+		setPlayerUsualToken(1, 'treasure', 3);
+		setPlayerUsualToken(1, 'blood', -2);
+		expect(get(players)[0].usualTokens).toMatchObject({ treasure: 3, blood: 0 });
+
+		setPlayerUsualToken(1, 'treasure', Number.NaN);
+		expect(get(players)[0].usualTokens?.treasure).toBe(3);
+	});
+
+	it('applies rapid plus and minus adjustments from the latest store value', () => {
+		adjustPlayerUsualToken(1, 'treasure', 1);
+		adjustPlayerUsualToken(1, 'treasure', 1);
+		adjustPlayerUsualToken(1, 'treasure', -1);
+		expect(get(players)[0].usualTokens?.treasure).toBe(1);
+
+		adjustPlayerUsualToken(1, 'treasure', -1);
+		adjustPlayerUsualToken(1, 'treasure', -1);
+		expect(get(players)[0].usualTokens?.treasure).toBe(0);
+	});
+
+	it('clears usual token counts when resetting the game', async () => {
+		setPlayerUsualToken(1, 'treasure', 4);
+		await resetLifeTotals(true);
+		expect(get(players)[0].usualTokens).toEqual({});
 	});
 
 	it('compresses nineteen rapid life taps into one big-damage message', () => {

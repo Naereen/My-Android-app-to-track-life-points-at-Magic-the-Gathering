@@ -75,6 +75,8 @@ interface AppSettings {
 	enableAcornMode: boolean;
 	// enable Ticket status effect controls and badges in the UI
 	enableTicketMode: boolean;
+	// enable the optional per-player usual-token counter sub-tab
+	trackUsualTokens: boolean;
 	// enable Roturier status effect controls and shared phase tracking
 	enableRoturierMode: boolean;
 	// turn timer: enable per-turn timer (optional)
@@ -216,6 +218,7 @@ export const appSettings: Writable<AppSettings> = persist('appSettings', {
 	// Acorn and Ticket are hidden by default
 	enableAcornMode: false,
 	enableTicketMode: false,
+	trackUsualTokens: false,
 	enableRoturierMode: false,
 	// turn timer: enable per-turn timer (optional)
 	turnTimerEnabled: false,
@@ -677,6 +680,10 @@ export const setEnableAcornMode = (enabled: boolean) => {
  */
 export const setEnableTicketMode = (enabled: boolean) => {
 	appSettings.update((data) => ({ ...data, enableTicketMode: enabled }));
+};
+
+export const setTrackUsualTokens = (enabled: boolean) => {
+	appSettings.update((data) => ({ ...data, trackUsualTokens: enabled }));
 };
 
 /**

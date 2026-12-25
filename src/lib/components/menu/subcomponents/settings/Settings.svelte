@@ -24,6 +24,7 @@
 		setShowResourcesButton,
 		setShowRandomizerButton,
 		setEnableAcornMode,
+		setTrackUsualTokens,
 		setEnableRoturierMode,
 		setUnderlineSixAndNine,
 		setBreakingGlassEffect,
@@ -454,6 +455,11 @@
 	const handleEnableTicketModeChange = (e: Event) => {
 		const target = e.currentTarget as HTMLInputElement;
 		setEnableTicketMode(!!target.checked);
+	};
+
+	const handleTrackUsualTokensChange = (e: Event) => {
+		const target = e.currentTarget as HTMLInputElement;
+		setTrackUsualTokens(!!target.checked);
 	};
 
 	/**
@@ -982,6 +988,8 @@
 		roturier: 'roturier culture harvest récolte',
 		acorn: 'acorn squirrel gland glands ércureuil écureuil',
 		ticket: 'ticket counter compteur',
+		'usual-tokens':
+			'usual tokens token treasure food gold shard clue blood powerstone lithoforce incubator map junk lander mutagen vibranium heartwood feather etherium cell icy manalith land mine lotus meteorite munitions rock jetons trésor nourriture or éclat indice sang lithoforce incubateur carte déchets atterrisseur mutagène vibranium bois-de-coeur',
 		'underline-digits': 'underline digits numbers chiffres souligner 6 8 9',
 		'touch-before-start': 'touch random start player premier joueur toucher aléatoire',
 		'weighted-start': 'weighted starting player probability chance poids probabilités',
@@ -2290,6 +2298,21 @@
 			<ToggleSwitch
 				checked={$appSettings.enableTicketMode}
 				on:change={handleEnableTicketModeChange}
+			/>
+		</div>
+		<hr class="border-gray-800 mx-4" />
+
+		<div
+			data-setting-id="usual-tokens"
+			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+		>
+			<span class="text-base font-medium inline-flex items-center gap-1.5">
+				<span aria-hidden="true">🪙</span>
+				{$_('track_usual_tokens')}
+			</span>
+			<ToggleSwitch
+				checked={$appSettings.trackUsualTokens}
+				on:change={handleTrackUsualTokensChange}
 			/>
 		</div>
 		<hr class="border-gray-800 mx-4" />

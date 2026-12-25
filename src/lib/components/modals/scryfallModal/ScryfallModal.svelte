@@ -48,6 +48,20 @@
 
 	// Fullscreen image overlay
 	let fullscreenImageUrl: string | null = null;
+	type ScryfallSearchCacheEntry = { results: ScryfallCard[]; totalCards: number };
+	const searchCache = new Map<string, ScryfallSearchCacheEntry>();
+	const inFlightSearches = new Map<string, Promise<ScryfallSearchCacheEntry>>();
+	let lastPrefilledQuery = '';
+
+	$: if (
+		$scryfallModalData.isOpen &&
+		$scryfallModalData.query &&
+		$scryfallModalData.query !== lastPrefilledQuery
+	) {
+		lastPrefilledQuery = $scryfallModalData.query;
+		query = $scryfallModalData.query;
+		void doSearch();
+	}
 
 	function getCardImage(card: ScryfallCard): string | null {
 		if (card.image_uris?.normal) return card.image_uris.normal;
@@ -67,6 +81,16 @@
 	async function doSearch() {
 		if (!query.trim()) return;
 		recordAchievementScryfallSearch();
+		const trimmedQuery = query.trim();
+		const cacheKey = trimmedQuery.toLowerCase();
+		const cached = searchCache.get(cacheKey);
+		if (cached) {
+			results = cached.results;
+			totalCards = cached.totalCards;
+			searchError = false;
+			isSearching = false;
+			return;
+		}
 		isSearching = true;
 		searchError = false;
 		results = [];
@@ -76,18 +100,30 @@
 		rulings = [];
 		printings = [];
 		try {
-			const url = `https://api.scryfall.com/cards/search?q=${encodeURIComponent(query.trim())}&unique=cards&order=released&dir=desc`;
-			const resp = await fetch(url);
-			if (!resp.ok) {
-				searchError = true;
-			} else {
-				const data = await resp.json();
-				results = data.data ?? [];
-				totalCards = data.total_cards ?? results.length;
+			let request = inFlightSearches.get(cacheKey);
+			if (!request) {
+				request = (async () => {
+					const url = `https://api.scryfall.com/cards/search?q=${encodeURIComponent(trimmedQuery)}&unique=cards&order=released&dir=desc`;
+					const resp = await fetch(url);
+					if (!resp.ok) throw new Error(`Scryfall error ${resp.status}`);
+					const data = await resp.json();
+					const searchResults = (data.data ?? []) as ScryfallCard[];
+					const entry = {
+						results: searchResults,
+						totalCards: data.total_cards ?? searchResults.length
+					};
+					searchCache.set(cacheKey, entry);
+					return entry;
+				})();
+				inFlightSearches.set(cacheKey, request);
 			}
+			const entry = await request;
+			results = entry.results;
+			totalCards = entry.totalCards;
 		} catch {
 			searchError = true;
 		} finally {
+			inFlightSearches.delete(cacheKey);
 			isSearching = false;
 		}
 	}
@@ -256,6 +292,16 @@
 					{$_('scryfall_search_noresult') ||
 						'Scryfall syntax is supported. No result. Offline? Try another search?'}
 				</p>
+				{#if $scryfallModalData.fallbackUrl}
+					<a
+						class="text-center text-sm text-blue-300 underline py-1 px-4 flex-shrink-0"
+						href={$scryfallModalData.fallbackUrl}
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						{$_('open_scryfall_web_search') || 'Open in Scryfall web search'}
+					</a>
+				{/if}
 			{:else if results.length > 0}
 				<p class="text-center text-sm text-gray-400 py-1 flex-shrink-0">
 					{totalCards}

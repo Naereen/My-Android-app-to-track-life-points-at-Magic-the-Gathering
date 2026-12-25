@@ -104,6 +104,22 @@ describe('persistent stores', () => {
 		]);
 	});
 
+	it('migrates legacy app settings with the usual-token tracker disabled', async () => {
+		storage.set('test-legacy-settings', JSON.stringify({ locale: 'fr', playerCount: 4 }));
+		const { persist } = await import('./persist');
+		const store = persist('test-legacy-settings', {
+			locale: 'en',
+			playerCount: 2,
+			trackUsualTokens: false
+		});
+
+		expect(get(store)).toEqual({
+			locale: 'fr',
+			playerCount: 4,
+			trackUsualTokens: false
+		});
+	});
+
 	it('deep-merges nested legacy state fields', async () => {
 		storage.set(
 			'test-nested-legacy-store',

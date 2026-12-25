@@ -472,6 +472,7 @@
 			...selectedDungeonMeeples,
 			[playerId]: snappedPosition
 		};
+		dungeonResetActive = false;
 		recomputeDungeonRoomActiveColors();
 		recomputeDungeonMarkerPositions();
 		forceDungeonMeeplesRedraw(selectedDungeonId);
@@ -572,6 +573,7 @@
 				roomId
 			}
 		};
+		dungeonResetActive = false;
 		recomputeDungeonRoomActiveColors();
 		recomputeDungeonMarkerPositions();
 		forceDungeonMeeplesRedraw(selectedDungeonId);

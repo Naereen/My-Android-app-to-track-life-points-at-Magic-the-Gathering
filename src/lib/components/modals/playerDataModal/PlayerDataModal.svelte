@@ -2,7 +2,7 @@
 	import { base } from '$app/paths';
 	import Pen from '$lib/assets/icons/Pen.svelte';
 	import X from '$lib/assets/icons/X.svelte';
-	import { playerModalData, resetPlayerModalData } from '$lib/store/modal';
+	import { playerModalData, resetPlayerModalData, openScryfallModal } from '$lib/store/modal';
 	import {
 		COMMANDER_DAMAGE_SOURCE_SLOTS,
 		getCommandTaxBySourceForPlayer,
@@ -17,7 +17,8 @@
 		setPlayerStatusNumeric,
 		setPlayerPoison,
 		setCommanderDamage,
-		applyCommanderCombatDamage
+		applyCommanderCombatDamage,
+		adjustPlayerUsualToken
 	} from '$lib/store/player';
 	import StatusSkull from '$lib/assets/icons/StatusSkull.svelte';
 	import Crown from '$lib/assets/icons/Crown.svelte';
@@ -63,6 +64,7 @@
 	};
 	let selectedColors: string[] = [];
 	let mode: PlayerDataPanel = 'status_effects';
+	let statusSubtab: 'effects' | 'tokens' = 'effects';
 	let panelSlideDirection: 'left' | 'right' | 'up' | 'down' | 'none' = 'none';
 	const setPlayerDataMode = (
 		nextMode: PlayerDataPanel,
@@ -166,6 +168,10 @@
 			$players.find((player) => player.id === $playerModalData.playerId) ??
 			$players[$playerModalData.playerId - 1]
 		);
+	};
+
+	const openUsualTokenSearch = (tokenId: UsualTokenId) => {
+		openScryfallModal(buildUsualTokenScryfallQuery(tokenId), buildUsualTokenScryfallUrl(tokenId));
 	};
 
 	/**
@@ -435,6 +441,13 @@
 	import { secureRandomInt } from '$lib/utils/cryptoRandom';
 	import { setPlayerBackgroundImage } from '$lib/store/player';
 	import { tick } from 'svelte';
+	import {
+		USUAL_TOKENS,
+		buildUsualTokenScryfallQuery,
+		buildUsualTokenScryfallUrl,
+		normalizeUsualTokenCounts,
+		type UsualTokenId
+	} from '$lib/data/usualTokens';
 
 	// Track previous player ID to detect actual player changes
 	let _prevModalPlayerId: number | null = null;
@@ -1287,12 +1300,12 @@
 					</button>
 				</h2>
 				<div class="relative">
-					<span class="font-bold">
+					<!-- <span class="font-bold">
 						#{$playerModalData.playerId}
-					</span>
+					</span> -->
 					<input
 						type="text"
-						class="beleren py-2 px-3 rounded-lg outline outline-1 outline-black text-black font-semibold bg-[#f1f6fe]"
+						class="beleren py-2 px-2 rounded-lg outline outline-1 outline-black text-black font-semibold bg-[#f1f6fe]"
 						bind:value={$players[$playerModalData.playerId - 1].playerName}
 						on:keypress={handleOnKeyPress}
 						maxlength="25"
@@ -1616,497 +1629,309 @@
 							class:slide-left={panelSlideDirection === 'left' || panelSlideDirection === 'down'}
 							class:slide-right={panelSlideDirection === 'right' || panelSlideDirection === 'up'}
 						>
-							<div class="status-toggle-grid grid grid-cols-2 gap-2 m-1 justify-left">
-								<label class="status-toggle-card flex items-center gap-2"
-									><input
-										type="checkbox"
-										checked={$players[$playerModalData.playerId - 1].statusEffects?.monarch ??
-											false}
-										on:change={() =>
-											setPlayerStatusBoolean(
-												$playerModalData.playerId,
-												'monarch',
-												!($players[$playerModalData.playerId - 1].statusEffects?.monarch ?? false)
-											)}
-									/>
-									<Crown />
-									{String($_('monarch'))}</label
-								>
-								<label class="status-toggle-card flex items-center gap-2"
-									><input
-										type="checkbox"
-										checked={$players[$playerModalData.playerId - 1].statusEffects?.initiative ??
-											false}
-										on:change={() =>
-											setPlayerStatusBoolean(
-												$playerModalData.playerId,
-												'initiative',
-												!(
-													$players[$playerModalData.playerId - 1].statusEffects?.initiative ?? false
-												)
-											)}
-									/>
-									<Initiative />
-									{String($_('initiative'))}</label
-								>
-								<label class="status-toggle-card flex items-center gap-2"
-									><input
-										type="checkbox"
-										checked={$players[$playerModalData.playerId - 1].statusEffects?.ascend ?? false}
-										on:change={() =>
-											setPlayerStatusBoolean(
-												$playerModalData.playerId,
-												'ascend',
-												!($players[$playerModalData.playerId - 1].statusEffects?.ascend ?? false)
-											)}
-									/>
-									<Ascend />
-									{String($_('ascend'))}</label
-								>
-								<label class="status-toggle-card flex items-center gap-2"
-									><input
-										type="checkbox"
-										checked={$players[$playerModalData.playerId - 1].statusEffects?.storied ??
-											false}
-										on:change={() =>
-											setPlayerStatusBoolean(
-												$playerModalData.playerId,
-												'storied',
-												!($players[$playerModalData.playerId - 1].statusEffects?.storied ?? false)
-											)}
-									/>
-									<Storied />
-									{String($_('storied'))}</label
-								>
-								<label
-									class="status-toggle-card flex items-center gap-2"
-									title={$_('partner_mode_help') ??
-										'Activate two sources of Commander Damage for this player.'}
-								>
-									<input
-										type="checkbox"
-										checked={modalPlayerPartnerMode}
-										on:change={toggleModalPartnerMode}
-									/>
-									<span>{$_('partner_mode_label') ?? 'Mode Partner (Commandant)'}</span>
-								</label>
-								<label class="status-toggle-card flex items-center gap-2"
-									><input
-										type="checkbox"
-										checked={$players[$playerModalData.playerId - 1].statusEffects?.ko ?? false}
-										on:change={() =>
-											setPlayerStatusBoolean(
-												$playerModalData.playerId,
-												'ko',
-												!($players[$playerModalData.playerId - 1].statusEffects?.ko ?? false)
-											)}
-									/>
-									<StatusSkull />
-									{String($_('ko'))}
-								</label>
-								<label
-									class="status-toggle-card flex items-center gap-2"
-									title={$_('tooltip_status_day_night') ?? 'Activate Day / Night Cycle'}
-									><input
-										type="checkbox"
-										checked={$players[$playerModalData.playerId - 1].statusEffects?.dayNight ??
-											false}
-										on:change={() =>
-											setPlayerStatusBoolean(
-												$playerModalData.playerId,
-												'dayNight',
-												!($players[$playerModalData.playerId - 1].statusEffects?.dayNight ?? false)
-											)}
-									/>
-									<DayNight />
-									{String($_('day_night'))}
-								</label>
-								{#if $appSettings.enableRoturierMode}
-									<label
-										class="status-toggle-card flex items-center gap-2"
-										title={$_('tooltip_status_roturier') ?? 'Activate Roturier Cycle'}
+							{#if $appSettings.trackUsualTokens}
+								<div class="w-full flex justify-center gap-2 mb-2" role="tablist">
+									<button
+										type="button"
+										role="tab"
+										aria-selected={statusSubtab === 'effects'}
+										class="px-3 py-1.5 rounded-full border"
+										class:font-bold={statusSubtab === 'effects'}
+										on:click={() => (statusSubtab = 'effects')}
 									>
-										<input
+										{$_('status_effects')}
+									</button>
+									<button
+										type="button"
+										role="tab"
+										aria-selected={statusSubtab === 'tokens'}
+										class="px-3 py-1.5 rounded-full border"
+										class:font-bold={statusSubtab === 'tokens'}
+										on:click={() => (statusSubtab = 'tokens')}
+									>
+										{$_('usual_tokens')}
+									</button>
+								</div>
+							{/if}
+
+							{#if !$appSettings.trackUsualTokens || statusSubtab === 'effects'}
+								<div class="status-toggle-grid grid grid-cols-2 gap-2 m-1 justify-left">
+									<label class="status-toggle-card flex items-center gap-2"
+										><input
 											type="checkbox"
-											checked={$players[$playerModalData.playerId - 1].statusEffects?.roturier ??
+											checked={$players[$playerModalData.playerId - 1].statusEffects?.monarch ??
 												false}
 											on:change={() =>
 												setPlayerStatusBoolean(
 													$playerModalData.playerId,
-													'roturier',
-													!(
-														$players[$playerModalData.playerId - 1].statusEffects?.roturier ?? false
-													),
-													{ showCycleAnimation: false }
+													'monarch',
+													!($players[$playerModalData.playerId - 1].statusEffects?.monarch ?? false)
 												)}
 										/>
-										<span aria-hidden="true">🌾</span>
-										Roturier
+										<Crown />
+										{String($_('monarch'))}</label
+									>
+									<label class="status-toggle-card flex items-center gap-2"
+										><input
+											type="checkbox"
+											checked={$players[$playerModalData.playerId - 1].statusEffects?.initiative ??
+												false}
+											on:change={() =>
+												setPlayerStatusBoolean(
+													$playerModalData.playerId,
+													'initiative',
+													!(
+														$players[$playerModalData.playerId - 1].statusEffects?.initiative ??
+														false
+													)
+												)}
+										/>
+										<Initiative />
+										{String($_('initiative'))}</label
+									>
+									<label class="status-toggle-card flex items-center gap-2"
+										><input
+											type="checkbox"
+											checked={$players[$playerModalData.playerId - 1].statusEffects?.ascend ??
+												false}
+											on:change={() =>
+												setPlayerStatusBoolean(
+													$playerModalData.playerId,
+													'ascend',
+													!($players[$playerModalData.playerId - 1].statusEffects?.ascend ?? false)
+												)}
+										/>
+										<Ascend />
+										{String($_('ascend'))}</label
+									>
+									<label class="status-toggle-card flex items-center gap-2"
+										><input
+											type="checkbox"
+											checked={$players[$playerModalData.playerId - 1].statusEffects?.storied ??
+												false}
+											on:change={() =>
+												setPlayerStatusBoolean(
+													$playerModalData.playerId,
+													'storied',
+													!($players[$playerModalData.playerId - 1].statusEffects?.storied ?? false)
+												)}
+										/>
+										<Storied />
+										{String($_('storied'))}</label
+									>
+									<label
+										class="status-toggle-card flex items-center gap-2"
+										title={$_('partner_mode_help') ??
+											'Activate two sources of Commander Damage for this player.'}
+									>
+										<input
+											type="checkbox"
+											checked={modalPlayerPartnerMode}
+											on:change={toggleModalPartnerMode}
+										/>
+										<span>{$_('partner_mode_label') ?? 'Mode Partner (Commandant)'}</span>
 									</label>
-								{/if}
-							</div>
+									<label class="status-toggle-card flex items-center gap-2"
+										><input
+											type="checkbox"
+											checked={$players[$playerModalData.playerId - 1].statusEffects?.ko ?? false}
+											on:change={() =>
+												setPlayerStatusBoolean(
+													$playerModalData.playerId,
+													'ko',
+													!($players[$playerModalData.playerId - 1].statusEffects?.ko ?? false)
+												)}
+										/>
+										<StatusSkull />
+										{String($_('ko'))}
+									</label>
+									<label
+										class="status-toggle-card flex items-center gap-2"
+										title={$_('tooltip_status_day_night') ?? 'Activate Day / Night Cycle'}
+										><input
+											type="checkbox"
+											checked={$players[$playerModalData.playerId - 1].statusEffects?.dayNight ??
+												false}
+											on:change={() =>
+												setPlayerStatusBoolean(
+													$playerModalData.playerId,
+													'dayNight',
+													!(
+														$players[$playerModalData.playerId - 1].statusEffects?.dayNight ?? false
+													)
+												)}
+										/>
+										<DayNight />
+										{String($_('day_night'))}
+									</label>
+									{#if $appSettings.enableRoturierMode}
+										<label
+											class="status-toggle-card flex items-center gap-2"
+											title={$_('tooltip_status_roturier') ?? 'Activate Roturier Cycle'}
+										>
+											<input
+												type="checkbox"
+												checked={$players[$playerModalData.playerId - 1].statusEffects?.roturier ??
+													false}
+												on:change={() =>
+													setPlayerStatusBoolean(
+														$playerModalData.playerId,
+														'roturier',
+														!(
+															$players[$playerModalData.playerId - 1].statusEffects?.roturier ??
+															false
+														),
+														{ showCycleAnimation: false }
+													)}
+											/>
+											<span aria-hidden="true">🌾</span>
+											Roturier
+										</label>
+									{/if}
+								</div>
 
-							<div
-								class="status-numeric-grid w-full grid grid-cols-1 items-center text-center border-t border-slate-200/80 pt-3 mt-2"
-							>
-								{#if modalPlayerPartnerMode}
-									<div class="flex items-center gap-2">
-										<button
-											type="button"
-											class="w-60 text-left"
-											on:click={() => setCommandTaxDelta($playerModalData.playerId, 0, 1)}
-											><CommandTax /> {String($_('command_tax'))} #1/2</button
-										>
-										{#if getCommandTaxSourceValue($playerModalData.playerId, 0) > 0}
+								<div
+									class="status-numeric-grid w-full grid grid-cols-1 items-center text-center border-t border-slate-200/80 pt-3 mt-2"
+								>
+									{#if modalPlayerPartnerMode}
+										<div class="flex items-center gap-2">
 											<button
-												class="px-2 py-1 bg-gray-200 rounded"
-												on:click={() => setCommandTaxDelta($playerModalData.playerId, 0, -1)}
-												>-</button
+												type="button"
+												class="w-60 text-left"
+												on:click={() => setCommandTaxDelta($playerModalData.playerId, 0, 1)}
+												><CommandTax /> {String($_('command_tax'))} #1/2</button
 											>
-										{/if}
-										<button
-											type="button"
-											class="min-w-[2rem] px-2 py-1 bg-gray-100 rounded"
-											class:font-bold={getCommandTaxSourceValue($playerModalData.playerId, 0) > 0}
-											>{getCommandTaxSourceValue($playerModalData.playerId, 0)}</button
-										>
-										<button
-											class="px-2 py-1 bg-gray-200 rounded"
-											on:click={() => setCommandTaxDelta($playerModalData.playerId, 0, 1)}>+</button
-										>
-									</div>
+											{#if getCommandTaxSourceValue($playerModalData.playerId, 0) > 0}
+												<button
+													class="px-2 py-1 bg-gray-200 rounded"
+													on:click={() => setCommandTaxDelta($playerModalData.playerId, 0, -1)}
+													>-</button
+												>
+											{/if}
+											<button
+												type="button"
+												class="min-w-[2rem] px-2 py-1 bg-gray-100 rounded"
+												class:font-bold={getCommandTaxSourceValue($playerModalData.playerId, 0) > 0}
+												>{getCommandTaxSourceValue($playerModalData.playerId, 0)}</button
+											>
+											<button
+												class="px-2 py-1 bg-gray-200 rounded"
+												on:click={() => setCommandTaxDelta($playerModalData.playerId, 0, 1)}
+												>+</button
+											>
+										</div>
+										<div class="flex items-center gap-2">
+											<button
+												type="button"
+												class="w-60 text-left"
+												on:click={() => setCommandTaxDelta($playerModalData.playerId, 1, 1)}
+												><CommandTax /> {String($_('command_tax'))} #2/2</button
+											>
+											{#if getCommandTaxSourceValue($playerModalData.playerId, 1) > 0}
+												<button
+													class="px-2 py-1 bg-gray-200 rounded"
+													on:click={() => setCommandTaxDelta($playerModalData.playerId, 1, -1)}
+													>-</button
+												>
+											{/if}
+											<span
+												class="min-w-[2rem] px-2 py-1 bg-gray-100 rounded"
+												class:font-bold={getCommandTaxSourceValue($playerModalData.playerId, 1) > 0}
+												>{getCommandTaxSourceValue($playerModalData.playerId, 1)}</span
+											>
+											<button
+												class="px-2 py-1 bg-gray-200 rounded"
+												on:click={() => setCommandTaxDelta($playerModalData.playerId, 1, 1)}
+												>+</button
+											>
+										</div>
+									{:else}
+										<div class="flex items-center gap-2">
+											<button
+												type="button"
+												class="w-60 text-left"
+												on:click={() => setCommandTaxDelta($playerModalData.playerId, 0, 1)}
+												><CommandTax /> {String($_('command_tax'))}</button
+											>
+											{#if getCommandTaxSourceValue($playerModalData.playerId, 0) > 0}
+												<button
+													class="px-2 py-1 bg-gray-200 rounded"
+													on:click={() => setCommandTaxDelta($playerModalData.playerId, 0, -1)}
+													>-</button
+												>
+											{/if}
+											<span
+												class="min-w-[2rem] px-2 py-1 bg-gray-100 rounded"
+												class:font-bold={getCommandTaxSourceValue($playerModalData.playerId, 0) > 0}
+												>{getCommandTaxSourceValue($playerModalData.playerId, 0)}</span
+											>
+											<button
+												class="px-2 py-1 bg-gray-200 rounded"
+												on:click={() => setCommandTaxDelta($playerModalData.playerId, 0, 1)}
+												>+</button
+											>
+										</div>
+									{/if}
 									<div class="flex items-center gap-2">
 										<button
 											type="button"
 											class="w-60 text-left"
-											on:click={() => setCommandTaxDelta($playerModalData.playerId, 1, 1)}
-											><CommandTax /> {String($_('command_tax'))} #2/2</button
+											on:click={() => incrementNumericStatus('poison', POISON_MAX)}
+											><PoisonIcon /> {String($_('poison'))}</button
 										>
-										{#if getCommandTaxSourceValue($playerModalData.playerId, 1) > 0}
+										{#if ($players[$playerModalData.playerId - 1].poison ?? 0) > 0}
 											<button
 												class="px-2 py-1 bg-gray-200 rounded"
-												on:click={() => setCommandTaxDelta($playerModalData.playerId, 1, -1)}
-												>-</button
+												on:click={() =>
+													setPlayerPoison(
+														$playerModalData.playerId,
+														Math.max(0, ($players[$playerModalData.playerId - 1].poison ?? 0) - 1)
+													)}>-</button
 											>
 										{/if}
 										<span
 											class="min-w-[2rem] px-2 py-1 bg-gray-100 rounded"
-											class:font-bold={getCommandTaxSourceValue($playerModalData.playerId, 1) > 0}
-											>{getCommandTaxSourceValue($playerModalData.playerId, 1)}</span
+											class:font-bold={($players[$playerModalData.playerId - 1].poison ?? 0) > 0}
+											>{$players[$playerModalData.playerId - 1].poison ?? 0}</span
 										>
-										<button
-											class="px-2 py-1 bg-gray-200 rounded"
-											on:click={() => setCommandTaxDelta($playerModalData.playerId, 1, 1)}>+</button
-										>
-									</div>
-								{:else}
-									<div class="flex items-center gap-2">
-										<button
-											type="button"
-											class="w-60 text-left"
-											on:click={() => setCommandTaxDelta($playerModalData.playerId, 0, 1)}
-											><CommandTax /> {String($_('command_tax'))}</button
-										>
-										{#if getCommandTaxSourceValue($playerModalData.playerId, 0) > 0}
+										{#if ($players[$playerModalData.playerId - 1].poison ?? 0) < POISON_MAX}
 											<button
 												class="px-2 py-1 bg-gray-200 rounded"
-												on:click={() => setCommandTaxDelta($playerModalData.playerId, 0, -1)}
-												>-</button
+												on:click={() =>
+													setPlayerPoison(
+														$playerModalData.playerId,
+														Math.min(99, ($players[$playerModalData.playerId - 1].poison ?? 0) + 1)
+													)}>+</button
 											>
 										{/if}
-										<span
-											class="min-w-[2rem] px-2 py-1 bg-gray-100 rounded"
-											class:font-bold={getCommandTaxSourceValue($playerModalData.playerId, 0) > 0}
-											>{getCommandTaxSourceValue($playerModalData.playerId, 0)}</span
-										>
-										<button
-											class="px-2 py-1 bg-gray-200 rounded"
-											on:click={() => setCommandTaxDelta($playerModalData.playerId, 0, 1)}>+</button
-										>
 									</div>
-								{/if}
-								<div class="flex items-center gap-2">
-									<button
-										type="button"
-										class="w-60 text-left"
-										on:click={() => incrementNumericStatus('poison', POISON_MAX)}
-										><PoisonIcon /> {String($_('poison'))}</button
-									>
-									{#if ($players[$playerModalData.playerId - 1].poison ?? 0) > 0}
-										<button
-											class="px-2 py-1 bg-gray-200 rounded"
-											on:click={() =>
-												setPlayerPoison(
-													$playerModalData.playerId,
-													Math.max(0, ($players[$playerModalData.playerId - 1].poison ?? 0) - 1)
-												)}>-</button
-										>
-									{/if}
-									<span
-										class="min-w-[2rem] px-2 py-1 bg-gray-100 rounded"
-										class:font-bold={($players[$playerModalData.playerId - 1].poison ?? 0) > 0}
-										>{$players[$playerModalData.playerId - 1].poison ?? 0}</span
-									>
-									{#if ($players[$playerModalData.playerId - 1].poison ?? 0) < POISON_MAX}
-										<button
-											class="px-2 py-1 bg-gray-200 rounded"
-											on:click={() =>
-												setPlayerPoison(
-													$playerModalData.playerId,
-													Math.min(99, ($players[$playerModalData.playerId - 1].poison ?? 0) + 1)
-												)}>+</button
-										>
-									{/if}
-								</div>
 
-								<div class="flex items-center gap-2">
-									<button
-										type="button"
-										class="w-60 text-left"
-										on:click={() => incrementNumericStatus('energy')}
-										><Energy /> {String($_('energy'))}</button
-									>
-									{#if ($players[$playerModalData.playerId - 1].statusEffects?.energy ?? 0) > 0}
-										<button
-											class="px-2 py-1 bg-gray-200 rounded"
-											on:click={() =>
-												setPlayerStatusNumeric(
-													$playerModalData.playerId,
-													'energy',
-													Math.max(
-														0,
-														($players[$playerModalData.playerId - 1].statusEffects?.energy ?? 0) - 1
-													)
-												)}>-</button
-										>
-									{/if}
-									{#if editingStat === 'energy'}
-										<div class="pointer-events-auto flex items-center gap-2">
-											<input
-												id="stat-input-energy"
-												type="number"
-												bind:value={editingStatValue}
-												on:keydown={(e) => {
-													if (e.key === 'Enter') saveEditStat();
-													if (e.key === 'Escape') cancelEditStat();
-												}}
-												class="w-20 text-center rounded-md px-1 py-0.5"
-												placeholder={enterLifeTotalPlaceholder}
-											/>
-											<div class="flex gap-2">
-												<button
-													on:click={saveEditStat}
-													class="px-2 py-1 bg-green-600 text-white text-sm rounded"
-													>{setLifeTotalSave}</button
-												>
-												<button
-													on:click={cancelEditStat}
-													class="px-2 py-1 bg-gray-400 text-white text-sm rounded"
-													>{setLifeTotalCancel}</button
-												>
-											</div>
-										</div>
-									{:else}
-										<button
-											type="button"
-											class="min-w-[2rem] px-2 py-1 bg-gray-100 rounded"
-											class:font-bold={($players[$playerModalData.playerId - 1].statusEffects
-												?.energy ?? 0) > 0}
-											on:dblclick={() =>
-												startEditStat(
-													'energy',
-													$players[$playerModalData.playerId - 1].statusEffects?.energy ?? 0
-												)}
-											title={setLifeTotalSave}
-											>{$players[$playerModalData.playerId - 1].statusEffects?.energy ?? 0}</button
-										>
-									{/if}
-									<button
-										class="px-2 py-1 bg-gray-200 rounded"
-										on:click={() =>
-											setPlayerStatusNumeric(
-												$playerModalData.playerId,
-												'energy',
-												($players[$playerModalData.playerId - 1].statusEffects?.energy ?? 0) + 1
-											)}>+</button
-									>
-								</div>
-
-								<div class="flex items-center gap-2">
-									<button
-										type="button"
-										class="w-60 text-left"
-										on:click={() => incrementNumericStatus('experience')}
-										><Experience /> {String($_('experience'))}</button
-									>
-									{#if ($players[$playerModalData.playerId - 1].statusEffects?.experience ?? 0) > 0}
-										<button
-											class="px-2 py-1 bg-gray-200 rounded"
-											on:click={() =>
-												setPlayerStatusNumeric(
-													$playerModalData.playerId,
-													'experience',
-													Math.max(
-														0,
-														($players[$playerModalData.playerId - 1].statusEffects?.experience ??
-															0) - 1
-													)
-												)}>-</button
-										>
-									{/if}
-									{#if editingStat === 'experience'}
-										<div class="pointer-events-auto flex items-center gap-2">
-											<input
-												id="stat-input-experience"
-												type="number"
-												bind:value={editingStatValue}
-												on:keydown={(e) => {
-													if (e.key === 'Enter') saveEditStat();
-													if (e.key === 'Escape') cancelEditStat();
-												}}
-												class="w-20 text-center rounded-md px-1 py-0.5"
-												placeholder={enterLifeTotalPlaceholder}
-											/>
-											<div class="flex gap-2">
-												<button
-													on:click={saveEditStat}
-													class="px-2 py-1 bg-green-600 text-white text-sm rounded"
-													>{setLifeTotalSave}</button
-												>
-												<button
-													on:click={cancelEditStat}
-													class="px-2 py-1 bg-gray-400 text-white text-sm rounded"
-													>{setLifeTotalCancel}</button
-												>
-											</div>
-										</div>
-									{:else}
-										<button
-											type="button"
-											class="min-w-[2rem] px-2 py-1 bg-gray-100 rounded"
-											class:font-bold={($players[$playerModalData.playerId - 1].statusEffects
-												?.experience ?? 0) > 0}
-											on:dblclick={() =>
-												startEditStat(
-													'experience',
-													$players[$playerModalData.playerId - 1].statusEffects?.experience ?? 0
-												)}
-											title={setLifeTotalSave}
-											>{$players[$playerModalData.playerId - 1].statusEffects?.experience ??
-												0}</button
-										>
-									{/if}
-									<button
-										class="px-2 py-1 bg-gray-200 rounded"
-										on:click={() =>
-											setPlayerStatusNumeric(
-												$playerModalData.playerId,
-												'experience',
-												($players[$playerModalData.playerId - 1].statusEffects?.experience ?? 0) + 1
-											)}>+</button
-									>
-								</div>
-
-								<div class="flex items-center gap-2">
-									<button
-										type="button"
-										class="w-60 text-left"
-										on:click={() => incrementNumericStatus('rad')}
-										><Rad /> {String($_('rad'))}</button
-									>
-									{#if ($players[$playerModalData.playerId - 1].statusEffects?.rad ?? 0) > 0}
-										<button
-											class="px-2 py-1 bg-gray-200 rounded"
-											on:click={() =>
-												setPlayerStatusNumeric(
-													$playerModalData.playerId,
-													'rad',
-													Math.max(
-														0,
-														($players[$playerModalData.playerId - 1].statusEffects?.rad ?? 0) - 1
-													)
-												)}>-</button
-										>
-									{/if}
-									{#if editingStat === 'rad'}
-										<div class="pointer-events-auto flex items-center gap-2">
-											<input
-												id="stat-input-rad"
-												type="number"
-												bind:value={editingStatValue}
-												on:keydown={(e) => {
-													if (e.key === 'Enter') saveEditStat();
-													if (e.key === 'Escape') cancelEditStat();
-												}}
-												class="w-20 text-center rounded-md px-1 py-0.5"
-												placeholder={enterLifeTotalPlaceholder}
-											/>
-											<div class="flex gap-2">
-												<button
-													on:click={saveEditStat}
-													class="px-2 py-1 bg-green-600 text-white text-sm rounded"
-													>{setLifeTotalSave}</button
-												>
-												<button
-													on:click={cancelEditStat}
-													class="px-2 py-1 bg-gray-400 text-white text-sm rounded"
-													>{setLifeTotalCancel}</button
-												>
-											</div>
-										</div>
-									{:else}
-										<button
-											type="button"
-											class="min-w-[2rem] px-2 py-1 bg-gray-100 rounded"
-											class:font-bold={($players[$playerModalData.playerId - 1].statusEffects
-												?.rad ?? 0) > 0}
-											on:dblclick={() =>
-												startEditStat(
-													'rad',
-													$players[$playerModalData.playerId - 1].statusEffects?.rad ?? 0
-												)}
-											title={setLifeTotalSave}
-											>{$players[$playerModalData.playerId - 1].statusEffects?.rad ?? 0}</button
-										>
-									{/if}
-									<button
-										class="px-2 py-1 bg-gray-200 rounded"
-										on:click={() =>
-											setPlayerStatusNumeric(
-												$playerModalData.playerId,
-												'rad',
-												($players[$playerModalData.playerId - 1].statusEffects?.rad ?? 0) + 1
-											)}>+</button
-									>
-								</div>
-
-								{#if $appSettings.enableAcornMode}
 									<div class="flex items-center gap-2">
 										<button
 											type="button"
 											class="w-60 text-left"
-											on:click={() => incrementNumericStatus('acorn')}
-											><Acorn /> {String($_('acorn'))}</button
+											on:click={() => incrementNumericStatus('energy')}
+											><Energy /> {String($_('energy'))}</button
 										>
-										{#if ($players[$playerModalData.playerId - 1].statusEffects?.acorn ?? 0) > 0}
+										{#if ($players[$playerModalData.playerId - 1].statusEffects?.energy ?? 0) > 0}
 											<button
 												class="px-2 py-1 bg-gray-200 rounded"
 												on:click={() =>
 													setPlayerStatusNumeric(
 														$playerModalData.playerId,
-														'acorn',
+														'energy',
 														Math.max(
 															0,
-															($players[$playerModalData.playerId - 1].statusEffects?.acorn ?? 0) -
+															($players[$playerModalData.playerId - 1].statusEffects?.energy ?? 0) -
 																1
 														)
 													)}>-</button
 											>
 										{/if}
-										{#if editingStat === 'acorn'}
+										{#if editingStat === 'energy'}
 											<div class="pointer-events-auto flex items-center gap-2">
 												<input
-													id="stat-input-acorn"
+													id="stat-input-energy"
 													type="number"
 													bind:value={editingStatValue}
 													on:keydown={(e) => {
@@ -2134,90 +1959,14 @@
 												type="button"
 												class="min-w-[2rem] px-2 py-1 bg-gray-100 rounded"
 												class:font-bold={($players[$playerModalData.playerId - 1].statusEffects
-													?.acorn ?? 0) > 0}
+													?.energy ?? 0) > 0}
 												on:dblclick={() =>
 													startEditStat(
-														'acorn',
-														$players[$playerModalData.playerId - 1].statusEffects?.acorn ?? 0
+														'energy',
+														$players[$playerModalData.playerId - 1].statusEffects?.energy ?? 0
 													)}
 												title={setLifeTotalSave}
-												>{$players[$playerModalData.playerId - 1].statusEffects?.acorn ?? 0}</button
-											>
-										{/if}
-										<button
-											class="px-2 py-1 bg-gray-200 rounded"
-											on:click={() =>
-												setPlayerStatusNumeric(
-													$playerModalData.playerId,
-													'acorn',
-													($players[$playerModalData.playerId - 1].statusEffects?.acorn ?? 0) + 1
-												)}>+</button
-										>
-									</div>
-								{/if}
-
-								{#if $appSettings.enableTicketMode}
-									<div class="flex items-center gap-2">
-										<button
-											type="button"
-											class="w-60 text-left"
-											on:click={() => incrementNumericStatus('ticket')}
-											><Ticket /> {String($_('ticket'))}</button
-										>
-										{#if ($players[$playerModalData.playerId - 1].statusEffects?.ticket ?? 0) > 0}
-											<button
-												class="px-2 py-1 bg-gray-200 rounded"
-												on:click={() =>
-													setPlayerStatusNumeric(
-														$playerModalData.playerId,
-														'ticket',
-														Math.max(
-															0,
-															($players[$playerModalData.playerId - 1].statusEffects?.ticket ?? 0) -
-																1
-														)
-													)}>-</button
-											>
-										{/if}
-										{#if editingStat === 'ticket'}
-											<div class="pointer-events-auto flex items-center gap-2">
-												<input
-													id="stat-input-ticket"
-													type="number"
-													bind:value={editingStatValue}
-													on:keydown={(e) => {
-														if (e.key === 'Enter') saveEditStat();
-														if (e.key === 'Escape') cancelEditStat();
-													}}
-													class="w-20 text-center rounded-md px-1 py-0.5"
-													placeholder={enterLifeTotalPlaceholder}
-												/>
-												<div class="flex gap-2">
-													<button
-														on:click={saveEditStat}
-														class="px-2 py-1 bg-green-600 text-white text-sm rounded"
-														>{setLifeTotalSave}</button
-													>
-													<button
-														on:click={cancelEditStat}
-														class="px-2 py-1 bg-gray-400 text-white text-sm rounded"
-														>{setLifeTotalCancel}</button
-													>
-												</div>
-											</div>
-										{:else}
-											<button
-												type="button"
-												class="min-w-[2rem] px-2 py-1 bg-gray-100 rounded"
-												class:font-bold={($players[$playerModalData.playerId - 1].statusEffects
-													?.ticket ?? 0) > 0}
-												on:dblclick={() =>
-													startEditStat(
-														'ticket',
-														$players[$playerModalData.playerId - 1].statusEffects?.ticket ?? 0
-													)}
-												title={setLifeTotalSave}
-												>{$players[$playerModalData.playerId - 1].statusEffects?.ticket ??
+												>{$players[$playerModalData.playerId - 1].statusEffects?.energy ??
 													0}</button
 											>
 										{/if}
@@ -2226,125 +1975,479 @@
 											on:click={() =>
 												setPlayerStatusNumeric(
 													$playerModalData.playerId,
-													'ticket',
-													($players[$playerModalData.playerId - 1].statusEffects?.ticket ?? 0) + 1
+													'energy',
+													($players[$playerModalData.playerId - 1].statusEffects?.energy ?? 0) + 1
 												)}>+</button
 										>
 									</div>
-								{/if}
 
-								<div class="flex items-center gap-2">
-									<button
-										type="button"
-										class="w-60 text-left"
-										on:click={() => incrementNumericStatus('ringBearer', RING_BEARER_MAX)}
-										><TheRingerBearer
-											level={$players[$playerModalData.playerId - 1].statusEffects?.ringBearer ?? 0}
-										/>
-										{String($_('ring_bearer'))}</button
-									>
-									{#if ($players[$playerModalData.playerId - 1].statusEffects?.ringBearer ?? 0) > 0}
+									<div class="flex items-center gap-2">
 										<button
-											class="px-2 py-1 bg-gray-200 rounded"
-											on:click={() =>
-												setPlayerStatusNumeric(
-													$playerModalData.playerId,
-													'ringBearer',
-													Math.max(
-														0,
-														($players[$playerModalData.playerId - 1].statusEffects?.ringBearer ??
-															0) - 1
-													)
-												)}>-</button
+											type="button"
+											class="w-60 text-left"
+											on:click={() => incrementNumericStatus('experience')}
+											><Experience /> {String($_('experience'))}</button
 										>
-									{/if}
-									<span
-										class="min-w-[2rem] px-2 py-1 bg-gray-100 rounded"
-										class:font-bold={($players[$playerModalData.playerId - 1].statusEffects
-											?.ringBearer ?? 0) > 0}
-										>{$players[$playerModalData.playerId - 1].statusEffects?.ringBearer ?? 0}</span
-									>
-									{#if ($players[$playerModalData.playerId - 1].statusEffects?.ringBearer ?? 0) < RING_BEARER_MAX}
+										{#if ($players[$playerModalData.playerId - 1].statusEffects?.experience ?? 0) > 0}
+											<button
+												class="px-2 py-1 bg-gray-200 rounded"
+												on:click={() =>
+													setPlayerStatusNumeric(
+														$playerModalData.playerId,
+														'experience',
+														Math.max(
+															0,
+															($players[$playerModalData.playerId - 1].statusEffects?.experience ??
+																0) - 1
+														)
+													)}>-</button
+											>
+										{/if}
+										{#if editingStat === 'experience'}
+											<div class="pointer-events-auto flex items-center gap-2">
+												<input
+													id="stat-input-experience"
+													type="number"
+													bind:value={editingStatValue}
+													on:keydown={(e) => {
+														if (e.key === 'Enter') saveEditStat();
+														if (e.key === 'Escape') cancelEditStat();
+													}}
+													class="w-20 text-center rounded-md px-1 py-0.5"
+													placeholder={enterLifeTotalPlaceholder}
+												/>
+												<div class="flex gap-2">
+													<button
+														on:click={saveEditStat}
+														class="px-2 py-1 bg-green-600 text-white text-sm rounded"
+														>{setLifeTotalSave}</button
+													>
+													<button
+														on:click={cancelEditStat}
+														class="px-2 py-1 bg-gray-400 text-white text-sm rounded"
+														>{setLifeTotalCancel}</button
+													>
+												</div>
+											</div>
+										{:else}
+											<button
+												type="button"
+												class="min-w-[2rem] px-2 py-1 bg-gray-100 rounded"
+												class:font-bold={($players[$playerModalData.playerId - 1].statusEffects
+													?.experience ?? 0) > 0}
+												on:dblclick={() =>
+													startEditStat(
+														'experience',
+														$players[$playerModalData.playerId - 1].statusEffects?.experience ?? 0
+													)}
+												title={setLifeTotalSave}
+												>{$players[$playerModalData.playerId - 1].statusEffects?.experience ??
+													0}</button
+											>
+										{/if}
 										<button
 											class="px-2 py-1 bg-gray-200 rounded"
 											on:click={() =>
 												setPlayerStatusNumeric(
 													$playerModalData.playerId,
-													'ringBearer',
-													Math.min(
-														4,
-														($players[$playerModalData.playerId - 1].statusEffects?.ringBearer ??
-															0) + 1
-													)
+													'experience',
+													($players[$playerModalData.playerId - 1].statusEffects?.experience ?? 0) +
+														1
 												)}>+</button
 										>
-									{/if}
-								</div>
+									</div>
 
-								<div class="flex items-center gap-2">
-									<button
-										type="button"
-										class="w-60 text-left"
-										on:click={() => incrementNumericStatus('startYourEngineSpeed', SPEED_MAX)}
-										><StartYourEngineSpeed
-											level={$players[$playerModalData.playerId - 1].statusEffects
-												?.startYourEngineSpeed ?? 0}
-										/>
-										{String($_('start_your_engine_speed'))}</button
-									>
-									{#if ($players[$playerModalData.playerId - 1].statusEffects?.startYourEngineSpeed ?? 0) > 0}
+									<div class="flex items-center gap-2">
+										<button
+											type="button"
+											class="w-60 text-left"
+											on:click={() => incrementNumericStatus('rad')}
+											><Rad /> {String($_('rad'))}</button
+										>
+										{#if ($players[$playerModalData.playerId - 1].statusEffects?.rad ?? 0) > 0}
+											<button
+												class="px-2 py-1 bg-gray-200 rounded"
+												on:click={() =>
+													setPlayerStatusNumeric(
+														$playerModalData.playerId,
+														'rad',
+														Math.max(
+															0,
+															($players[$playerModalData.playerId - 1].statusEffects?.rad ?? 0) - 1
+														)
+													)}>-</button
+											>
+										{/if}
+										{#if editingStat === 'rad'}
+											<div class="pointer-events-auto flex items-center gap-2">
+												<input
+													id="stat-input-rad"
+													type="number"
+													bind:value={editingStatValue}
+													on:keydown={(e) => {
+														if (e.key === 'Enter') saveEditStat();
+														if (e.key === 'Escape') cancelEditStat();
+													}}
+													class="w-20 text-center rounded-md px-1 py-0.5"
+													placeholder={enterLifeTotalPlaceholder}
+												/>
+												<div class="flex gap-2">
+													<button
+														on:click={saveEditStat}
+														class="px-2 py-1 bg-green-600 text-white text-sm rounded"
+														>{setLifeTotalSave}</button
+													>
+													<button
+														on:click={cancelEditStat}
+														class="px-2 py-1 bg-gray-400 text-white text-sm rounded"
+														>{setLifeTotalCancel}</button
+													>
+												</div>
+											</div>
+										{:else}
+											<button
+												type="button"
+												class="min-w-[2rem] px-2 py-1 bg-gray-100 rounded"
+												class:font-bold={($players[$playerModalData.playerId - 1].statusEffects
+													?.rad ?? 0) > 0}
+												on:dblclick={() =>
+													startEditStat(
+														'rad',
+														$players[$playerModalData.playerId - 1].statusEffects?.rad ?? 0
+													)}
+												title={setLifeTotalSave}
+												>{$players[$playerModalData.playerId - 1].statusEffects?.rad ?? 0}</button
+											>
+										{/if}
 										<button
 											class="px-2 py-1 bg-gray-200 rounded"
 											on:click={() =>
 												setPlayerStatusNumeric(
 													$playerModalData.playerId,
-													'startYourEngineSpeed',
-													Math.max(
-														0,
-														($players[$playerModalData.playerId - 1].statusEffects
-															?.startYourEngineSpeed ?? 0) - 1
-													)
-												)}>-</button
+													'rad',
+													($players[$playerModalData.playerId - 1].statusEffects?.rad ?? 0) + 1
+												)}>+</button
 										>
-									{/if}
-									<span
-										class="min-w-[2rem] px-2 py-1 bg-gray-100 rounded"
-										class:font-bold={($players[$playerModalData.playerId - 1].statusEffects
-											?.startYourEngineSpeed ?? 0) > 0}
-										>{$players[$playerModalData.playerId - 1].statusEffects?.startYourEngineSpeed ??
-											0}</span
-									>
-									{#if ($players[$playerModalData.playerId - 1].statusEffects?.startYourEngineSpeed ?? 0) < SPEED_MAX}
-										<button
-											class="px-2 py-1 bg-gray-200 rounded"
-											on:click={() => incrementNumericStatus('startYourEngineSpeed', SPEED_MAX)}
-											>+</button
-										>
-									{/if}
-								</div>
-							</div>
+									</div>
 
-							<!-- Allow negative life toggle placed after color options -->
-							<div class="status-negative-life mt-1 w-full flex flex-col items-center text-center">
-								<label
-									class="flex items-center gap-2 justify-center rounded-xl border border-slate-200/80 bg-white/70 px-3 py-2 shadow-sm"
-									><input
-										type="checkbox"
-										checked={$players[$playerModalData.playerId - 1].allowNegativeLife}
-										on:change={() =>
-											setPlayerAllowNegative(
-												$playerModalData.playerId,
-												!$players[$playerModalData.playerId - 1].allowNegativeLife
-											)}
-									/>
-									<span class="ml-1 block text-center">
-										{$_('allow_negative_life')}
-									</span>
-								</label>
-								<div class="mt-2 text-xs text-gray-600 text-center">
-									{$_('allow_negative_life_help')}
+									{#if $appSettings.enableAcornMode}
+										<div class="flex items-center gap-2">
+											<button
+												type="button"
+												class="w-60 text-left"
+												on:click={() => incrementNumericStatus('acorn')}
+												><Acorn /> {String($_('acorn'))}</button
+											>
+											{#if ($players[$playerModalData.playerId - 1].statusEffects?.acorn ?? 0) > 0}
+												<button
+													class="px-2 py-1 bg-gray-200 rounded"
+													on:click={() =>
+														setPlayerStatusNumeric(
+															$playerModalData.playerId,
+															'acorn',
+															Math.max(
+																0,
+																($players[$playerModalData.playerId - 1].statusEffects?.acorn ??
+																	0) - 1
+															)
+														)}>-</button
+												>
+											{/if}
+											{#if editingStat === 'acorn'}
+												<div class="pointer-events-auto flex items-center gap-2">
+													<input
+														id="stat-input-acorn"
+														type="number"
+														bind:value={editingStatValue}
+														on:keydown={(e) => {
+															if (e.key === 'Enter') saveEditStat();
+															if (e.key === 'Escape') cancelEditStat();
+														}}
+														class="w-20 text-center rounded-md px-1 py-0.5"
+														placeholder={enterLifeTotalPlaceholder}
+													/>
+													<div class="flex gap-2">
+														<button
+															on:click={saveEditStat}
+															class="px-2 py-1 bg-green-600 text-white text-sm rounded"
+															>{setLifeTotalSave}</button
+														>
+														<button
+															on:click={cancelEditStat}
+															class="px-2 py-1 bg-gray-400 text-white text-sm rounded"
+															>{setLifeTotalCancel}</button
+														>
+													</div>
+												</div>
+											{:else}
+												<button
+													type="button"
+													class="min-w-[2rem] px-2 py-1 bg-gray-100 rounded"
+													class:font-bold={($players[$playerModalData.playerId - 1].statusEffects
+														?.acorn ?? 0) > 0}
+													on:dblclick={() =>
+														startEditStat(
+															'acorn',
+															$players[$playerModalData.playerId - 1].statusEffects?.acorn ?? 0
+														)}
+													title={setLifeTotalSave}
+													>{$players[$playerModalData.playerId - 1].statusEffects?.acorn ??
+														0}</button
+												>
+											{/if}
+											<button
+												class="px-2 py-1 bg-gray-200 rounded"
+												on:click={() =>
+													setPlayerStatusNumeric(
+														$playerModalData.playerId,
+														'acorn',
+														($players[$playerModalData.playerId - 1].statusEffects?.acorn ?? 0) + 1
+													)}>+</button
+											>
+										</div>
+									{/if}
+
+									{#if $appSettings.enableTicketMode}
+										<div class="flex items-center gap-2">
+											<button
+												type="button"
+												class="w-60 text-left"
+												on:click={() => incrementNumericStatus('ticket')}
+												><Ticket /> {String($_('ticket'))}</button
+											>
+											{#if ($players[$playerModalData.playerId - 1].statusEffects?.ticket ?? 0) > 0}
+												<button
+													class="px-2 py-1 bg-gray-200 rounded"
+													on:click={() =>
+														setPlayerStatusNumeric(
+															$playerModalData.playerId,
+															'ticket',
+															Math.max(
+																0,
+																($players[$playerModalData.playerId - 1].statusEffects?.ticket ??
+																	0) - 1
+															)
+														)}>-</button
+												>
+											{/if}
+											{#if editingStat === 'ticket'}
+												<div class="pointer-events-auto flex items-center gap-2">
+													<input
+														id="stat-input-ticket"
+														type="number"
+														bind:value={editingStatValue}
+														on:keydown={(e) => {
+															if (e.key === 'Enter') saveEditStat();
+															if (e.key === 'Escape') cancelEditStat();
+														}}
+														class="w-20 text-center rounded-md px-1 py-0.5"
+														placeholder={enterLifeTotalPlaceholder}
+													/>
+													<div class="flex gap-2">
+														<button
+															on:click={saveEditStat}
+															class="px-2 py-1 bg-green-600 text-white text-sm rounded"
+															>{setLifeTotalSave}</button
+														>
+														<button
+															on:click={cancelEditStat}
+															class="px-2 py-1 bg-gray-400 text-white text-sm rounded"
+															>{setLifeTotalCancel}</button
+														>
+													</div>
+												</div>
+											{:else}
+												<button
+													type="button"
+													class="min-w-[2rem] px-2 py-1 bg-gray-100 rounded"
+													class:font-bold={($players[$playerModalData.playerId - 1].statusEffects
+														?.ticket ?? 0) > 0}
+													on:dblclick={() =>
+														startEditStat(
+															'ticket',
+															$players[$playerModalData.playerId - 1].statusEffects?.ticket ?? 0
+														)}
+													title={setLifeTotalSave}
+													>{$players[$playerModalData.playerId - 1].statusEffects?.ticket ??
+														0}</button
+												>
+											{/if}
+											<button
+												class="px-2 py-1 bg-gray-200 rounded"
+												on:click={() =>
+													setPlayerStatusNumeric(
+														$playerModalData.playerId,
+														'ticket',
+														($players[$playerModalData.playerId - 1].statusEffects?.ticket ?? 0) + 1
+													)}>+</button
+											>
+										</div>
+									{/if}
+
+									<div class="flex items-center gap-2">
+										<button
+											type="button"
+											class="w-60 text-left"
+											on:click={() => incrementNumericStatus('ringBearer', RING_BEARER_MAX)}
+											><TheRingerBearer
+												level={$players[$playerModalData.playerId - 1].statusEffects?.ringBearer ??
+													0}
+											/>
+											{String($_('ring_bearer'))}</button
+										>
+										{#if ($players[$playerModalData.playerId - 1].statusEffects?.ringBearer ?? 0) > 0}
+											<button
+												class="px-2 py-1 bg-gray-200 rounded"
+												on:click={() =>
+													setPlayerStatusNumeric(
+														$playerModalData.playerId,
+														'ringBearer',
+														Math.max(
+															0,
+															($players[$playerModalData.playerId - 1].statusEffects?.ringBearer ??
+																0) - 1
+														)
+													)}>-</button
+											>
+										{/if}
+										<span
+											class="min-w-[2rem] px-2 py-1 bg-gray-100 rounded"
+											class:font-bold={($players[$playerModalData.playerId - 1].statusEffects
+												?.ringBearer ?? 0) > 0}
+											>{$players[$playerModalData.playerId - 1].statusEffects?.ringBearer ??
+												0}</span
+										>
+										{#if ($players[$playerModalData.playerId - 1].statusEffects?.ringBearer ?? 0) < RING_BEARER_MAX}
+											<button
+												class="px-2 py-1 bg-gray-200 rounded"
+												on:click={() =>
+													setPlayerStatusNumeric(
+														$playerModalData.playerId,
+														'ringBearer',
+														Math.min(
+															4,
+															($players[$playerModalData.playerId - 1].statusEffects?.ringBearer ??
+																0) + 1
+														)
+													)}>+</button
+											>
+										{/if}
+									</div>
+
+									<div class="flex items-center gap-2">
+										<button
+											type="button"
+											class="w-60 text-left"
+											on:click={() => incrementNumericStatus('startYourEngineSpeed', SPEED_MAX)}
+											><StartYourEngineSpeed
+												level={$players[$playerModalData.playerId - 1].statusEffects
+													?.startYourEngineSpeed ?? 0}
+											/>
+											{String($_('start_your_engine_speed'))}</button
+										>
+										{#if ($players[$playerModalData.playerId - 1].statusEffects?.startYourEngineSpeed ?? 0) > 0}
+											<button
+												class="px-2 py-1 bg-gray-200 rounded"
+												on:click={() =>
+													setPlayerStatusNumeric(
+														$playerModalData.playerId,
+														'startYourEngineSpeed',
+														Math.max(
+															0,
+															($players[$playerModalData.playerId - 1].statusEffects
+																?.startYourEngineSpeed ?? 0) - 1
+														)
+													)}>-</button
+											>
+										{/if}
+										<span
+											class="min-w-[2rem] px-2 py-1 bg-gray-100 rounded"
+											class:font-bold={($players[$playerModalData.playerId - 1].statusEffects
+												?.startYourEngineSpeed ?? 0) > 0}
+											>{$players[$playerModalData.playerId - 1].statusEffects
+												?.startYourEngineSpeed ?? 0}</span
+										>
+										{#if ($players[$playerModalData.playerId - 1].statusEffects?.startYourEngineSpeed ?? 0) < SPEED_MAX}
+											<button
+												class="px-2 py-1 bg-gray-200 rounded"
+												on:click={() => incrementNumericStatus('startYourEngineSpeed', SPEED_MAX)}
+												>+</button
+											>
+										{/if}
+									</div>
 								</div>
-							</div>
+
+								<!-- Allow negative life toggle placed after color options -->
+								<div
+									class="status-negative-life mt-1 w-full flex flex-col items-center text-center"
+								>
+									<label
+										class="flex items-center gap-2 justify-center rounded-xl border border-slate-200/80 bg-white/70 px-3 py-2 shadow-sm"
+										><input
+											type="checkbox"
+											checked={$players[$playerModalData.playerId - 1].allowNegativeLife}
+											on:change={() =>
+												setPlayerAllowNegative(
+													$playerModalData.playerId,
+													!$players[$playerModalData.playerId - 1].allowNegativeLife
+												)}
+										/>
+										<span class="ml-1 block text-center">
+											{$_('allow_negative_life')}
+										</span>
+									</label>
+									<div class="mt-2 text-xs text-gray-600 text-center">
+										{$_('allow_negative_life_help')}
+									</div>
+								</div>
+							{:else}
+								<div
+									class="w-full max-w-md grid grid-cols-1 sm:grid-cols-2 gap-1 px-2 pb-2"
+									role="tabpanel"
+									aria-label={$_('usual_tokens')}
+								>
+									{#each USUAL_TOKENS as token (token.id)}
+										<div
+											class="flex items-center justify-between gap-2 rounded-xl border px-2 py-1 bg-white/70"
+										>
+											<button
+												type="button"
+												class="flex-1 min-w-0 text-left flex items-center gap-2"
+												title={String($_(token.nameKey))}
+												aria-label={`${$_('usual_token_search_aria')} ${String($_(token.nameKey))}`}
+												on:click={() => openUsualTokenSearch(token.id)}
+											>
+												<span aria-hidden="true" class="text-xl">{token.emoji}</span>
+												<span class="truncate">{$_(token.nameKey)}</span>
+											</button>
+											<div class="flex items-center gap-1" data-no-swipe>
+												<button
+													type="button"
+													class="min-w-9 h-8 rounded-lg bg-gray-200 text-xl"
+													aria-label={`-${String($_(token.nameKey))}`}
+													on:click={() =>
+														adjustPlayerUsualToken($playerModalData.playerId, token.id, -1)}
+													>-</button
+												>
+												<span class="min-w-8 text-center text-lg font-bold tabular-nums">
+													{normalizeUsualTokenCounts(
+														$players.find((player) => player.id === $playerModalData.playerId)
+															?.usualTokens
+													)[token.id] ?? 0}
+												</span>
+												<button
+													type="button"
+													class="min-w-9 h-8 rounded-lg bg-gray-200 text-xl"
+													aria-label={`+${String($_(token.nameKey))}`}
+													on:click={() =>
+														adjustPlayerUsualToken($playerModalData.playerId, token.id, 1)}
+													>+</button
+												>
+											</div>
+										</div>
+									{/each}
+								</div>
+							{/if}
 						</div>
 					{/if}
 

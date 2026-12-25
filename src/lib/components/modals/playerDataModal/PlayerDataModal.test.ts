@@ -8,6 +8,19 @@ const modalSource = readFileSync(
 );
 
 describe('PlayerDataModal status effect labels', () => {
+	it('provides an isolated usual-token name handler that opens Scryfall', () => {
+		expect(modalSource).toContain('openUsualTokenSearch(token.id)');
+		expect(modalSource).toContain('buildUsualTokenScryfallQuery(tokenId)');
+		expect(modalSource).toContain('adjustPlayerUsualToken(');
+		expect(modalSource).toContain(
+			'adjustPlayerUsualToken($playerModalData.playerId, token.id, -1)'
+		);
+		expect(modalSource).toContain('adjustPlayerUsualToken($playerModalData.playerId, token.id, 1)');
+		expect(modalSource).toContain(
+			'$players.find((player) => player.id === $playerModalData.playerId)'
+		);
+	});
+
 	it('increments numeric status effects when their label or icon is clicked', () => {
 		expect(modalSource).toContain("on:click={() => incrementNumericStatus('poison', POISON_MAX)}");
 		expect(modalSource).toContain("on:click={() => incrementNumericStatus('energy')}");

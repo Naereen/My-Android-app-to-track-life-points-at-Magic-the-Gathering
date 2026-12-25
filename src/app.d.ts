@@ -111,6 +111,33 @@ declare global {
 					// allow indexing for custom/unknown status keys
 					[key: string]: boolean | number | number[] | number[][] | undefined;
 				};
+				usualTokens?: Partial<
+					Record<
+						| 'treasure'
+						| 'food'
+						| 'gold'
+						| 'shard'
+						| 'clue'
+						| 'blood'
+						| 'powerstone'
+						| 'incubator'
+						| 'map'
+						| 'junk'
+						| 'lander'
+						| 'mutagen'
+						| 'vibranium'
+						| 'heartwood'
+						| 'feather'
+						| 'etherium_cell'
+						| 'icy_manalith'
+						| 'land_mine'
+						| 'lotus'
+						| 'meteorite'
+						| 'munitions'
+						| 'rock',
+						number
+					>
+				>;
 				allowNegativeLife?: boolean;
 				highlighted: boolean;
 				isFirst: boolean;

@@ -45,6 +45,7 @@ import { recordCompletedGame } from './savedGames';
 import { secureRandomInt, secureShuffle } from '$lib/utils/cryptoRandom';
 import { MAX_LIFE_TOTAL } from '$lib/utils/lifeTotal';
 import { triggerFunMessage } from './funMessages';
+import { normalizeUsualTokenCounts, type UsualTokenId } from '$lib/data/usualTokens';
 import {
 	recordAchievementElimination,
 	recordAchievementLifeGain,
@@ -294,7 +295,8 @@ const getInitialPlayers = (): App.Player.Data[] => {
 	const breakingGlassPlayers = defaultPlayers.map((player) => ({
 		...player,
 		breakingGlassDamage: 0,
-		breakingGlassRoots: []
+		breakingGlassRoots: [],
+		usualTokens: {}
 	}));
 	// If running in browser and no saved players exist, assign random colors
 	if (typeof window !== 'undefined') {
@@ -337,6 +339,31 @@ const getInitialPlayers = (): App.Player.Data[] => {
 
 export const players: Writable<App.Player.Data[]> = persist('players', getInitialPlayers());
 export const lifeChangeHistoryResetKey = writable(0);
+
+export const setPlayerUsualToken = (playerId: number, tokenId: UsualTokenId, value: number) => {
+	if (!Number.isFinite(value) || !Number.isSafeInteger(value)) return;
+	const nextValue = Math.max(0, value);
+	players.update((currentPlayers) =>
+		currentPlayers.map((player) => {
+			if (player.id !== playerId) return player;
+			const counts = normalizeUsualTokenCounts(player.usualTokens);
+			counts[tokenId] = nextValue;
+			return { ...player, usualTokens: counts };
+		})
+	);
+};
+
+export const adjustPlayerUsualToken = (playerId: number, tokenId: UsualTokenId, delta: number) => {
+	if (!Number.isSafeInteger(delta) || delta === 0) return;
+	players.update((currentPlayers) =>
+		currentPlayers.map((player) => {
+			if (player.id !== playerId) return player;
+			const counts = normalizeUsualTokenCounts(player.usualTokens);
+			counts[tokenId] = Math.max(0, (counts[tokenId] ?? 0) + delta);
+			return { ...player, usualTokens: counts };
+		})
+	);
+};
 
 const BREAKING_GLASS_RESET_DELAY_MS = 3_000;
 const breakingGlassResetTimers = new Map<number, ReturnType<typeof setTimeout>>();
@@ -1928,6 +1955,7 @@ export const resetLifeTotals = async (alreadyConfirmed: boolean) => {
 				treacheryRole: null,
 				treacheryCard: null,
 				treacherySeen: false,
+				usualTokens: {},
 				statusEffects: {
 					commanderDamage: [], // Reset commander damage totals (legacy compatibility)
 					commanderDamageBySource: [], // Reset partner commander damage sources
