@@ -1696,19 +1696,21 @@
 		</div>
 		<hr class="border-gray-800 mx-4" />
 
-		<div
-			data-setting-id="life-history"
-			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
-		>
-			<span class="text-base font-medium"
-				>📜 {$_('show_life_change_history') || 'Show life change history'}</span
+		{#if $appSettings.playerCount === 2}
+			<div
+				data-setting-id="life-history"
+				class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
 			>
-			<ToggleSwitch
-				checked={$appSettings.showLifeChangeHistory}
-				disabled={$appSettings.playerCount !== 2}
-				on:change={handleShowLifeChangeHistoryChange}
-			/>
-		</div>
+				<span class="text-base font-medium"
+					>📜 {$_('show_life_change_history') || 'Show life change history'}</span
+				>
+				<ToggleSwitch
+					checked={$appSettings.showLifeChangeHistory}
+					disabled={$appSettings.playerCount !== 2}
+					on:change={handleShowLifeChangeHistoryChange}
+				/>
+			</div>
+		{/if}
 
 		<hr class="border-gray-800 mx-4" />
 

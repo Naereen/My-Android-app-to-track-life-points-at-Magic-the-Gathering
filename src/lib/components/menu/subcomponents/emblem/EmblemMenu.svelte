@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Arrow from '$lib/assets/icons/Arrow.svelte';
-	import TheRingerBearer from '$lib/assets/icons/TheRingerBearer.svelte';
+	import TheRingBearer from '$lib/assets/icons/TheRingBearer.svelte';
 	import Initiative from '$lib/assets/icons/Initiative.svelte';
 	import StartYourEngineSpeed from '$lib/assets/icons/StartYourEngineSpeed.svelte';
 	import { toggleIsMenuOpen } from '$lib/store/appState';
@@ -94,7 +94,7 @@
 >
 	<div class="flex flex-col">
 		<div
-			class="w-full text-center flex px-4 flex-col justify-between items-center my-2 py-2 sticky top-[-1px] bg-black"
+			class="w-full text-center flex px-4 flex-col justify-between items-center my-2 py-2 sticky top-[-1px] bg-black z-30"
 		>
 			<button
 				on:click={() => toggleIsMenuOpen('')}
@@ -138,7 +138,7 @@
 						disabled={isSearchingEmblems}
 					>
 						<span class="mt-1 text-base text-center">
-							<TheRingerBearer level={4} />
+							<TheRingBearer level={4} />
 							{$_('emblem_ring_preset')}
 						</span>
 					</button>

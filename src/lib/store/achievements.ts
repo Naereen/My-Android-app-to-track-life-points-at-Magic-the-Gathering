@@ -262,13 +262,13 @@ export const achievements: AchievementDefinition[] = [
 	},
 	{
 		id: 'dungeon_first_start',
-		icon: '🗺️',
+		icon: '🔦',
 		titleKey: 'achievement_dungeon_first_start_title',
 		descriptionKey: 'achievement_dungeon_first_start_description'
 	},
 	{
 		id: 'dungeon_first_finish',
-		icon: '🏁',
+		icon: '🗺️',
 		titleKey: 'achievement_dungeon_first_finish_title',
 		descriptionKey: 'achievement_dungeon_first_finish_description'
 	},

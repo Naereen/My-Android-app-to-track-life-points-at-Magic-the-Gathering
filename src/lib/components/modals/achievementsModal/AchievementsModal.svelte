@@ -66,10 +66,18 @@
 	<div
 		class="flex max-h-[80vh] w-full max-w-md flex-col rounded-2xl bg-gray-900 text-white shadow-2xl"
 	>
-		<div class="flex items-center justify-between border-b border-gray-700 px-5 py-4">
-			<h2 class="text-xl font-bold">
-				🏆 {$_('discovered_achievements')} ({$wonAchievements.length}/{achievements.length})
-			</h2>
+		<div class="flex items-start justify-between border-b border-gray-700 px-5 py-4">
+			<div class="min-w-0 flex-1 pr-4">
+				<h2 class="text-xl font-bold">
+					🏆 {$_('discovered_achievements')} ({$wonAchievements.length}/{achievements.length})
+				</h2>
+				<progress
+					class="mt-2 h-2 w-full overflow-hidden rounded-full bg-gray-700 accent-yellow-500"
+					value={$wonAchievements.length}
+					max={achievements.length}
+					aria-label={$_('discovered_achievements')}
+				></progress>
+			</div>
 			<button
 				type="button"
 				class="rounded-full px-3 py-1 text-gray-300 hover:bg-gray-800"
@@ -83,7 +91,7 @@
 			{#if $wonAchievements.length === 0}
 				<p class="py-10 text-center text-gray-400">{$_('achievements_empty')}</p>
 			{:else}
-				<div class="grid gap-3">
+				<div class="grid gap-4">
 					{#each wonAchievementsList as achievement (achievement.id)}
 						<div
 							class="flex items-center gap-4 rounded-xl border border-yellow-700/50 bg-gray-800 p-4"
@@ -95,7 +103,7 @@
 								{achievement.icon}
 							</span>
 							<div>
-								<div class="font-bold text-yellow-300">{$_(achievement.titleKey)}</div>
+								<div class="font-bold text-xl text-yellow-300">{$_(achievement.titleKey)}</div>
 								<div class="text-sm text-gray-300">{$_(achievement.descriptionKey)}</div>
 								{#if getDungeonProgressLabel(achievement)}
 									<div class="mt-1 text-xs font-semibold text-cyan-300">

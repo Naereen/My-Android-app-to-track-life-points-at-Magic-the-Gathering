@@ -416,7 +416,7 @@ Clicking on this (almost full-screen) display of that emblem should close the mo
 
 ### Additional visualizations: dungeons (initiative, etc), The Ring emblem, your speed
 
-- [x] Add the "Ring Bearer" emblem (from Lord of the Rings) as a status effect that can be tracked for each player, with a small icon. It is a special status that can be given to one player at a time, and it has some special rules. The icon for this status effect should be the `TheRingerBearer.svelte` object. The number associated with this status is between 0 and 4, and starts at 0. It cannot go down in the rules of the MTG game, but it should be possible to decrease it in the app (in case of a mistake). It is _not_ a unique status, every player has his own "the Ring Bearer" count, from 0 to 4.
+- [x] Add the "Ring Bearer" emblem (from Lord of the Rings) as a status effect that can be tracked for each player, with a small icon. It is a special status that can be given to one player at a time, and it has some special rules. The icon for this status effect should be the `TheRingBearer.svelte` object. The number associated with this status is between 0 and 4, and starts at 0. It cannot go down in the rules of the MTG game, but it should be possible to decrease it in the app (in case of a mistake). It is _not_ a unique status, every player has his own "the Ring Bearer" count, from 0 to 4.
 
 - [x] Add the "Start your Engine / Your Speed" emblem (from Aetherdrift) as a status effect that can be tracked for each player, with a small icon. It is a special status that can be given to one player at a time, and it has some special rules. The icon for this status effect should be the `StartYourEngineSpeed.svelte` object. The number associated with this status is between 0 and 4, and starts at 0. It cannot go down in the rules of the MTG game, but it should be possible to decrease it in the app (in case of a mistake). It is _not_ a unique status, every player has his own "Start your Engine / Your Speed" count, from 0 to 4.
 
@@ -710,9 +710,3 @@ I would postpone:
 The documentation explicitly identifies cloud sync and internet multiplayer as absent, while the project is still largely local-first (`APP-DOCUMENTATION.md`). The roadmap also considers some analytics and theme work secondary or explicitly says no.
 
 **Best immediate plan:** tests first, then finish partner/background rendering, then release-device and screenshot preparation.
-
----
-
-## On the development side
-
-- [ ] Automated tests? I literally have no idea how to write tests for a graphical web app (SvelteKit app). Thus, I should/could learn!

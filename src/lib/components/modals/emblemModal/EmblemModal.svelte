@@ -1211,8 +1211,8 @@
 		cursor: grab;
 		touch-action: none;
 		user-select: none;
-		opacity: 0.68;
-		filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.55));
+		opacity: 0.55;
+		filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.95));
 		transition:
 			transform 140ms ease,
 			opacity 120ms ease,

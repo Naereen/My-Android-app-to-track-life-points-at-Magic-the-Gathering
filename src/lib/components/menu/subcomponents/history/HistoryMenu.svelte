@@ -14,7 +14,7 @@
 	import StartYourEngineSpeed from '$lib/assets/icons/StartYourEngineSpeed.svelte';
 	import StatusSkull from '$lib/assets/icons/StatusSkull.svelte';
 	import Storied from '$lib/assets/icons/Storied.svelte';
-	import TheRingerBearer from '$lib/assets/icons/TheRingerBearer.svelte';
+	import TheRingBearer from '$lib/assets/icons/TheRingBearer.svelte';
 	import Ticket from '$lib/assets/icons/Ticket.svelte';
 	import { optimize } from '$lib/utils';
 	import { toggleIsMenuOpen } from '$lib/store/appState';
@@ -123,7 +123,7 @@
 		acorn: Acorn,
 		ticket: Ticket,
 		commandTax: CommandTax,
-		ringBearer: TheRingerBearer,
+		ringBearer: TheRingBearer,
 		startYourEngineSpeed: StartYourEngineSpeed
 	} as const;
 

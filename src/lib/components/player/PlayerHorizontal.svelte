@@ -16,7 +16,7 @@
 	import Experience from '$lib/assets/icons/Experience.svelte';
 	import Rad from '$lib/assets/icons/Rad.svelte';
 	import CommandTax from '$lib/assets/icons/CommandTax.svelte';
-	import TheRingerBearer from '$lib/assets/icons/TheRingerBearer.svelte';
+	import TheRingBearer from '$lib/assets/icons/TheRingBearer.svelte';
 	import StartYourEngineSpeed from '$lib/assets/icons/StartYourEngineSpeed.svelte';
 	import CommanderDamage from '$lib/assets/icons/CommanderDamage.svelte';
 	import { _, number } from 'svelte-i18n';
@@ -1110,7 +1110,7 @@
 									class="status-rotate-wrapper"
 									style="transform: rotate({statusRotation}); transform-origin: center; display: inline-flex;"
 								>
-									<TheRingerBearer level={ringBearerCount} />
+									<TheRingBearer level={ringBearerCount} />
 								</div>
 							</div>
 						{/if}

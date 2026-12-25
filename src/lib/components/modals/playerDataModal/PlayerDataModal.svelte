@@ -33,7 +33,7 @@
 	import Acorn from '$lib/assets/icons/Acorn.svelte';
 	import Ticket from '$lib/assets/icons/Ticket.svelte';
 	import CommandTax from '$lib/assets/icons/CommandTax.svelte';
-	import TheRingerBearer from '$lib/assets/icons/TheRingerBearer.svelte';
+	import TheRingBearer from '$lib/assets/icons/TheRingBearer.svelte';
 	import StartYourEngineSpeed from '$lib/assets/icons/StartYourEngineSpeed.svelte';
 	import Minimap, { getSeatOrientations } from '$lib/components/player/Minimap.svelte';
 	import { getCommanderMinimapHeightRem } from '$lib/components/player/playerBackground';
@@ -2320,7 +2320,7 @@
 											type="button"
 											class="w-60 text-left"
 											on:click={() => incrementNumericStatus('ringBearer', RING_BEARER_MAX)}
-											><TheRingerBearer
+											><TheRingBearer
 												level={$players[$playerModalData.playerId - 1].statusEffects?.ringBearer ??
 													0}
 											/>
