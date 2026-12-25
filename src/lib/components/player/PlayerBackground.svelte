@@ -36,63 +36,39 @@
 	const getPlayerBackgoundDivTransformStyle = () => {
 		let scaleFactor = 1.0;
 		// FIXME: adapt the values of the scaleFactor!
-		if (fromMinimap && !fromPlayerDataModal) {
-			if (fromPlayerHorizontal) {
-				if (rotation === -90 || rotation === 90) {
-					scaleFactor = 2.1;
-				} else {
-					scaleFactor = 1.0;
-				}
+		if (fromMinimap && !fromPlayerDataModal && fromPlayerHorizontal) {
+			if (rotation === -90 || rotation === 90) {
+				scaleFactor = 2.1;
 			}
 		}
 
 		if (!fromMinimap || fromPlayerDataModal) {
 			return `rotate(0deg) scale(${scaleFactor})`;
 		}
+		if (!fromPlayerHorizontal) {
+			return `rotate(0deg) scale(${scaleFactor})`;
+		}
 
 		if (rotation === 0) {
-			if (fromPlayerHorizontal) {
-				if (minimapOrientation === 'up') return `rotate(0deg) scale(${scaleFactor})`;
-				else if (minimapOrientation === 'down') return `rotate(0deg) scale(${scaleFactor})`;
-				else if (minimapOrientation === 'left') return `rotate(180deg) scale(${scaleFactor})`;
-				else if (minimapOrientation === 'right') return `rotate(0deg) scale(${scaleFactor})`;
-			}
-			return `rotate(0deg) scale(${scaleFactor})`;
-		}
-		if (rotation === 90) {
-			if (fromPlayerHorizontal) {
-				if (minimapOrientation === 'up') return `rotate(0deg) scale(${scaleFactor})`;
-				else if (minimapOrientation === 'down') return `rotate(0deg) scale(${scaleFactor})`;
-				else if (minimapOrientation === 'left') return `rotate(0deg) scale(${scaleFactor})`;
-				else if (minimapOrientation === 'right') return `rotate(0deg) scale(${scaleFactor})`;
-			}
-			return `rotate(0deg) scale(${scaleFactor})`;
-		}
-		if (rotation === 180) {
-			if (fromPlayerHorizontal) {
-				if (minimapOrientation === 'up') return `rotate(180deg) scale(${scaleFactor})`;
-				else if (minimapOrientation === 'down') return `rotate(90deg) scale(${scaleFactor})`;
-				else if (minimapOrientation === 'left') return `rotate(180deg) scale(${scaleFactor})`;
-				else if (minimapOrientation === 'right') return `rotate(0deg) scale(${scaleFactor})`;
-			} else {
-				if (minimapOrientation === 'up') return `rotate(0deg) scale(${scaleFactor})`;
-				else if (minimapOrientation === 'down') return `rotate(0deg) scale(${scaleFactor})`;
-				else if (minimapOrientation === 'left') return `rotate(0deg) scale(${scaleFactor})`;
-				else if (minimapOrientation === 'right') return `rotate(0deg) scale(${scaleFactor})`;
-			}
-		}
-		if (rotation === -90) {
-			if (fromPlayerHorizontal) {
-				if (minimapOrientation === 'up') return `rotate(0deg) scale(${scaleFactor})`;
-				else if (minimapOrientation === 'down') return `rotate(0deg) scale(${scaleFactor})`;
-				else if (minimapOrientation === 'left') return `rotate(0deg) scale(${scaleFactor})`;
-				else if (minimapOrientation === 'right') return `rotate(90deg) scale(${scaleFactor})`;
-			} else {
-				if (minimapOrientation === 'up') return `rotate(0deg) scale(${scaleFactor})`;
-				else if (minimapOrientation === 'down') return `rotate(0deg) scale(${scaleFactor})`;
-				else if (minimapOrientation === 'left') return `rotate(0deg) scale(${scaleFactor})`;
-				else if (minimapOrientation === 'right') return `rotate(0deg) scale(${scaleFactor})`;
-			}
+			// if (minimapOrientation === 'up') return `rotate(0deg) scale(${scaleFactor})`;
+			// if (minimapOrientation === 'down') return `rotate(0deg) scale(${scaleFactor})`;
+			if (minimapOrientation === 'left') return `rotate(-90deg) scale(${scaleFactor})`;
+			if (minimapOrientation === 'right') return `rotate(90deg) scale(${scaleFactor})`;
+		} else if (rotation === 90) {
+			// if (minimapOrientation === 'up') return `rotate(0deg) scale(${scaleFactor})`;
+			// if (minimapOrientation === 'down') return `rotate(0deg) scale(${scaleFactor})`;
+			if (minimapOrientation === 'left') return `rotate(90deg) scale(${scaleFactor})`;
+			if (minimapOrientation === 'right') return `rotate(90deg) scale(${scaleFactor})`;
+		} else if (rotation === 180) {
+			if (minimapOrientation === 'up') return `rotate(180deg) scale(${scaleFactor})`;
+			if (minimapOrientation === 'down') return `rotate(90deg) scale(${scaleFactor})`;
+			if (minimapOrientation === 'left') return `rotate(90deg) scale(${scaleFactor})`;
+			if (minimapOrientation === 'right') return `rotate(-90deg) scale(${scaleFactor})`;
+		} else if (rotation === -90) {
+			if (minimapOrientation === 'up') return `rotate(0deg) scale(${scaleFactor})`;
+			if (minimapOrientation === 'down') return `rotate(0deg) scale(${scaleFactor})`;
+			if (minimapOrientation === 'left') return `rotate(90deg) scale(${scaleFactor})`;
+			if (minimapOrientation === 'right') return `rotate(90deg) scale(${scaleFactor})`;
 		}
 
 		return `rotate(0deg) scale(${scaleFactor})`;
@@ -103,7 +79,7 @@
 
 		// FIXME: adapt the values of the scaleFactor!
 		if (numberOfPlayers === 3) {
-			scaleFactor = 1.5;
+			scaleFactor = 1.0;
 		} else if (numberOfPlayers === 4) {
 			if (layout === 'one-two-one') {
 				scaleFactor = 1.35;
@@ -119,7 +95,6 @@
 		} else if (numberOfPlayers === 8) {
 			scaleFactor = 2.6;
 		}
-		// scaleFactor = 1.0;
 
 		if (!fromMinimap || fromPlayerDataModal) {
 			return 'rotate(0deg)';
@@ -163,7 +138,7 @@
 	// a function that truncates a string to just the initial
 	const getInitial = (name: string) => {
 		if (!name || name.length === 0) return '';
-		return name.charAt(0).toLowerCase();
+		return name.charAt(0).toUpperCase();
 	};
 </script>
 
@@ -184,19 +159,22 @@
 		>
 			{#each renderedImages as image}
 				<div class="player-background__image">
-					<!-- <span style="font-size: 0.4rem;">
-						{getInitial(playerOrientation)} /
-						{getInitial(minimapOrientation)} /
-						{rotation}°
-					</span> -->
-					<img
-						src={image}
-						alt=""
-						draggable="false"
-						decoding="async"
-						style={`object-position: ${objectPositionX} ${objectPositionY};`}
-						style:transform={`${renderedImagesStyle}`}
-					/>
+					{#if false && fromMinimap}
+						<div style="font-size: 0.4rem;">
+							{getInitial(playerOrientation)} /
+							{getInitial(minimapOrientation)} /
+							{rotation}°
+						</div>
+					{:else}
+						<img
+							src={image}
+							alt=""
+							draggable="false"
+							decoding="async"
+							style={`object-position: ${objectPositionX} ${objectPositionY};`}
+							style:transform={`${renderedImagesStyle}`}
+						/>
+					{/if}
 				</div>
 			{/each}
 		</div>

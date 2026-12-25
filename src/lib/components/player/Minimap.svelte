@@ -309,8 +309,8 @@
 			if (fromPlayerDataModal) {
 				if (viewerIndex === 1)
 					return [
-						[1, 2],
-						[1, 0]
+						[2, 0],
+						[1, 1]
 					];
 				if (viewerIndex === 2)
 					return [
@@ -318,8 +318,8 @@
 						[2, 1]
 					];
 				return [
-					[1, 1],
-					[0, 2]
+					[1, 2],
+					[1, 0]
 				];
 			}
 			if (viewerIndex === 1)
