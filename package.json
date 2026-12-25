@@ -44,7 +44,6 @@
 	},
 	"type": "module",
 	"dependencies": {
-		"@capacitor-community/http": "^1.4.1",
 		"@capacitor-community/safe-area": "^8.0.1",
 		"@capacitor/android": "^8.0.2",
 		"@capacitor/camera": "^8.2.2",

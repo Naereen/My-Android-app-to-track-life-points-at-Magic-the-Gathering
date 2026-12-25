@@ -1,5 +1,4 @@
-import { Capacitor } from '@capacitor/core';
-import { Http } from '@capacitor-community/http';
+import { Capacitor, CapacitorHttp } from '@capacitor/core';
 
 export type ComboProviderId = 'commander-spellbook' | 'edh-combos';
 
@@ -208,7 +207,7 @@ export class CommanderSpellbookProvider implements ComboProvider {
 
 		try {
 			if (Capacitor.isNativePlatform()) {
-				const response = await Http.request({
+				const response = await CapacitorHttp.request({
 					url: 'https://backend.commanderspellbook.com/variants/',
 					method: 'GET',
 					headers: { Accept: 'application/json' },

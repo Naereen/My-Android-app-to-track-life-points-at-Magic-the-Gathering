@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Http } from '@capacitor-community/http';
+import { CapacitorHttp } from '@capacitor/core';
 import {
 	buildCommanderSpellbookQuery,
 	buildCommanderSpellbookSearchUrl,
@@ -16,11 +16,8 @@ import type { ComboSearchResponse } from './comboSearch';
 const nativeState = vi.hoisted(() => ({ value: false }));
 
 vi.mock('@capacitor/core', () => ({
-	Capacitor: { isNativePlatform: () => nativeState.value }
-}));
-
-vi.mock('@capacitor-community/http', () => ({
-	Http: { request: vi.fn() }
+	Capacitor: { isNativePlatform: () => nativeState.value },
+	CapacitorHttp: { request: vi.fn() }
 }));
 
 afterEach(() => {
@@ -28,7 +25,7 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 	vi.useRealTimers();
 	nativeState.value = false;
-	vi.mocked(Http.request).mockReset();
+	vi.mocked(CapacitorHttp.request).mockReset();
 });
 
 const okJson = (body: unknown) =>
@@ -176,7 +173,7 @@ describe('Commander Spellbook combo search', () => {
 
 	it('uses native HTTP on Android instead of browser CORS fetch', async () => {
 		nativeState.value = true;
-		vi.mocked(Http.request).mockResolvedValue({
+		vi.mocked(CapacitorHttp.request).mockResolvedValue({
 			status: 200,
 			headers: {},
 			url: 'https://backend.commanderspellbook.com/variants/',
@@ -189,7 +186,7 @@ describe('Commander Spellbook combo search', () => {
 
 		expect(response.items).toEqual([]);
 		expect(fetchMock).not.toHaveBeenCalled();
-		expect(Http.request).toHaveBeenCalledWith(
+		expect(CapacitorHttp.request).toHaveBeenCalledWith(
 			expect.objectContaining({
 				url: 'https://backend.commanderspellbook.com/variants/',
 				method: 'GET',
