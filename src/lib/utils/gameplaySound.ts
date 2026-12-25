@@ -498,6 +498,17 @@ export const playMaxSpeedSound = () => {
 	maxSpeedAudio = playBundledCue(maxSpeedAudio, 'mario-kart-gameboy-advance-max-speed.mp3', 0.1);
 };
 
+let pikachuResourceAudio: HTMLAudioElement | null = null;
+
+/** Plays the bundled Pikachu cue when a mana or Storm resource reaches 3 or more. */
+export const playPikachuResourceSound = () => {
+	pikachuResourceAudio = playBundledCue(
+		pikachuResourceAudio,
+		'pokemon-sun-moon-pokemon-025-pikachu-03.mp3',
+		0.1
+	);
+};
+
 let firstPlayerSelectionAudio: HTMLAudioElement | null = null;
 
 /**

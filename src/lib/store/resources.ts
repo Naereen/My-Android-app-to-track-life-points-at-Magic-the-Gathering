@@ -1,7 +1,7 @@
 import { get, type Writable } from 'svelte/store';
 import { persist } from './persist';
 import { addGameHistoryEntry } from './gameHistory';
-import { playGameplaySound } from '$lib/utils/gameplaySound';
+import { playGameplaySound, playPikachuResourceSound } from '$lib/utils/gameplaySound';
 import { recordAchievementRedMana, recordAchievementStormCounter } from './achievements';
 
 export const resourceCounter: Writable<{ [key in App.Resources.Resource]: number }> = persist(
@@ -43,7 +43,11 @@ export const setResource = (resourceType: App.Resources.Resource, count: number)
 	});
 
 	if (changed) {
-		playGameplaySound(nextCount > previousCount ? 'statusUp' : 'statusDown');
+		if (nextCount >= 3) {
+			playPikachuResourceSound();
+		} else {
+			playGameplaySound(nextCount > previousCount ? 'statusUp' : 'statusDown');
+		}
 		if (resourceType === 'red') recordAchievementRedMana(nextCount);
 		if (resourceType === 'storm') recordAchievementStormCounter(nextCount);
 		addGameHistoryEntry({

@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { playGameplaySound } = vi.hoisted(() => ({
-	playGameplaySound: vi.fn()
+const { playGameplaySound, playPikachuResourceSound } = vi.hoisted(() => ({
+	playGameplaySound: vi.fn(),
+	playPikachuResourceSound: vi.fn()
 }));
 
 vi.mock('$lib/utils/gameplaySound', () => ({
-	playGameplaySound
+	playGameplaySound,
+	playPikachuResourceSound
 }));
 
 const storage = new Map<string, string>();
@@ -41,6 +43,7 @@ import { resetAchievements, wonAchievements } from './achievements';
 describe('resource sounds', () => {
 	beforeEach(() => {
 		playGameplaySound.mockReset();
+		playPikachuResourceSound.mockReset();
 		resetAchievements();
 		clearGameHistory();
 		resourceCounter.set({
@@ -58,6 +61,20 @@ describe('resource sounds', () => {
 		setResource('storm', 1);
 
 		expect(playGameplaySound).toHaveBeenCalledWith('statusUp');
+	});
+
+	it('plays the Pikachu resource cue when a mana or Storm count reaches 3+', () => {
+		setResource('blue', 2);
+		playGameplaySound.mockReset();
+		playPikachuResourceSound.mockReset();
+
+		setResource('blue', 3);
+		expect(playPikachuResourceSound).toHaveBeenCalledOnce();
+		expect(playGameplaySound).not.toHaveBeenCalled();
+
+		playPikachuResourceSound.mockReset();
+		setResource('storm', 4);
+		expect(playPikachuResourceSound).toHaveBeenCalledOnce();
 	});
 
 	it('plays a status-down sound when a resource count decreases', () => {
