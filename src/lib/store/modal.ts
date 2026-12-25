@@ -433,11 +433,19 @@ export const showConfirm = (
 };
 
 // Scryfall card search modal
-type ScryfallModalState = { isOpen: boolean; query?: string; fallbackUrl?: string };
+type ScryfallModalState = {
+	isOpen: boolean;
+	query?: string;
+	fallbackUrl?: string;
+	openExpandedMode?: 'rulings' | 'printings' | 'legality';
+};
 const initialScryfallModalState: ScryfallModalState = { isOpen: false };
 export const scryfallModalData = writable<ScryfallModalState>(initialScryfallModalState);
-export const openScryfallModal = (query?: string, fallbackUrl?: string) =>
-	scryfallModalData.set({ isOpen: true, query, fallbackUrl });
+export const openScryfallModal = (
+	query?: string,
+	fallbackUrl?: string,
+	openExpandedMode?: 'rulings' | 'printings' | 'legality'
+) => scryfallModalData.set({ isOpen: true, query, fallbackUrl, openExpandedMode });
 export const closeScryfallModal = () => scryfallModalData.set({ isOpen: false });
 
 // MTG combo search modal

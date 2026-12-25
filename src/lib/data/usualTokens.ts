@@ -33,127 +33,127 @@ export const USUAL_TOKENS: readonly UsualTokenDefinition[] = [
 		id: 'treasure',
 		emoji: '🪙',
 		nameKey: 'usual_token_treasure',
-		query: '"Treasure" type=Treasure type=token order:released dir:desc'
+		query: '!"Treasure" type=Treasure type=token order:released dir:desc -is:dfc'
 	},
 	{
 		id: 'food',
 		emoji: '🍲',
 		nameKey: 'usual_token_food',
-		query: '"Food" type=Food type=token order:released dir:desc'
+		query: '!"Food" type=Food type=token order:released dir:desc -is:dfc'
 	},
 	{
 		id: 'clue',
 		emoji: '🔎',
 		nameKey: 'usual_token_clue',
-		query: '"Clue" type=Clue type=token order:released dir:desc'
+		query: '!"Clue" type=Clue type=token order:released dir:desc -is:dfc'
 	},
 	{
 		id: 'blood',
 		emoji: '🩸',
 		nameKey: 'usual_token_blood',
-		query: '"Blood" type=Blood type=token order:released dir:desc'
+		query: '!"Blood" type=Blood type=token order:released dir:desc -is:dfc'
 	},
 	{
 		id: 'map',
 		emoji: '🗺️',
 		nameKey: 'usual_token_map',
-		query: '"Map" type=Map type=token order:released dir:desc'
+		query: '!"Map" type=Map type=token order:released dir:desc -is:dfc'
 	},
 	{
 		id: 'gold',
 		emoji: '🏅',
 		nameKey: 'usual_token_gold',
-		query: '"Gold" type=Gold type=token order:released dir:desc'
+		query: '!"Gold" type=Gold type=token order:released dir:desc -is:dfc'
 	},
 	{
 		id: 'lander',
 		emoji: '🚀',
 		nameKey: 'usual_token_lander',
-		query: '"Lander" type=Lander type=token order:released dir:desc'
+		query: '!"Lander" type=Lander type=token order:released dir:desc -is:dfc'
 	},
 	{
 		id: 'mutagen',
 		emoji: '🧬',
 		nameKey: 'usual_token_mutagen',
-		query: '"Mutagen" type=Mutagen type=token order:released dir:desc'
+		query: '!"Mutagen" type=Mutagen type=token order:released dir:desc -is:dfc'
 	},
 	{
 		id: 'vibranium',
 		emoji: '📳',
 		nameKey: 'usual_token_vibranium',
-		query: '"Vibranium" type=Vibranium type=token order:released dir:desc'
+		query: '!"Vibranium" type=Vibranium type=token order:released dir:desc -is:dfc'
 	},
 	{
 		id: 'heartwood',
 		emoji: '🌳',
 		nameKey: 'usual_token_heartwood',
-		query: '"Heartwood" type=Heartwood type=token order:released dir:desc'
+		query: '!"Heartwood" type=Heartwood type=token order:released dir:desc -is:dfc'
 	},
 	{
 		id: 'lotus',
 		emoji: '🪷',
 		nameKey: 'usual_token_lotus',
-		query: '"Lotus" type=Lotus type=token order:released dir:desc'
+		query: '!"Lotus" type=Lotus type=token order:released dir:desc -is:dfc'
 	},
 	{
 		id: 'meteorite',
 		emoji: '☄️',
 		nameKey: 'usual_token_meteorite',
-		query: '"Meteorite" type=Meteorite type=token order:released dir:desc'
+		query: '!"Meteorite" type=Meteorite type=token order:released dir:desc -is:dfc'
 	},
 	{
 		id: 'powerstone',
 		emoji: '🔋',
 		nameKey: 'usual_token_powerstone',
-		query: '"Powerstone" type=Powerstone type=token order:released dir:desc'
+		query: '!"Powerstone" type=Powerstone type=token order:released dir:desc -is:dfc'
 	},
 	{
 		id: 'incubator',
 		emoji: '🧪',
 		nameKey: 'usual_token_incubator',
-		query: '"Incubator" type=Incubator type=token order:released dir:desc'
+		query: '!"Incubator" type=Incubator type=token order:released dir:desc -is:dfc'
 	},
 	{
 		id: 'junk',
 		emoji: '🗑️',
 		nameKey: 'usual_token_junk',
-		query: '"Junk" type=Junk type=token order:released dir:desc'
+		query: '!"Junk" type=Junk type=token order:released dir:desc -is:dfc'
 	},
 	{
 		id: 'shard',
 		emoji: '🔮',
 		nameKey: 'usual_token_shard',
-		query: '"Shard" type=Shard type=token order:released dir:desc'
+		query: '!"Shard" type=Shard type=token order:released dir:desc -is:dfc'
 	},
 	{
 		id: 'munitions',
 		emoji: '💥',
 		nameKey: 'usual_token_munitions',
-		query: '"Munitions" type=Munitions type=token order:released dir:desc'
+		query: '!"Munitions" type=Munitions type=token order:released dir:desc -is:dfc'
 	},
 	{
 		id: 'feather',
 		emoji: '🪶',
 		nameKey: 'usual_token_feather',
-		query: '"Feather" type=Feather type=token order:released dir:desc'
+		query: '!"Feather" type=Feather type=token order:released dir:desc -is:dfc'
 	},
 	{
 		id: 'etherium_cell',
 		emoji: '💠',
 		nameKey: 'usual_token_etherium_cell',
-		query: '"Etherium Cell" type=Etherium type=token order:released dir:desc'
+		query: '!"Etherium Cell" type=Etherium type=token order:released dir:desc -is:dfc'
 	},
 	{
 		id: 'icy_manalith',
 		emoji: '🧊',
 		nameKey: 'usual_token_icy_manalith',
-		query: '"Icy Manalith" type=Manalith type=token order:released dir:desc'
+		query: '!"Icy Manalith" type=Manalith type=token order:released dir:desc -is:dfc'
 	},
 	{
 		id: 'land_mine',
 		emoji: '💣',
 		nameKey: 'usual_token_land_mine',
-		query: '"Land Mine" type=Mine type=token order:released dir:desc'
+		query: '!"Land Mine" type=Mine type=token order:released dir:desc -is:dfc'
 	}
 ] as const;
 

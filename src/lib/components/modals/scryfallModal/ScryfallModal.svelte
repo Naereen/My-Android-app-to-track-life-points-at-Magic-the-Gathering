@@ -53,6 +53,10 @@
 	const inFlightSearches = new Map<string, Promise<ScryfallSearchCacheEntry>>();
 	let lastPrefilledQuery = '';
 
+	$: if (!$scryfallModalData.isOpen) {
+		lastPrefilledQuery = '';
+	}
+
 	$: if (
 		$scryfallModalData.isOpen &&
 		$scryfallModalData.query &&
@@ -89,6 +93,7 @@
 			totalCards = cached.totalCards;
 			searchError = false;
 			isSearching = false;
+			await openDefaultExpandedMode();
 			return;
 		}
 		isSearching = true;
@@ -120,6 +125,7 @@
 			const entry = await request;
 			results = entry.results;
 			totalCards = entry.totalCards;
+			await openDefaultExpandedMode();
 		} catch {
 			searchError = true;
 		} finally {
@@ -135,13 +141,8 @@
 		}
 	}
 
-	async function toggleRulings(card: ScryfallCard) {
-		if (expandedCard === card.id && expandedMode === 'rulings') {
-			expandedCard = null;
-			expandedMode = null;
-			return;
-		}
-		recordAchievementScryfallRulings();
+	async function openRulings(card: ScryfallCard, recordUse = true) {
+		if (recordUse) recordAchievementScryfallRulings();
 		expandedCard = card.id;
 		expandedMode = 'rulings';
 		rulings = [];
@@ -158,6 +159,20 @@
 		} finally {
 			isLoadingExpanded = false;
 		}
+	}
+
+	async function openDefaultExpandedMode() {
+		if ($scryfallModalData.openExpandedMode !== 'rulings' || results.length === 0) return;
+		await openRulings(results[0], false);
+	}
+
+	async function toggleRulings(card: ScryfallCard) {
+		if (expandedCard === card.id && expandedMode === 'rulings') {
+			expandedCard = null;
+			expandedMode = null;
+			return;
+		}
+		await openRulings(card, true);
 	}
 
 	async function togglePrintings(card: ScryfallCard) {

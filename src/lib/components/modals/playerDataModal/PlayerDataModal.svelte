@@ -171,7 +171,11 @@
 	};
 
 	const openUsualTokenSearch = (tokenId: UsualTokenId) => {
-		openScryfallModal(buildUsualTokenScryfallQuery(tokenId), buildUsualTokenScryfallUrl(tokenId));
+		openScryfallModal(
+			buildUsualTokenScryfallQuery(tokenId),
+			buildUsualTokenScryfallUrl(tokenId),
+			'rulings'
+		);
 	};
 
 	/**

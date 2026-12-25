@@ -619,6 +619,15 @@ Nope, I don't plan on doing that!
 
 ---
 
+
+### Glass-breaking CSS effect: TODO: finish that!
+
+The entire look of this "glass-breaking" effect should be improved.
+I'm happy with the semantics of that behavior, how and when it is trigger ; but I'm not satisfied with **how it looks**.
+
+
+----
+
 ## Main directions of development from now on
 
 ### Recommended priorities
