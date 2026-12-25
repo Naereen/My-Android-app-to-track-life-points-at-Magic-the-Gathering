@@ -472,6 +472,7 @@
 <div
 	data-player-id={id}
 	data-player-orientation={orientation}
+	data-tutorial="life-controls"
 	class="relative isolate flex w-full rounded-3xl flex-grow h-6"
 	class:commander-damage-target={commanderDragTargetId === id && commanderDragSourceId !== id}
 	class:player--active={index === $appState.currentTurn &&
@@ -659,6 +660,7 @@
 				>
 					<div class="grow w-1/3 text-center flex justify-center items-center">
 						<button
+							data-tutorial="player-details"
 							on:click={() => openPlayerModal(id)}
 							on:contextmenu|preventDefault
 							draggable="false"

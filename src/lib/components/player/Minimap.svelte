@@ -615,6 +615,7 @@
 	class:deceased-minimap={isMinimapDeceased}
 	style={minimapStyle}
 	data-player-minimap-id={playerIndex + 1}
+	data-tutorial="commander-drag"
 	use:commanderDrag={{
 		sourcePlayerId: playerIndex + 1,
 		threshold: 12,

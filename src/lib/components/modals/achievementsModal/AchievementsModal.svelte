@@ -61,14 +61,14 @@
 	class="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4"
 	role="dialog"
 	aria-modal="true"
-	aria-label={$_('achievements')}
+	aria-label={$_('discovered_achievements')}
 >
 	<div
 		class="flex max-h-[80vh] w-full max-w-md flex-col rounded-2xl bg-gray-900 text-white shadow-2xl"
 	>
 		<div class="flex items-center justify-between border-b border-gray-700 px-5 py-4">
 			<h2 class="text-xl font-bold">
-				🏆 {$_('achievements')} ({$wonAchievements.length}/{achievements.length})
+				🏆 {$_('discovered_achievements')} ({$wonAchievements.length}/{achievements.length})
 			</h2>
 			<button
 				type="button"

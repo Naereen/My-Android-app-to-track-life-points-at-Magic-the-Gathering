@@ -8,6 +8,13 @@
 	$: innerHeight = 0;
 
 	import { onMount } from 'svelte';
+	import { get } from 'svelte/store';
+	import TutorialOverlay from '$lib/components/TutorialOverlay.svelte';
+	import { openTutorial } from '$lib/store/tutorial';
+	import { appState } from '$lib/store/appState';
+	import { gameHistory } from '$lib/store/gameHistory';
+	import { TUTORIAL_VERSION } from '$lib/data/tutorialSteps';
+	import { loadTutorialState, shouldAutoStartTutorial } from '$lib/utils/tutorial';
 
 	/**
 	 * Detects touch-first mobile browsers outside Capacitor native runtime.
@@ -64,6 +71,15 @@
 	};
 
 	onMount(() => {
+		const hasRestoredGame = get(gameHistory).length > 0 || get(appState).turnCount > 0;
+		if (
+			shouldAutoStartTutorial(loadTutorialState(), {
+				hasRestoredGame,
+				currentVersion: TUTORIAL_VERSION
+			})
+		) {
+			openTutorial();
+		}
 		const onPreloadError = () => {
 			try {
 				const reloadKey = 'vite-preload-reload-attempted';
@@ -144,4 +160,5 @@
 	<div class="mx-auto max-w-[1000px] flex justify-center w-full" style="height: {innerHeight}px;">
 		<slot />
 	</div>
+	<TutorialOverlay />
 </div>

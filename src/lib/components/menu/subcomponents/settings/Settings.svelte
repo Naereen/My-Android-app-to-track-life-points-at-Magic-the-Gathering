@@ -51,6 +51,7 @@
 	} from '$lib/store/appSettings';
 	import { globalGameTimer } from '$lib/store/globalGameTimer';
 	import { toggleIsMenuOpen, setRoturierCycleEnabled } from '$lib/store/appState';
+	import { openTutorial } from '$lib/store/tutorial';
 	import CircularButton from '../../../shared/circularButton/CircularButton.svelte';
 	import Arrow from '$lib/assets/icons/Arrow.svelte';
 	import { formatLifeTotalLabel } from '$lib/utils/lifeTotal';
@@ -1207,6 +1208,7 @@
 		}
 	});
 
+	$: fullDocumentationUrl = getDocumentationUrl('en');
 	$: documentationUrl = getDocumentationUrl($appSettings.locale);
 
 	/**
@@ -1309,6 +1311,18 @@
 			</div>
 		{/if}
 
+		<div data-setting-id="achievements" class="px-4 py-0 text-center text-gray-300 space-y-1 mb-2 mt-1">
+			<div class="text-sm">
+				<button
+					data-tutorial="achievements-menu"
+					class="bg-yellow-600 hover:bg-yellow-500 text-white px-6 py-2 rounded-full text-sm font-medium"
+					on:click={openAchievementsModal}
+				>
+					🏆 {$_('achievements')} : {$wonAchievements.length} / {achievements.length}
+				</button>
+			</div>
+		</div>
+
 		<!-- ── Game Configuration ──────────────────────────────────────────── -->
 		<h2
 			data-setting-section="game-config"
@@ -1320,7 +1334,7 @@
 
 		<!-- Player Count -->
 		<div data-setting-id="players" class="px-4 pt-3 pb-2 text-center">
-			<div class="text-base font-semibold text-gray-200 mb-2">{$_('players')}</div>
+			<div class="text-large font-semibold text-gray-200 mb-2">{$_('players')}</div>
 			<div class="grid grid-cols-4 justify-items-center gap-2 mb-2">
 				{#each [1, 2, 3, 4] as playerCount}
 					{#key $appSettings.playerCount}
@@ -1554,7 +1568,7 @@
 
 		<!-- Starting Life Total -->
 		<div data-setting-id="starting-life" class="px-4 pb-3 text-center">
-			<div class="text-base font-semibold text-gray-200 mb-2">{$_('starting_life')}</div>
+			<div class="text-large font-semibold text-gray-200 mb-2">{$_('starting_life')}</div>
 			<div class="flex flex-row justify-center gap-2 flex-wrap mt-1">
 				{#each [20, 25, 30, 40, 'custom'] as lifeTotal}
 					{#key $appSettings.startingLifeTotal}
@@ -1662,17 +1676,6 @@
 		<hr class="border-gray-800 mx-4" />
 
 		<div
-			data-setting-id="fun-messages"
-			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
-		>
-			<span class="text-base font-medium"
-				>🗯️ {$_('fun_messages_enabled') || 'Fun game messages'}</span
-			>
-			<ToggleSwitch checked={$appSettings.funMessagesEnabled} on:change={handleFunMessagesChange} />
-		</div>
-		<hr class="border-gray-800 mx-4" />
-
-		<div
 			data-setting-id="haptics"
 			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
 		>
@@ -1705,17 +1708,6 @@
 				disabled={$appSettings.playerCount !== 2}
 				on:change={handleShowLifeChangeHistoryChange}
 			/>
-		</div>
-
-		<div data-setting-id="achievements" class="px-4 py-3 text-center text-gray-300 space-y-1">
-			<div class="text-sm">
-				<button
-					class="bg-yellow-800 hover:bg-yellow-700 text-white px-6 py-2 rounded-full text-sm font-medium"
-					on:click={openAchievementsModal}
-				>
-					🏆 {$_('achievements')} ({$wonAchievements.length}/{achievements.length})
-				</button>
-			</div>
 		</div>
 
 		<hr class="border-gray-800 mx-4" />
@@ -2069,11 +2061,12 @@
 			data-setting-section="card-search"
 			class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1"
 		>
-			{$_('search_scryfall_title') || 'Search on Internet'}
+			{$_('search_title') || 'Search on Internet'}
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
 		<div data-setting-id="scryfall" class="px-4 py-3">
 			<button
+				data-tutorial="scryfall-search"
 				class="w-full flex items-center gap-3 bg-gray-800 hover:bg-gray-700 text-white rounded-xl px-4 py-3 transition-colors"
 				on:click={() => {
 					toggleIsMenuOpen('');
@@ -2146,6 +2139,7 @@
 		<hr class="border-gray-700 mx-4 mb-1" />
 		<div data-setting-id="sync" class="px-4 py-3">
 			<button
+				data-tutorial="sync-menu"
 				class="w-full flex items-center gap-3 bg-gray-800 hover:bg-gray-700 text-white rounded-xl px-4 py-3 transition-colors"
 				on:click={() => {
 					toggleIsMenuOpen('');
@@ -2186,6 +2180,17 @@
 				ariaLabel={$_('one_player_mode') || 'One player mode'}
 				on:change={handleOnePlayerModeChange}
 			/>
+		</div>
+		<hr class="border-gray-800 mx-4" />
+
+		<div
+			data-setting-id="fun-messages"
+			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+		>
+			<span class="text-base font-medium"
+				>🗯️ {$_('fun_messages_enabled') || 'Fun game messages'}</span
+			>
+			<ToggleSwitch checked={$appSettings.funMessagesEnabled} on:change={handleFunMessagesChange} />
 		</div>
 		<hr class="border-gray-800 mx-4" />
 
@@ -2453,13 +2458,13 @@
 		{#if $appSettings.isStreamMode}
 			<div data-setting-id="stream-config" class="px-4 pb-4">
 				<div class="text-xs text-gray-400 mb-2">
-					{$_('stream_mode_help') || 'Use the local relay URL, e.g. http://192.168.1.113:8787'}
+					{$_('stream_mode_help') || 'Use the local relay URL, e.g. https://192.168.1.113:8787'}
 				</div>
 				<input
 					type="url"
 					value={$appSettings.remoteServerUrl}
 					on:change={handleStreamRemoteServerUrlChange}
-					placeholder={$_('stream_mode_server_url_placeholder') || 'http://192.168.1.113:8787'}
+					placeholder={$_('stream_mode_server_url_placeholder') || 'https://192.168.1.113:8787'}
 					class="w-full bg-gray-700 text-white rounded-lg px-3 py-2 outline-none border border-gray-600 text-sm"
 				/>
 				<div class="text-xs text-gray-500 mt-1">
@@ -2516,6 +2521,10 @@
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
 
+		<div data-setting-id="language-info" class="px-4 pb-2 text-xs text-gray-400">
+			{$_('explain_choose_your_language')}
+		</div>
+
 		<div data-settings-container class="px-4 py-3 grid grid-cols-3 gap-2">
 			{#each languages as lang}
 				<button
@@ -2539,6 +2548,38 @@
 			{$_('i18n_ai_warning')}
 		</div>
 
+		<!-- ── Documentation ──────────────────────────────────────────────── -->
+		<h2
+			data-setting-section="documentation-links"
+			class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1"
+		>
+			{$_('documentation_and_links')}
+		</h2>
+		<hr class="border-gray-700 mx-4 mb-1" />
+		<div data-setting-id="tutorial_replay" class="px-4 pt-4 pb-1 text-center text-gray-300 space-y-1">
+			<div class="text-large text-blue-400 underline">
+				<a href={fullDocumentationUrl} target="_blank" rel="noopener noreferrer">
+					{$_('about_documentation')}
+				</a>
+				<br/>
+				<a href={documentationUrl} target="_blank" rel="noopener noreferrer">
+					{$_('about_localized_documentation')}
+				</a>
+			</div>
+			<button
+				type="button"
+				data-tutorial="replay-tutorial"
+				class="bg-blue-700 hover:bg-blue-600 text-white px-6 py-3 rounded-full text-sm font-medium text-center"
+				on:click={() => {
+					toggleIsMenuOpen('');
+					openTutorial();
+				}}
+			>
+				🎬 {$_('tutorial_replay')}
+			</button>
+		</div>
+		<hr class="border-gray-700 mx-4 mb-1" />
+
 		<!-- ── Reset & About ──────────────────────────────────────────────── -->
 		<h2
 			data-setting-section="about-reset"
@@ -2549,14 +2590,6 @@
 		<hr class="border-gray-700 mx-4 mb-1" />
 
 		<div data-setting-id="about" class="px-4 py-3 text-center text-gray-300 space-y-1">
-			<div class="text-sm">
-				<button
-					class="bg-yellow-800 hover:bg-yellow-700 text-white px-6 py-2 rounded-full text-sm font-medium"
-					on:click={openAchievementsModal}
-				>
-					🏆 {$_('achievements')} ({$wonAchievements.length}/{achievements.length})
-				</button>
-			</div>
 			<div class="text-sm">
 				{$_('about_version')} :
 				<a
@@ -2584,16 +2617,6 @@
 					rel="noreferrer">MIT</a
 				>
 			</div>
-			<div class="text-sm">
-				<a
-					class="text-blue-400 underline text-sm"
-					href={documentationUrl}
-					target="_blank"
-					rel="noreferrer"
-				>
-					{$_('about_documentation')}
-				</a>
-			</div>
 			<div class="text-sm">{$_('about_thanks')}</div>
 			<div class="flex justify-center gap-4 mt-2">
 				<a
@@ -2618,7 +2641,7 @@
 				class="bg-red-900 hover:bg-red-800 text-white px-6 py-2 rounded-full text-sm font-medium"
 				on:click={resetLocalStorage}
 			>
-				{$_('reset_local_storage')}
+				🗑️ {$_('reset_local_storage')}
 			</button>
 		</div>
 	</div>

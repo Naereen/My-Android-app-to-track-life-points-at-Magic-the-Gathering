@@ -694,6 +694,7 @@ export const playCuttingWood = () => {
 };
 
 let punchSoundAudio: HTMLAudioElement | null = null;
+let tutorialCompletionAudio: HTMLAudioElement | null = null;
 
 /** Plays the bundled punch cue at low volume after commander damage is applied. */
 export const playPunchSound = () => {
@@ -713,6 +714,26 @@ export const playPunchSound = () => {
 	}
 
 	void punchSoundAudio.play().catch(() => undefined);
+};
+
+/** Plays the bundled Pokémon completion cue when the onboarding tutorial is finished. */
+export const playTutorialCompletionSound = () => {
+	if (typeof window === 'undefined' || typeof Audio === 'undefined') return;
+	if (!get(appSettings).soundEffectsEnabled) return;
+
+	const baseUrl = import.meta.env.BASE_URL || '/';
+	const src = `${baseUrl.replace(/\/$/, '')}/sounds/Pokemon_Red__1998__Game_Freak__Nintendo__success-big-object-finishing-the-tutorial.mp3`;
+
+	if (!tutorialCompletionAudio) {
+		tutorialCompletionAudio = new Audio(src);
+		tutorialCompletionAudio.volume = 0.2;
+	} else {
+		tutorialCompletionAudio.src = src;
+		tutorialCompletionAudio.currentTime = 0;
+		tutorialCompletionAudio.volume = 0.2;
+	}
+
+	void tutorialCompletionAudio.play().catch(() => undefined);
 };
 
 /**

@@ -322,7 +322,10 @@
 					class="h-10 w-10"><Reset /></button
 				>
 			</div>
-			<div class="flex justify-center items-center flex-shrink-0 px-1">
+			<div
+				class="flex justify-center items-center flex-shrink-0 px-1"
+				data-tutorial="settings-menu"
+			>
 				<CircularButton
 					on:click={() => toggleIsMenuOpen('settings')}
 					number={$appSettings.playerCount}
@@ -332,6 +335,7 @@
 			{#if $appSettings.globalGameTimerEnabled}
 				<div class="flex justify-center items-center flex-shrink-0 px-1">
 					<button
+						data-tutorial="global-timer"
 						type="button"
 						on:click={handleGlobalGameTimerClick}
 						class={`global-game-timer-box ${timerGlowClass}`}
@@ -353,6 +357,7 @@
 			{#if $appSettings.showEmblemMenu}
 				<div class="flex justify-center items-center flex-shrink-0 px-1">
 					<button
+						data-tutorial="emblem-menu"
 						on:click={handleEmblemClick}
 						on:mousedown={startHideEmblemButton}
 						on:mouseup={endMenuButtonHideLongPress}
@@ -467,6 +472,7 @@
 			{#if $appSettings.showGameHistoryMenu}
 				<div class="flex justify-center items-center flex-shrink-0 px-1">
 					<button
+						data-tutorial="history-menu"
 						on:click={handleHistoryClick}
 						on:mousedown={startHideHistoryButton}
 						on:mouseup={endMenuButtonHideLongPress}
@@ -513,6 +519,7 @@
 			{#if $appSettings.showNextPlayerButton}
 				<div class="flex justify-center items-center flex-shrink-0 px-1">
 					<button
+						data-tutorial="turn-counter"
 						on:mousedown={handleTurnDown}
 						on:mouseup={handleTurnUp}
 						on:mouseleave={handleTurnUp}

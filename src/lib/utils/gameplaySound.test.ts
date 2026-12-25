@@ -184,6 +184,22 @@ describe('roturier recolte step sound', () => {
 	});
 });
 
+describe('tutorial completion sound', () => {
+	it('plays the bundled success MP3 at 20 percent volume when the tutorial concludes', () => {
+		const source = readFileSync(resolve(process.cwd(), 'src/lib/utils/gameplaySound.ts'), 'utf-8');
+		const overlaySource = readFileSync(
+			resolve(process.cwd(), 'src/lib/components/TutorialOverlay.svelte'),
+			'utf-8'
+		);
+
+		expect(source).toContain(
+			'Pokemon_Red__1998__Game_Freak__Nintendo__success-big-object-finishing-the-tutorial.mp3'
+		);
+		expect(source).toContain('tutorialCompletionAudio.volume = 0.2');
+		expect(overlaySource).toContain('playTutorialCompletionSound()');
+	});
+});
+
 describe('commander damage punch sound', () => {
 	it('plays the bundled punch MP3 at 10 percent volume after positive damage', () => {
 		const source = readFileSync(resolve(process.cwd(), 'src/lib/utils/gameplaySound.ts'), 'utf-8');

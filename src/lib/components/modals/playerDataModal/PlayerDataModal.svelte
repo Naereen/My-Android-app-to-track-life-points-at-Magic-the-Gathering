@@ -1330,6 +1330,7 @@
 						#{$playerModalData.playerId}
 					</span> -->
 					<input
+						data-tutorial="scryfall-search"
 						type="text"
 						class="beleren py-2 px-2 rounded-lg outline outline-1 outline-black text-black font-semibold bg-[#f1f6fe]"
 						bind:value={$players[$playerModalData.playerId - 1].playerName}
@@ -1358,7 +1359,11 @@
 					class:mt-1={editingCommanderFrom !== null && mode === 'commander'}
 					class:mt-2={!(editingCommanderFrom !== null && mode === 'commander')}
 				>
-					<div class="w-full flex justify-center gap-1 mb-0" role="tablist">
+					<div
+						class="w-full flex justify-center gap-1 mb-0"
+						role="tablist"
+						data-tutorial="player-data-tabs"
+					>
 						<button
 							class="px-1 py-1 rounded-full border"
 							type="button"
