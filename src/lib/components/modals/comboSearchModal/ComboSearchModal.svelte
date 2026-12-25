@@ -2,6 +2,7 @@
 	import { onDestroy, onMount } from 'svelte';
 	import { _ } from 'svelte-i18n';
 	import { closeComboSearchModal, comboSearchModalData } from '$lib/store/modal';
+	import { optimize } from '$lib/utils';
 	import {
 		buildCommanderSpellbookSearchUrl,
 		ComboSearchCache,
@@ -13,6 +14,14 @@
 	const provider = new CommanderSpellbookProvider();
 	const cache = new ComboSearchCache();
 	const colorOptions = ['W', 'U', 'B', 'R', 'G', 'C'];
+	const manaSymbolImages: Record<string, string> = {
+		W: 'white-mana-symbol.webp',
+		U: 'blue-mana-symbol.webp',
+		B: 'black-mana-symbol.webp',
+		R: 'red-mana-symbol.webp',
+		G: 'green-mana-symbol.webp',
+		C: 'waste-mana-symbol.webp'
+	};
 
 	let query = '';
 	let selectedColors: string[] = [];
@@ -24,7 +33,7 @@
 	let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 	let activeController: AbortController | null = null;
 
-	const examples = ["Marwyn", "Kiki-Jiki", "Painter's Servant", "Demonic Consultation"];
+	const examples = ['Marwyn', 'Kiki-Jiki', "Painter's Servant", 'Demonic Consultation'];
 
 	function handleKeydown(event: KeyboardEvent) {
 		if (event.key === 'Escape') closeComboSearchModal();
@@ -185,7 +194,7 @@
 				>
 					{#each colorOptions as color}
 						<button
-							class="flex h-9 w-9 items-center justify-center rounded-full border text-sm font-bold transition-colors"
+							class="flex h-10 w-10 items-center justify-center rounded-full border transition-colors"
 							class:border-violet-400={selectedColors.includes(color)}
 							class:bg-violet-700={selectedColors.includes(color)}
 							class:border-gray-600={!selectedColors.includes(color)}
@@ -194,7 +203,12 @@
 							aria-pressed={selectedColors.includes(color)}
 							title={$_(`combo_color_${color.toLowerCase()}`) || color}
 						>
-							{color}
+							<img
+								src={optimize(manaSymbolImages[color])}
+								alt={$_(`combo_color_${color.toLowerCase()}`) || color}
+								class="h-7 w-7"
+								draggable="false"
+							/>
 						</button>
 					{/each}
 				</div>
