@@ -1,5 +1,10 @@
 import { get, writable } from 'svelte/store';
 import { persist } from './persist';
+import {
+	DUNGEON_ROOM_ZONES,
+	OFFICIAL_FOUR_DUNGEONS,
+	type OfficialFourDungeonId
+} from '$lib/data/dungeonZones';
 
 export type AchievementId =
 	| 'first_blood'
@@ -34,6 +39,10 @@ export type AchievementId =
 	| 'emblem_modal'
 	| 'dungeon_modal'
 	| 'dungeon_meeple_move'
+	| 'dungeon_first_start'
+	| 'dungeon_first_finish'
+	| 'dungeon_explore_all_four'
+	| 'dungeon_finish_all_four'
 	| 'scryfall_search'
 	| 'scryfall_rulings'
 	| 'scryfall_editions'
@@ -250,6 +259,30 @@ export const achievements: AchievementDefinition[] = [
 		icon: '♟️',
 		titleKey: 'achievement_dungeon_meeple_move_title',
 		descriptionKey: 'achievement_dungeon_meeple_move_description'
+	},
+	{
+		id: 'dungeon_first_start',
+		icon: '🗺️',
+		titleKey: 'achievement_dungeon_first_start_title',
+		descriptionKey: 'achievement_dungeon_first_start_description'
+	},
+	{
+		id: 'dungeon_first_finish',
+		icon: '🏁',
+		titleKey: 'achievement_dungeon_first_finish_title',
+		descriptionKey: 'achievement_dungeon_first_finish_description'
+	},
+	{
+		id: 'dungeon_explore_all_four',
+		icon: '🧭',
+		titleKey: 'achievement_dungeon_explore_all_four_title',
+		descriptionKey: 'achievement_dungeon_explore_all_four_description'
+	},
+	{
+		id: 'dungeon_finish_all_four',
+		icon: '🏆',
+		titleKey: 'achievement_dungeon_finish_all_four_title',
+		descriptionKey: 'achievement_dungeon_finish_all_four_description'
 	},
 	{
 		id: 'scryfall_search',
@@ -634,6 +667,63 @@ export const recordAchievementEmblem = (isDungeon: boolean) => {
 export const recordAchievementDungeon = () => unlockAchievement('dungeon_modal');
 export const recordAchievementDungeonMeepleMove = (positionChanged: boolean) => {
 	if (positionChanged) unlockAchievement('dungeon_meeple_move');
+};
+
+export const getDungeonExploredProgress = (): readonly OfficialFourDungeonId[] => {
+	const progress = get(achievementProgress);
+	const explored = getStringArray(progress, 'dungeonExploredDungeons');
+	const officialSet = new Set<string>(OFFICIAL_FOUR_DUNGEONS);
+	return explored
+		.filter((dungeonId): dungeonId is OfficialFourDungeonId => officialSet.has(dungeonId))
+		.filter((dungeonId, index, all) => all.indexOf(dungeonId) === index);
+};
+
+export const getDungeonFinishedProgress = (): readonly OfficialFourDungeonId[] => {
+	const progress = get(achievementProgress);
+	const finished = getStringArray(progress, 'dungeonFinishedDungeons');
+	const officialSet = new Set<string>(OFFICIAL_FOUR_DUNGEONS);
+	return finished
+		.filter((dungeonId): dungeonId is OfficialFourDungeonId => officialSet.has(dungeonId))
+		.filter((dungeonId, index, all) => all.indexOf(dungeonId) === index);
+};
+
+export const recordAchievementDungeonRoomVisit = (
+	dungeonId: string | null | undefined,
+	roomId: string | null | undefined
+): void => {
+	if (!dungeonId || !roomId) return;
+	if (!OFFICIAL_FOUR_DUNGEONS.includes(dungeonId as OfficialFourDungeonId)) return;
+	const room = DUNGEON_ROOM_ZONES[dungeonId]?.find((candidate) => candidate.id === roomId);
+	if (!room || room.isWaitingRoom) return;
+
+	achievementProgress.update((progress) => {
+		const officialSet = new Set<string>(OFFICIAL_FOUR_DUNGEONS);
+		const explored = new Set(
+			getStringArray(progress, 'dungeonExploredDungeons').filter((value) => officialSet.has(value))
+		);
+		const finished = new Set(
+			getStringArray(progress, 'dungeonFinishedDungeons').filter((value) => officialSet.has(value))
+		);
+
+		explored.add(dungeonId);
+		if (room.isFinal) finished.add(dungeonId);
+
+		const next = {
+			...progress,
+			dungeonExploredDungeons: [...explored],
+			dungeonFinishedDungeons: [...finished]
+		};
+
+		unlockAchievement('dungeon_first_start');
+		if (room.isFinal) unlockAchievement('dungeon_first_finish');
+		if (explored.size >= OFFICIAL_FOUR_DUNGEONS.length) {
+			unlockAchievement('dungeon_explore_all_four');
+		}
+		if (finished.size >= OFFICIAL_FOUR_DUNGEONS.length) {
+			unlockAchievement('dungeon_finish_all_four');
+		}
+		return next;
+	});
 };
 
 export const recordAchievementScryfallSearch = () => {

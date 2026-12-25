@@ -53,7 +53,11 @@ import {
 	recordAchievementArchenemyScheme,
 	recordAchievementManaCounterOpen,
 	recordAchievementRedMana,
-	recordAchievementStormCounter
+	recordAchievementStormCounter,
+	recordAchievementDungeonRoomVisit,
+	getDungeonExploredProgress,
+	getDungeonFinishedProgress,
+	achievementProgress
 } from './achievements';
 
 describe('Achievements modal reactivity', () => {
@@ -117,6 +121,71 @@ describe('achievements', () => {
 
 	afterEach(() => {
 		vi.useRealTimers();
+	});
+
+	it('does not explore or start from the waiting room', () => {
+		recordAchievementDungeonRoomVisit('undercity', 'waiting-room');
+		recordAchievementDungeonRoomVisit('baldurs-gate-wilderness', 'unknown');
+
+		expect(get(wonAchievements)).not.toContain('dungeon_first_start');
+		expect(getDungeonExploredProgress()).toEqual([]);
+		expect(getDungeonFinishedProgress()).toEqual([]);
+	});
+
+	it('records first exploration and direct jumps to final rooms', () => {
+		recordAchievementDungeonRoomVisit('undercity', 'secret-entrance');
+
+		expect(get(wonAchievements)).toContain('dungeon_first_start');
+		expect(getDungeonExploredProgress()).toEqual(['undercity']);
+
+		recordAchievementDungeonRoomVisit('tomb-of-annihilation', 'cradle-of-the-death-god');
+
+		expect(getDungeonExploredProgress()).toContain('tomb-of-annihilation');
+		expect(getDungeonFinishedProgress()).toEqual(['tomb-of-annihilation']);
+		expect(get(wonAchievements)).toContain('dungeon_first_finish');
+	});
+
+	it('deduplicates repeated dungeon visits and finishes', () => {
+		recordAchievementDungeonRoomVisit('undercity', 'secret-entrance');
+		recordAchievementDungeonRoomVisit('undercity', 'secret-entrance');
+		recordAchievementDungeonRoomVisit('undercity', 'throne-of-the-dead-three');
+		recordAchievementDungeonRoomVisit('undercity', 'throne-of-the-dead-three');
+
+		expect(getDungeonExploredProgress()).toEqual(['undercity']);
+		expect(getDungeonFinishedProgress()).toEqual(['undercity']);
+		expect(get(wonAchievements).filter((id) => id === 'dungeon_first_start')).toHaveLength(1);
+		expect(get(wonAchievements).filter((id) => id === 'dungeon_first_finish')).toHaveLength(1);
+	});
+
+	it('unlocks explore-all and finish-all for the four distinct official dungeons', () => {
+		recordAchievementDungeonRoomVisit('undercity', 'secret-entrance');
+		recordAchievementDungeonRoomVisit('tomb-of-annihilation', 'trapped-entry');
+		recordAchievementDungeonRoomVisit('lost-mine-of-phandelver', 'cave-entrance');
+		recordAchievementDungeonRoomVisit('dungeon-of-the-mad-mage', 'yawning-portal');
+
+		expect(get(wonAchievements)).toContain('dungeon_explore_all_four');
+		expect(getDungeonExploredProgress()).toHaveLength(4);
+
+		recordAchievementDungeonRoomVisit('undercity', 'throne-of-the-dead-three');
+		recordAchievementDungeonRoomVisit('tomb-of-annihilation', 'cradle-of-the-death-god');
+		recordAchievementDungeonRoomVisit('lost-mine-of-phandelver', 'temple-of-dumathoin');
+		recordAchievementDungeonRoomVisit('dungeon-of-the-mad-mage', 'mad-wizards-lair');
+
+		expect(get(wonAchievements)).toContain('dungeon_finish_all_four');
+		expect(getDungeonFinishedProgress()).toHaveLength(4);
+	});
+
+	it('falls back safely for malformed dungeon progress and preserves reset progress', () => {
+		achievementProgress.set({
+			dungeonExploredDungeons: null,
+			dungeonFinishedDungeons: 'malformed'
+		});
+		recordAchievementDungeonRoomVisit('undercity', 'forge');
+		resetAchievement('dungeon_first_start');
+		recordAchievementDungeonRoomVisit('undercity', 'arena');
+
+		expect(getDungeonExploredProgress()).toEqual(['undercity']);
+		expect(getDungeonFinishedProgress()).toEqual([]);
 	});
 
 	it('unlocks mana and storm counter achievements at their thresholds', () => {

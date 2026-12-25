@@ -147,8 +147,14 @@ describe('Dungeon room hybrid overlay', () => {
 		expect(modalSource).toContain('y: waitingRoom.anchorYPct / 100');
 		expect(modalSource).toContain('dungeonResetActive = true');
 		expect(modalSource).toContain('dungeonResetActive = false');
-		expect(modalSource).toContain('occupantCount === 1');
 		expect(modalSource).toContain('dungeonRoomActiveColors');
 		expect(modalSource).toContain('occupants.length === 1');
+		expect(modalSource).toContain('recomputeDungeonRoomActiveColors');
+	});
+
+	it('records dungeon exploration and completion from drag and room-tap moves', () => {
+		expect(modalSource).toContain('recordAchievementDungeonRoomVisit');
+		expect(modalSource).toContain('nearestRoom?.id');
+		expect(modalSource).toContain('recordAchievementDungeonRoomVisit(selectedDungeonSlug, roomId)');
 	});
 });

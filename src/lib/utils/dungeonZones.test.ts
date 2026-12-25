@@ -74,6 +74,16 @@ describe('dungeon room lookups and snapping', () => {
 
 	it('returns only valid reachable next rooms', () => {
 		expect(getReachableNextRooms('undercity', 'secret-entrance')).toEqual(['forge', 'lost-well']);
+		expect(getReachableNextRooms('undercity', 'waiting-room')).toEqual(['secret-entrance']);
+		expect(getReachableNextRooms('tomb-of-annihilation', 'waiting-room')).toEqual([
+			'trapped-entry'
+		]);
+		expect(getReachableNextRooms('lost-mine-of-phandelver', 'waiting-room')).toEqual([
+			'cave-entrance'
+		]);
+		expect(getReachableNextRooms('dungeon-of-the-mad-mage', 'waiting-room')).toEqual([
+			'yawning-portal'
+		]);
 		expect(getReachableNextRooms('undercity', 'throne-of-the-dead-three')).toEqual([]);
 		expect(getReachableNextRooms('unknown', 'secret-entrance')).toEqual([]);
 		expect(getReachableNextRooms('undercity', 'unknown')).toEqual([]);

@@ -13,6 +13,15 @@ export interface DungeonRoomZone {
 	isWaitingRoom?: boolean;
 }
 
+export const OFFICIAL_FOUR_DUNGEONS = [
+	'undercity',
+	'tomb-of-annihilation',
+	'lost-mine-of-phandelver',
+	'dungeon-of-the-mad-mage'
+] as const;
+
+export type OfficialFourDungeonId = (typeof OFFICIAL_FOUR_DUNGEONS)[number];
+
 export const DUNGEON_ROOM_ZONES: Record<string, DungeonRoomZone[]> = {
 	undercity: [
 		{

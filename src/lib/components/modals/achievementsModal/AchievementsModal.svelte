@@ -4,6 +4,9 @@
 		achievements,
 		wonAchievements,
 		achievementUnlockDates,
+		achievementProgress,
+		getDungeonExploredProgress,
+		getDungeonFinishedProgress,
 		resetAchievement,
 		type AchievementDefinition
 	} from '$lib/store/achievements';
@@ -26,6 +29,23 @@
 			hour: '2-digit',
 			minute: '2-digit'
 		}).format(date);
+	};
+
+	const getDungeonProgressLabel = (achievement: AchievementDefinition): string => {
+		void $achievementProgress;
+		if (achievement.id === 'dungeon_explore_all_four') {
+			return String($_('achievement_dungeon_explore_progress')).replace(
+				'{count}',
+				String(getDungeonExploredProgress().length)
+			);
+		}
+		if (achievement.id === 'dungeon_finish_all_four') {
+			return String($_('achievement_dungeon_finish_progress')).replace(
+				'{count}',
+				String(getDungeonFinishedProgress().length)
+			);
+		}
+		return '';
 	};
 
 	const resetOneAchievement = async (achievement: AchievementDefinition) => {
@@ -77,6 +97,11 @@
 							<div>
 								<div class="font-bold text-yellow-300">{$_(achievement.titleKey)}</div>
 								<div class="text-sm text-gray-300">{$_(achievement.descriptionKey)}</div>
+								{#if getDungeonProgressLabel(achievement)}
+									<div class="mt-1 text-xs font-semibold text-cyan-300">
+										{getDungeonProgressLabel(achievement)}
+									</div>
+								{/if}
 								{#if formatUnlockDate(achievement)}
 									<div class="mt-1 text-xs text-gray-400">
 										{$_('achievement_obtained')}: {formatUnlockDate(achievement)}

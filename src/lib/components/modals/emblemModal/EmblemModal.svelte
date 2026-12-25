@@ -18,7 +18,10 @@
 	import { playGameplaySound } from '$lib/utils/gameplaySound';
 	import { vibrate } from '$lib/utils/haptics';
 	import { _ } from 'svelte-i18n';
-	import { recordAchievementDungeonMeepleMove } from '$lib/store/achievements';
+	import {
+		recordAchievementDungeonMeepleMove,
+		recordAchievementDungeonRoomVisit
+	} from '$lib/store/achievements';
 	import { DUNGEON_ROOM_ZONES } from '$lib/data/dungeonZones';
 	import {
 		computePawnOffsets,
@@ -116,7 +119,7 @@
 			? (activePlayers.find((player) => player.id === $emblemTargetPlayerId) ?? activePlayer)
 			: activePlayer;
 	$: dungeonActiveRoomId =
-		!dungeonResetActive && dungeonSelectedPlayer && selectedDungeonSlug
+		!dungeonResetActive && dungeonSelectedPlayer && selectedDungeonSlug && selectedDungeonMeeples
 			? (() => {
 					const candidateRoomId = getMeepleRoomId(
 						dungeonSelectedPlayer.id,
@@ -126,11 +129,8 @@
 					const candidateRoom = DUNGEON_ROOM_ZONES[selectedDungeonSlug]?.find(
 						(room) => room.id === candidateRoomId
 					);
-					if (!candidateRoom || candidateRoom.isWaitingRoom) return null;
-					const occupantCount = activePlayers.filter(
-						(player, index) => getMeepleRoomId(player.id, index) === candidateRoomId
-					).length;
-					return occupantCount === 1 ? candidateRoomId : null;
+					if (!candidateRoom) return null;
+					return candidateRoomId;
 				})()
 			: null;
 	$: dungeonReachableRoomIds =
@@ -298,6 +298,7 @@
 		const playerIndex = activePlayers.findIndex((player) => player.id === playerId);
 		if (playerIndex < 0) return;
 		dungeonResetActive = false;
+		recomputeDungeonRoomActiveColors();
 		emblemTargetPlayerId.set(playerId);
 
 		const startPosition = getMeeplePosition(playerId, playerIndex);
@@ -344,6 +345,7 @@
 			};
 		});
 		if (!waitingRoom) selectedDungeonMeeples = {};
+		recomputeDungeonRoomActiveColors();
 		recomputeDungeonMarkerPositions();
 		forceDungeonMeeplesRedraw(selectedDungeonId);
 		activeDungeonDragPlayerId = null;
@@ -439,6 +441,7 @@
 			...selectedDungeonMeeples,
 			[playerId]: snappedPosition
 		};
+		recomputeDungeonRoomActiveColors();
 		recomputeDungeonMarkerPositions();
 		forceDungeonMeeplesRedraw(selectedDungeonId);
 
@@ -450,6 +453,7 @@
 
 		if (positionChanged) {
 			recordAchievementDungeonMeepleMove(true);
+			recordAchievementDungeonRoomVisit(selectedDungeonSlug, nearestRoom?.id ?? null);
 			vibrate(20);
 			playGameplaySound('dungeonMove');
 		}
@@ -533,10 +537,12 @@
 				roomId
 			}
 		};
+		recomputeDungeonRoomActiveColors();
 		recomputeDungeonMarkerPositions();
 		forceDungeonMeeplesRedraw(selectedDungeonId);
 		if (positionChanged) {
 			recordAchievementDungeonMeepleMove(true);
+			recordAchievementDungeonRoomVisit(selectedDungeonSlug, roomId);
 			vibrate(20);
 			playGameplaySound('dungeonMove');
 		}
@@ -561,30 +567,36 @@
 		return paletteColor;
 	};
 
-	$: dungeonRoomActiveColors =
-		!dungeonResetActive && selectedDungeonSlug && selectedDungeonMeeples
-			? activePlayers.reduce(
-					(colors, player, playerIndex) => {
-						const roomId = getMeepleRoomId(player.id, playerIndex);
-						if (!roomId) return colors;
-						const room = DUNGEON_ROOM_ZONES[selectedDungeonSlug]?.find(
-							(candidate) => candidate.id === roomId
-						);
-						if (!room || room.isWaitingRoom) return colors;
-						const occupants = activePlayers.filter(
-							(candidate, candidateIndex) =>
-								getMeepleRoomId(candidate.id, candidateIndex) === roomId
-						);
-						if (occupants.length === 1) {
-							colors[roomId] = getMarkerColor(player.color, playerIndex);
-						} else {
-							delete colors[roomId];
-						}
-						return colors;
-					},
-					{} as Record<string, string>
-				)
-			: {};
+	const recomputeDungeonRoomActiveColors = () => {
+		if (dungeonResetActive || !selectedDungeonSlug) {
+			dungeonRoomActiveColors = {};
+			return;
+		}
+		dungeonRoomActiveColors = activePlayers.reduce(
+			(colors, player, playerIndex) => {
+				const roomId = getMeepleRoomId(player.id, playerIndex);
+				if (!roomId) return colors;
+				const room = DUNGEON_ROOM_ZONES[selectedDungeonSlug]?.find(
+					(candidate) => candidate.id === roomId
+				);
+				if (!room || room.isWaitingRoom) return colors;
+				const occupants = activePlayers.filter(
+					(candidate, candidateIndex) => getMeepleRoomId(candidate.id, candidateIndex) === roomId
+				);
+				if (occupants.length === 1) {
+					colors[roomId] = getMarkerColor(player.color, playerIndex);
+				} else {
+					delete colors[roomId];
+				}
+				return colors;
+			},
+			{} as Record<string, string>
+		);
+	};
+
+	$: if (selectedDungeonSlug && selectedDungeonMeeples && $emblemState) {
+		recomputeDungeonRoomActiveColors();
+	}
 
 	const swallowClick = () => undefined;
 
