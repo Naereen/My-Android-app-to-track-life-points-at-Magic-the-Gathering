@@ -130,6 +130,31 @@ const createServer = () => {
 			return;
 		}
 
+		if (method === 'GET' && url.startsWith('/api/commander-spellbook/')) {
+			const upstreamUrl = new URL(
+				url.replace(/^\/api\/commander-spellbook/, ''),
+				'https://backend.commanderspellbook.com'
+			);
+			fetch(upstreamUrl, {
+				headers: { Accept: 'application/json' },
+				signal: AbortSignal.timeout(10000)
+			})
+				.then(async (upstreamResponse) => {
+					const body = await upstreamResponse.text();
+					setCorsHeaders(res);
+					res.writeHead(upstreamResponse.status, {
+						'Content-Type': upstreamResponse.headers.get('content-type') || 'application/json'
+					});
+					res.end(body);
+				})
+				.catch(() => {
+					setCorsHeaders(res);
+					res.writeHead(502, { 'Content-Type': 'application/json' });
+					res.end(JSON.stringify({ error: 'Commander Spellbook upstream unavailable' }));
+				});
+			return;
+		}
+
 		if (method === 'GET' && url.startsWith('/api/stream')) {
 			setCorsHeaders(res);
 			res.writeHead(200, {

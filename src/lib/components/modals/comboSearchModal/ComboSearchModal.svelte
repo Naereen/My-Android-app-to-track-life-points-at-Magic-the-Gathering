@@ -2,6 +2,7 @@
 	import { onDestroy, onMount } from 'svelte';
 	import { _ } from 'svelte-i18n';
 	import { closeComboSearchModal, comboSearchModalData } from '$lib/store/modal';
+	import { appSettings } from '$lib/store/appSettings';
 	import { optimize } from '$lib/utils';
 	import {
 		buildCommanderSpellbookSearchUrl,
@@ -77,6 +78,19 @@
 		debounceTimer = setTimeout(() => doSearch(), 350);
 	}
 
+	function getRelayProxyBasePath(): string | undefined {
+		if (!$appSettings.isStreamMode) return undefined;
+		const rawUrl = $appSettings.remoteServerUrl.trim();
+		if (!rawUrl) return undefined;
+		try {
+			const url = new URL(rawUrl);
+			if (url.protocol !== 'http:' && url.protocol !== 'https:') return undefined;
+			return `${rawUrl.replace(/\/+$/, '')}/api/commander-spellbook`;
+		} catch {
+			return undefined;
+		}
+	}
+
 	async function doSearch() {
 		const trimmed = query.trim();
 		if (!trimmed) {
@@ -101,7 +115,8 @@
 		try {
 			const response = await provider.search(trimmed, {
 				colors: selectedColors,
-				signal: controller.signal
+				signal: controller.signal,
+				basePath: getRelayProxyBasePath()
 			});
 			if (controller !== activeController) return;
 			results = response.items;

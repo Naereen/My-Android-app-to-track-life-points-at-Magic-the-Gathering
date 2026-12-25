@@ -154,11 +154,6 @@
 				return `rotate(90deg) scale(${scaleFactor})`;
 			}
 		}
-		if (!fromPlayerHorizontal && playerOrientation === 'down') {
-			if (minimapOrientation === 'up' || minimapOrientation === 'down') {
-				return `rotate(-90deg) scale(${scaleFactor})`;
-			}
-		}
 		return 'rotate(0deg)';
 	};
 

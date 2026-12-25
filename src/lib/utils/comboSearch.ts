@@ -33,6 +33,7 @@ export type ComboSearchOptions = {
 	cursor?: string | null;
 	signal?: AbortSignal;
 	timeoutMs?: number;
+	basePath?: string;
 };
 
 export interface ComboProvider {
@@ -96,6 +97,11 @@ export const buildCommanderSpellbookSearchUrl = (query: string, colors: string[]
 	const searchQuery = buildCommanderSpellbookQuery(query, colors);
 	return `https://commanderspellbook.com/search/?q=${encodeURIComponent(searchQuery)}`;
 };
+
+export const getCommanderSpellbookBasePath = (dev: boolean, hostname: string): string =>
+	dev && hostname.length > 0 && !['localhost', '127.0.0.1', '::1'].includes(hostname)
+		? '/api/commander-spellbook'
+		: 'https://backend.commanderspellbook.com';
 
 const extractStringList = (value: unknown): string[] => {
 	if (!Array.isArray(value)) return [];
@@ -209,6 +215,9 @@ export class CommanderSpellbookProvider implements ComboProvider {
 
 		try {
 			let fetchApi: FetchAPI | undefined;
+			const hostname = typeof window !== 'undefined' ? window.location.hostname : '';
+			const basePath =
+				options.basePath?.trim() || getCommanderSpellbookBasePath(import.meta.env.DEV, hostname);
 			if (Capacitor.isNativePlatform()) {
 				fetchApi = async (input, init) => {
 					const response = await CapacitorHttp.request({
@@ -230,7 +239,9 @@ export class CommanderSpellbookProvider implements ComboProvider {
 
 			const variants = new VariantsApi(
 				new Configuration({
-					basePath: 'https://backend.commanderspellbook.com',
+					basePath: Capacitor.isNativePlatform()
+						? 'https://backend.commanderspellbook.com'
+						: basePath,
 					headers: { Accept: 'application/json' },
 					...(fetchApi ? { fetchApi } : {})
 				})

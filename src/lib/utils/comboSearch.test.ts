@@ -7,6 +7,7 @@ import {
 	ComboSearchCache,
 	ComboSearchError,
 	CommanderSpellbookProvider,
+	getCommanderSpellbookBasePath,
 	normalizeComboColors,
 	normalizeComboQuery,
 	parseCommanderSpellbookResponse
@@ -47,6 +48,16 @@ describe('Commander Spellbook combo search', () => {
 		);
 		expect(buildCommanderSpellbookSearchUrl('Kiki Jiki', ['R', 'G'])).toContain(
 			encodeURIComponent('kiki jiki ci:rg')
+		);
+	});
+
+	it('uses the Vite proxy for LAN/PWA development origins', () => {
+		expect(getCommanderSpellbookBasePath(true, '192.168.1.25')).toBe('/api/commander-spellbook');
+		expect(getCommanderSpellbookBasePath(true, 'localhost')).toBe(
+			'https://backend.commanderspellbook.com'
+		);
+		expect(getCommanderSpellbookBasePath(false, '192.168.1.25')).toBe(
+			'https://backend.commanderspellbook.com'
 		);
 	});
 
@@ -168,6 +179,16 @@ describe('Commander Spellbook combo search', () => {
 		await new CommanderSpellbookProvider().search('Kiki Jiki', { colors: ['R', 'G'] });
 		const requestedUrl = new URL(fetchMock.mock.calls[0][0]);
 		expect(requestedUrl.searchParams.get('q')).toBe('kiki jiki ci:rg');
+	});
+
+	it('supports a configured relay base path', async () => {
+		const fetchMock = vi.fn(async (_url: string) => okJson({ count: 0, next: null, results: [] }));
+		vi.stubGlobal('fetch', fetchMock);
+		await new CommanderSpellbookProvider().search('Kiki Jiki', {
+			basePath: 'https://relay.example/api/commander-spellbook'
+		});
+		const requestedUrl = fetchMock.mock.calls[0][0];
+		expect(requestedUrl).toContain('https://relay.example/api/commander-spellbook/variants/');
 	});
 
 	it('uses native HTTP on Android instead of browser CORS fetch', async () => {

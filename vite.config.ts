@@ -105,7 +105,14 @@ export default defineConfig({
 	},
 	server: {
 		// port: 5173,
-		host: true
+		host: true,
+		proxy: {
+			'/api/commander-spellbook': {
+				target: 'https://backend.commanderspellbook.com',
+				changeOrigin: true,
+				rewrite: (path) => path.replace(/^\/api\/commander-spellbook/, '')
+			}
+		}
 		// allowedHosts: true // Autorise l'accès depuis n'importe quel hôte/IP du réseau local
 	},
 	define: {
