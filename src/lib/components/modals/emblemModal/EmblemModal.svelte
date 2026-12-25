@@ -27,6 +27,7 @@
 		computePawnOffsets,
 		findNearestRoom,
 		getReachableNextRooms,
+		isRoomMoveAllowed,
 		getDungeonSlugFromEmblem,
 		migrateLegacyDungeonPosition
 	} from '$lib/utils/dungeonZones';
@@ -387,8 +388,22 @@
 		const normalized = getNormalizedBoardPosition(adjusted.x, adjusted.y);
 		if (!normalized) return;
 		activeDungeonDragPosition = normalized;
+		const nearestRoom = findNearestRoom(
+			selectedDungeonSlug,
+			normalized.x * 100,
+			normalized.y * 100
+		);
+		const playerIndex = activePlayers.findIndex(
+			(player) => player.id === activeDungeonDragPlayerId
+		);
+		const currentRoomId =
+			activeDungeonDragPlayerId !== null && playerIndex >= 0
+				? getMeepleRoomId(activeDungeonDragPlayerId, playerIndex)
+				: null;
 		hoveredDungeonRoomId =
-			findNearestRoom(selectedDungeonSlug, normalized.x * 100, normalized.y * 100)?.id ?? null;
+			nearestRoom && isRoomMoveAllowed(selectedDungeonSlug, currentRoomId, nearestRoom.id)
+				? nearestRoom.id
+				: null;
 	};
 
 	/**
@@ -412,29 +427,45 @@
 		}
 
 		const previous = activeDungeonDragStartPosition;
-		const positionChanged =
-			!previous ||
-			Math.abs(previous.x - normalized.x) > 0.002 ||
-			Math.abs(previous.y - normalized.y) > 0.002;
-
 		const nearestRoom = findNearestRoom(
 			selectedDungeonSlug,
 			normalized.x * 100,
 			normalized.y * 100
 		);
-		const snappedPosition = nearestRoom
-			? {
-					x: Math.min(
-						(nearestRoom.xPct + nearestRoom.widthPct) / 100,
-						Math.max(nearestRoom.xPct / 100, normalized.x)
-					),
-					y: Math.min(
-						(nearestRoom.yPct + nearestRoom.heightPct) / 100,
-						Math.max(nearestRoom.yPct / 100, normalized.y)
-					),
-					roomId: nearestRoom.id
-				}
-			: normalized;
+		const playerIndex = activePlayers.findIndex((player) => player.id === playerId);
+		const currentRoomId = playerIndex >= 0 ? getMeepleRoomId(playerId, playerIndex) : null;
+		const moveAllowed =
+			!!nearestRoom && isRoomMoveAllowed(selectedDungeonSlug, currentRoomId, nearestRoom.id);
+		const waitingRoom =
+			selectedDungeonSlug &&
+			DUNGEON_ROOM_ZONES[selectedDungeonSlug]?.find((room) => room.isWaitingRoom);
+		const blockedWaitingPosition =
+			waitingRoom && currentRoomId === 'waiting-room'
+				? {
+						x: activeDungeonDragStartPosition?.x ?? waitingRoom.anchorXPct / 100,
+						y: waitingRoom.anchorYPct / 100,
+						roomId: waitingRoom.id
+					}
+				: normalized;
+		const snappedPosition: DungeonMeeplePosition =
+			nearestRoom && moveAllowed
+				? {
+						x: Math.min(
+							(nearestRoom.xPct + nearestRoom.widthPct) / 100,
+							Math.max(nearestRoom.xPct / 100, normalized.x)
+						),
+						y: Math.min(
+							(nearestRoom.yPct + nearestRoom.heightPct) / 100,
+							Math.max(nearestRoom.yPct / 100, normalized.y)
+						),
+						roomId: nearestRoom.id
+					}
+				: blockedWaitingPosition;
+		const positionChanged =
+			!previous ||
+			Math.abs(previous.x - snappedPosition.x) > 0.002 ||
+			Math.abs(previous.y - snappedPosition.y) > 0.002 ||
+			previous.roomId !== snappedPosition.roomId;
 
 		setDungeonMeeplePosition(selectedDungeonId, playerId, snappedPosition);
 		selectedDungeonMeeples = {
@@ -517,6 +548,10 @@
 		dungeonResetActive = false;
 		const room = DUNGEON_ROOM_ZONES[selectedDungeonSlug]?.find((item) => item.id === roomId);
 		if (!room) return;
+		const playerIndex = activePlayers.findIndex((player) => player.id === dungeonSelectedPlayer.id);
+		const currentRoomId =
+			playerIndex >= 0 ? getMeepleRoomId(dungeonSelectedPlayer.id, playerIndex) : null;
+		if (!isRoomMoveAllowed(selectedDungeonSlug, currentRoomId, roomId)) return;
 		const previousPosition =
 			getDungeonMeeplePosition($emblemState, selectedDungeonId, dungeonSelectedPlayer.id) ??
 			getDefaultMeeplePosition(0, 1);

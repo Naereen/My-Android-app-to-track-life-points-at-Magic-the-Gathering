@@ -6,6 +6,16 @@ Naereen's MTG Life Tracker is a mobile-first application for tracking Magic: The
 
 The app is designed to keep the full game state visible around the table. It supports 2 to 8 players, different table layouts, life totals, commander damage, poison counters, mana, Storm, turn tracking, timers, custom player backgrounds, and several Magic variants.
 
+<img src="screenshots/screenshot-demo-8.png" alt="Demo of the webpage (8/8)" width="300"/>
+
+▶️ [Here it is (website)](https://naereen.github.io/My-Android-app-to-track-life-points-at-Magic-the-Gathering/)! ◀️
+
+[![Android Build](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/actions/workflows/android_build.yml/badge.svg)](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/actions/workflows/android_build.yml)
+[![Deploy to GitHub Pages](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/actions/workflows/deploy.yml/badge.svg)](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/actions/workflows/deploy.yml)
+[![Run CI Tests](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/actions/workflows/run_ci_tests.yaml/badge.svg)](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/actions/workflows/run_ci_tests.yaml)
+[![Maintenance](https://img.shields.io/badge/Maintained%3F-yes-green.svg)](https://GitHub.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/graphs/commit-activity)
+[![Ask Me Anything !](https://img.shields.io/badge/Ask%20me-anything-1abc9c.svg)](https://GitHub.com/Naereen/ama)
+
 Typical uses include:
 
 - tracking an EDH/Commander pod;
@@ -349,6 +359,26 @@ The Emblems menu can display:
 
 The view keeps a short list of recently selected emblems and can show either face of an emblem that has two faces.
 
+For the four official adventure dungeons, the modal includes a complete room-zone overlay:
+
+- Undercity;
+- Tomb of Annihilation;
+- Lost Mine of Phandelver;
+- Dungeon of the Mad Mage.
+
+Each dungeon has a passive Waiting Room across the top of the image. Resetting all Meeples places each player evenly across that Waiting Room; it does not mark a dungeon as explored or completed. The Waiting Room has no active or reachable-room border and a Meeple entering it for the first time must first move to that dungeon's designated first room.
+
+Players can tap or click a room to move the currently targeted player, or long-press and drag a Meeple to snap it to a room while preserving the player's horizontal and vertical position inside that room. The overlay highlights only the selected player's current real room when that player is alone in it, uses that player's Meeple color, and also highlights valid next rooms from `nextRoomIds`. Shared rooms do not get the player-colored active border.
+
+Meeple positions update immediately in the open modal, persist per player and per dungeon, and survive closing and reopening the modal. Legacy free `(x, y)` coordinates are migrated safely to the nearest or saved room. Resetting does not remove previously earned dungeon achievement progress.
+
+Direct jumps to a final room count as both exploration and completion. The official-dungeon achievements track:
+
+- the first visited real room in any official dungeon;
+- the first final room reached;
+- at least one real-room visit in all four official dungeons;
+- completion of all four official dungeons.
+
 ### 6.6 Vanguard
 
 When enabled, [Vanguard](<https://mtg.wiki/page/Vanguard_(format)>) support can:
@@ -389,6 +419,12 @@ The optional French-language Roturier mode alternates between two shared phases:
 - Culture.
 
 The menu shows the current phase, and changing it displays a short card-themed showcase.
+
+### 6.13 Combo search
+
+The Settings menu includes a Commander Spellbook combo-search action. A search can use card names or combo text and can be filtered by color identity.
+
+Results show the cards used, prerequisites, steps, and produced effects or results. Search results and card details can open the corresponding Commander Spellbook or Scryfall pages. On a device using Stream mode, combo requests can use the configured relay proxy.
 
 ---
 
@@ -455,7 +491,9 @@ Changing player count or starting life confirms the reset before it is applied.
 - underlining of 6, 8, and 9 in displayed numbers;
 - language selection.
 
-The app includes English, French, Spanish, German, Italian, Portuguese, Japanese, Dutch, Polish, Russian, Turkish, Korean, Greek, and Chinese locale files. Translation completeness can vary for community or generated translations.
+Settings also provides a live search field. It filters setting rows and section content as the query is typed, highlights matching text and aliases, reports when no setting matches, and supports clearing the query or pressing Escape to clear it. Search aliases include the Scryfall card search, Commander Spellbook combo search, rules-document links, synchronization, and the most commonly used settings.
+
+The app includes English, French, Spanish, German, Italian, Portuguese, Japanese, Dutch, Polish, Russian, Turkish, Korean, Greek, and Chinese locale files. Translation completeness or quality can vary for AI-generated translations. Only the French and the English translations are manually verified. The app uses the browser's language preference by default, but the user can override it in Settings.
 
 ### 8.3 Feedback settings
 
@@ -544,6 +582,8 @@ The app can measure time spent by each player and calculate a percentage of tota
 Achievements are stored separately from match state. They remain available after a match restart and are reset only by clearing local storage.
 
 Examples include elimination, life gain, poison, commander damage, match winner, and perfect-draw tracking.
+
+Dungeon achievements add persistent progress for four official dungeons: first real-room exploration, first final-room completion, exploration of all four, and completion of all four. Progress is deduplicated, displayed as `X / 4`, and saved with achievement state. Waiting Room moves, repeated visits, dungeon switching, and pawn resets do not erase previously earned progress.
 
 ---
 
@@ -744,22 +784,22 @@ Most basic and advanced gameplay features are implemented. The project roadmap c
 
 Implemented areas include:
 
-- 2-8-player layouts;
-- life, poison, mana, Storm, and status effects;
-- commander and partner damage;
+- 2- to 8-player layouts;
+- life, poison, mana, Storm, and each in-game status effects;
+- commander tax, and commander and 2-partner damage;
 - turn and timer tracking;
 - custom backgrounds;
 - game history and undo;
-- achievements;
+- achievements!
 - Day/Night and Roturier cycles;
-- Planechase, Archenemy, Emblems, Vanguard, Treachery, and Bounty;
+- EDH variants: Planechase, Archenemy, Emblems & Dungeons, Vanguard, Treachery & Shogun, and Bounty;
 - PWA and Android packaging;
 - internationalization;
 - relay-oriented stream state.
 
 Planned or unfinished areas include:
 
-- **Partial:** fully refined Scryfall background cropping on every layout;
+- **Partial:** fully refined Scryfall background cropping on _every layout_;
 - **Unfinished:** scry notifications for multiplayer first-turn rules;
 - **Unfinished:** 4 Seasons emblem support;
 - **Partial:** live LAN relay and stream overlay workflow;
@@ -773,7 +813,7 @@ See [TODO-ROADMAP.md](./TODO-ROADMAP.md) for implementation history and future i
 
 ## 16. Existing Screenshots
 
-The repository already contains illustrative images and GIF demonstrations.
+The repository contains illustrative images and GIF demonstrations.
 
 | Screenshot      | Preview                                                                                      |
 | --------------- | -------------------------------------------------------------------------------------------- |

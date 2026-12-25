@@ -48,6 +48,22 @@ export const getReachableNextRooms = (
 	return room.nextRoomIds.filter((roomId) => roomIds.has(roomId));
 };
 
+export const isRoomMoveAllowed = (
+	dungeonId: string | null | undefined,
+	currentRoomId: string | null | undefined,
+	targetRoomId: string | null | undefined
+): boolean => {
+	if (!targetRoomId) return false;
+	const target = getRoomById(dungeonId, targetRoomId);
+	if (!target) return false;
+	if (!currentRoomId) return true;
+	const current = getRoomById(dungeonId, currentRoomId);
+	if (!current) return true;
+	if (targetRoomId === currentRoomId) return true;
+	if (!current.isWaitingRoom) return true;
+	return getReachableNextRooms(dungeonId, currentRoomId).includes(targetRoomId);
+};
+
 export const computePawnOffsets = (count: number, index: number): PawnOffset => {
 	const safeCount = Math.max(1, Math.floor(Number.isFinite(count) ? count : 1));
 	const safeIndex = Math.max(0, Math.floor(Number.isFinite(index) ? index : 0));

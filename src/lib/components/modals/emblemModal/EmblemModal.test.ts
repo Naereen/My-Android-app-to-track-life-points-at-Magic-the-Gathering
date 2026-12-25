@@ -156,5 +156,7 @@ describe('Dungeon room hybrid overlay', () => {
 		expect(modalSource).toContain('recordAchievementDungeonRoomVisit');
 		expect(modalSource).toContain('nearestRoom?.id');
 		expect(modalSource).toContain('recordAchievementDungeonRoomVisit(selectedDungeonSlug, roomId)');
+		expect(modalSource).toContain('isRoomMoveAllowed');
+		expect(modalSource).toContain('blockedWaitingPosition');
 	});
 });

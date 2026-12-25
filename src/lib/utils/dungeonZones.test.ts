@@ -5,6 +5,7 @@ import {
 	findNearestRoom,
 	getReachableNextRooms,
 	getRoomById,
+	isRoomMoveAllowed,
 	migrateLegacyDungeonPosition
 } from './dungeonZones';
 
@@ -60,6 +61,20 @@ describe('dungeon room registry', () => {
 });
 
 describe('dungeon room lookups and snapping', () => {
+	it('allows Waiting Room Meeples to move only to the first room', () => {
+		expect(isRoomMoveAllowed('undercity', 'waiting-room', 'secret-entrance')).toBe(true);
+		expect(isRoomMoveAllowed('undercity', 'waiting-room', 'forge')).toBe(false);
+		expect(isRoomMoveAllowed('undercity', 'waiting-room', 'waiting-room')).toBe(true);
+		expect(isRoomMoveAllowed('tomb-of-annihilation', 'waiting-room', 'trapped-entry')).toBe(true);
+		expect(
+			isRoomMoveAllowed('lost-mine-of-phandelver', 'waiting-room', 'temple-of-dumathoin')
+		).toBe(false);
+		expect(isRoomMoveAllowed('dungeon-of-the-mad-mage', 'waiting-room', 'yawning-portal')).toBe(
+			true
+		);
+		expect(isRoomMoveAllowed('unknown', 'waiting-room', 'secret-entrance')).toBe(false);
+	});
+
 	it('finds rooms and safely handles unknown or malformed inputs', () => {
 		expect(findNearestRoom('undercity', 50, 24.65)?.id).toBe('secret-entrance');
 		expect(findNearestRoom('undercity', 0, 0)?.id).toBe('forge');
