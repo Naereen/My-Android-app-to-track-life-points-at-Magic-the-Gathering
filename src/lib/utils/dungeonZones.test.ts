@@ -31,6 +31,8 @@ describe('dungeon room registry', () => {
 				anchorXPct: 50,
 				anchorYPct: 8.1
 			});
+			expect(waitingRooms[0].nextRoomIds).toHaveLength(1);
+			expect(rooms.map((room) => room.id)).toContain(waitingRooms[0].nextRoomIds[0]);
 			expect(rooms.filter((room) => room.isStart)).toHaveLength(1);
 			expect(rooms.filter((room) => room.isFinal).length).toBeGreaterThanOrEqual(1);
 		}

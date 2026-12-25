@@ -94,8 +94,8 @@ export const migrateLegacyDungeonPosition = (
 		const room = getRoomById(dungeonId, position.roomId);
 		if (room) {
 			return {
-				x: room.anchorXPct / 100,
-				y: room.anchorYPct / 100,
+				x: position.x,
+				y: position.y,
 				roomId: room.id
 			};
 		}

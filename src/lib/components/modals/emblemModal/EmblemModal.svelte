@@ -38,6 +38,9 @@
 	let activeDungeonDragOffsetPx: { x: number; y: number } | null = null;
 	let hoveredDungeonRoomId: string | null = null;
 	let selectedDungeonMeeples: Record<number, DungeonMeeplePosition> = {};
+	let dungeonMarkerPositions: Record<number, DungeonMeeplePosition> = {};
+	let dungeonResetActive = false;
+	let dungeonRoomActiveColors: Record<string, string> = {};
 
 	const markerStroke = '#e5e7eb';
 
@@ -113,11 +116,22 @@
 			? (activePlayers.find((player) => player.id === $emblemTargetPlayerId) ?? activePlayer)
 			: activePlayer;
 	$: dungeonActiveRoomId =
-		dungeonSelectedPlayer && selectedDungeonSlug
-			? getMeepleRoomId(
-					dungeonSelectedPlayer.id,
-					activePlayers.findIndex((player) => player.id === dungeonSelectedPlayer.id)
-				)
+		!dungeonResetActive && dungeonSelectedPlayer && selectedDungeonSlug
+			? (() => {
+					const candidateRoomId = getMeepleRoomId(
+						dungeonSelectedPlayer.id,
+						activePlayers.findIndex((player) => player.id === dungeonSelectedPlayer.id)
+					);
+					if (!candidateRoomId) return null;
+					const candidateRoom = DUNGEON_ROOM_ZONES[selectedDungeonSlug]?.find(
+						(room) => room.id === candidateRoomId
+					);
+					if (!candidateRoom || candidateRoom.isWaitingRoom) return null;
+					const occupantCount = activePlayers.filter(
+						(player, index) => getMeepleRoomId(player.id, index) === candidateRoomId
+					).length;
+					return occupantCount === 1 ? candidateRoomId : null;
+				})()
 			: null;
 	$: dungeonReachableRoomIds =
 		selectedDungeonSlug && dungeonActiveRoomId
@@ -220,6 +234,10 @@
 		const position = getMeeplePosition(playerId, index);
 		const roomId = getMeepleRoomId(playerId, index);
 		if (!roomId) return position;
+		const room = selectedDungeonSlug
+			? DUNGEON_ROOM_ZONES[selectedDungeonSlug]?.find((item) => item.id === roomId)
+			: undefined;
+		if (room?.isWaitingRoom) return position;
 		const occupants = activePlayers
 			.map((player, playerIndex) => ({
 				player,
@@ -235,6 +253,20 @@
 			roomId
 		};
 	};
+
+	const recomputeDungeonMarkerPositions = () => {
+		dungeonMarkerPositions = activePlayers.reduce(
+			(positions, player, index) => {
+				positions[player.id] = getStackedMeeplePosition(player.id, index);
+				return positions;
+			},
+			{} as Record<number, DungeonMeeplePosition>
+		);
+	};
+
+	$: if (selectedDungeonId && selectedDungeonMeeples && $emblemState) {
+		recomputeDungeonMarkerPositions();
+	}
 
 	const hasStoredMeeplePosition = (playerId: number) => {
 		return playerId in selectedDungeonMeeples;
@@ -265,6 +297,7 @@
 	const beginMeepleDrag = (playerId: number, clientX: number, clientY: number) => {
 		const playerIndex = activePlayers.findIndex((player) => player.id === playerId);
 		if (playerIndex < 0) return;
+		dungeonResetActive = false;
 		emblemTargetPlayerId.set(playerId);
 
 		const startPosition = getMeeplePosition(playerId, playerIndex);
@@ -290,10 +323,28 @@
 	 */
 	const resetMeeplesToDefault = () => {
 		if (!selectedDungeonId) return;
-		activePlayers.forEach((player) => {
-			clearDungeonMeeplePosition(selectedDungeonId, player.id);
+		dungeonResetActive = true;
+		const waitingRoom =
+			selectedDungeonSlug &&
+			DUNGEON_ROOM_ZONES[selectedDungeonSlug]?.find((room) => room.isWaitingRoom);
+		activePlayers.forEach((player, index) => {
+			if (!waitingRoom) {
+				clearDungeonMeeplePosition(selectedDungeonId, player.id);
+				return;
+			}
+			const waitingPosition: DungeonMeeplePosition = {
+				x: (index + 1) / (activePlayers.length + 1),
+				y: waitingRoom.anchorYPct / 100,
+				roomId: waitingRoom.id
+			};
+			setDungeonMeeplePosition(selectedDungeonId, player.id, waitingPosition);
+			selectedDungeonMeeples = {
+				...selectedDungeonMeeples,
+				[player.id]: waitingPosition
+			};
 		});
-		selectedDungeonMeeples = {};
+		if (!waitingRoom) selectedDungeonMeeples = {};
+		recomputeDungeonMarkerPositions();
 		forceDungeonMeeplesRedraw(selectedDungeonId);
 		activeDungeonDragPlayerId = null;
 		activeDungeonDragPosition = null;
@@ -371,8 +422,14 @@
 		);
 		const snappedPosition = nearestRoom
 			? {
-					x: nearestRoom.anchorXPct / 100,
-					y: nearestRoom.anchorYPct / 100,
+					x: Math.min(
+						(nearestRoom.xPct + nearestRoom.widthPct) / 100,
+						Math.max(nearestRoom.xPct / 100, normalized.x)
+					),
+					y: Math.min(
+						(nearestRoom.yPct + nearestRoom.heightPct) / 100,
+						Math.max(nearestRoom.yPct / 100, normalized.y)
+					),
 					roomId: nearestRoom.id
 				}
 			: normalized;
@@ -382,6 +439,7 @@
 			...selectedDungeonMeeples,
 			[playerId]: snappedPosition
 		};
+		recomputeDungeonMarkerPositions();
 		forceDungeonMeeplesRedraw(selectedDungeonId);
 
 		activeDungeonDragPlayerId = null;
@@ -452,6 +510,7 @@
 
 	const handleDungeonRoomClick = (roomId: string) => {
 		if (!selectedDungeonId || !selectedDungeonSlug || !dungeonSelectedPlayer) return;
+		dungeonResetActive = false;
 		const room = DUNGEON_ROOM_ZONES[selectedDungeonSlug]?.find((item) => item.id === roomId);
 		if (!room) return;
 		const previousPosition =
@@ -474,6 +533,7 @@
 				roomId
 			}
 		};
+		recomputeDungeonMarkerPositions();
 		forceDungeonMeeplesRedraw(selectedDungeonId);
 		if (positionChanged) {
 			recordAchievementDungeonMeepleMove(true);
@@ -500,6 +560,31 @@
 		if (!clean || clean.includes(',')) return paletteColor;
 		return paletteColor;
 	};
+
+	$: dungeonRoomActiveColors =
+		!dungeonResetActive && selectedDungeonSlug && selectedDungeonMeeples
+			? activePlayers.reduce(
+					(colors, player, playerIndex) => {
+						const roomId = getMeepleRoomId(player.id, playerIndex);
+						if (!roomId) return colors;
+						const room = DUNGEON_ROOM_ZONES[selectedDungeonSlug]?.find(
+							(candidate) => candidate.id === roomId
+						);
+						if (!room || room.isWaitingRoom) return colors;
+						const occupants = activePlayers.filter(
+							(candidate, candidateIndex) =>
+								getMeepleRoomId(candidate.id, candidateIndex) === roomId
+						);
+						if (occupants.length === 1) {
+							colors[roomId] = getMarkerColor(player.color, playerIndex);
+						} else {
+							delete colors[roomId];
+						}
+						return colors;
+					},
+					{} as Record<string, string>
+				)
+			: {};
 
 	const swallowClick = () => undefined;
 
@@ -671,10 +756,15 @@
 										<button
 											type="button"
 											class="dungeon-room-zone"
-											class:dungeon-room-zone--active={dungeonActiveRoomId === room.id}
-											class:dungeon-room-zone--reachable={dungeonReachableRoomIds.includes(room.id)}
-											class:dungeon-room-zone--hovered={hoveredDungeonRoomId === room.id}
-											style={`left: ${room.xPct}%; top: ${room.yPct}%; width: ${room.widthPct}%; height: ${room.heightPct}%; --dungeon-active-color: ${dungeonActiveColor};`}
+											class:dungeon-room-zone--waiting-room={room.isWaitingRoom}
+											class:dungeon-room-zone--active={!room.isWaitingRoom &&
+												Boolean(dungeonRoomActiveColors[room.id])}
+											class:dungeon-room-zone--reachable={dungeonReachableRoomIds.includes(
+												room.id
+											) && !room.isWaitingRoom}
+											class:dungeon-room-zone--hovered={hoveredDungeonRoomId === room.id &&
+												!room.isWaitingRoom}
+											style={`left: ${room.xPct}%; top: ${room.yPct}%; width: ${room.widthPct}%; height: ${room.heightPct}%; --dungeon-active-color: ${dungeonRoomActiveColors[room.id] ?? '#60a5fa'};`}
 											on:click|stopPropagation={() => handleDungeonRoomClick(room.id)}
 											aria-label={`${$_('emblem_dungeon_legend')}: ${room.label}`}
 											title={room.label}
@@ -686,7 +776,9 @@
 							{#if selectedDungeonId && activePlayers.length > 0}
 								<div class="pointer-events-none absolute inset-0 z-20 rounded-xl">
 									{#each activePlayers as player, index (player.id)}
-										{@const markerPosition = getStackedMeeplePosition(player.id, index)}
+										{@const markerPosition =
+											dungeonMarkerPositions[player.id] ??
+											getStackedMeeplePosition(player.id, index)}
 										<div
 											class="pointer-events-auto absolute"
 											style={`left: ${markerPosition.x * 100}%; top: ${markerPosition.y * 100}%; transform: translate(-50%, -50%);`}
@@ -887,6 +979,19 @@
 			inset 0 0 12px var(--dungeon-active-color, #60a5fa),
 			0 0 12px var(--dungeon-active-color, #60a5fa),
 			0 0 24px var(--dungeon-active-color, #60a5fa);
+	}
+
+	.dungeon-room-zone--waiting-room,
+	.dungeon-room-zone--waiting-room:hover,
+	.dungeon-room-zone--waiting-room:focus-visible,
+	.dungeon-room-zone--waiting-room.dungeon-room-zone--active,
+	.dungeon-room-zone--waiting-room.dungeon-room-zone--reachable,
+	.dungeon-room-zone--waiting-room.dungeon-room-zone--hovered {
+		pointer-events: none;
+		border: 0;
+		background: transparent;
+		box-shadow: none;
+		outline: none;
 	}
 
 	@media (prefers-reduced-motion: reduce) {

@@ -131,9 +131,24 @@ describe('Dungeon room hybrid overlay', () => {
 	it('clears reset positions and supports mouse pointer dragging', () => {
 		expect(modalSource).toContain('clearDungeonMeeplePosition');
 		expect(modalSource).toContain('forceDungeonMeeplesRedraw(selectedDungeonId)');
+		expect(modalSource).toContain('room.isWaitingRoom');
+		expect(modalSource).toContain('(index + 1) / (activePlayers.length + 1)');
 		expect(modalSource).toContain('emblemTargetPlayerId.set(playerId)');
 		expect(modalSource).toContain('on:pointerdown={(event) => beginMeeplePointerDrag');
 		expect(modalSource).toContain('on:pointermove={(event) => updateMeeplePointerDrag');
 		expect(modalSource).toContain('on:pointerup={(event) => finishMeeplePointerDrag');
+		expect(modalSource).toContain('dungeonMarkerPositions');
+		expect(modalSource).toContain('recomputeDungeonMarkerPositions');
+		expect(modalSource).toContain('dungeon-room-zone--waiting-room');
+		expect(modalSource).toContain('!room.isWaitingRoom');
+		expect(modalSource).toContain('pointer-events: none');
+		expect(modalSource).toContain('border: 0');
+		expect(modalSource).toContain('room?.isWaitingRoom');
+		expect(modalSource).toContain('y: waitingRoom.anchorYPct / 100');
+		expect(modalSource).toContain('dungeonResetActive = true');
+		expect(modalSource).toContain('dungeonResetActive = false');
+		expect(modalSource).toContain('occupantCount === 1');
+		expect(modalSource).toContain('dungeonRoomActiveColors');
+		expect(modalSource).toContain('occupants.length === 1');
 	});
 });
