@@ -2421,14 +2421,16 @@
 												<span class="truncate">{$_(token.nameKey)}</span>
 											</button>
 											<div class="flex items-center gap-1" data-no-swipe>
-												<button
-													type="button"
-													class="min-w-9 h-8 rounded-lg bg-gray-200 text-xl"
-													aria-label={`-${String($_(token.nameKey))}`}
-													on:click={() =>
-														adjustPlayerUsualToken($playerModalData.playerId, token.id, -1)}
-													>-</button
-												>
+												{#if (normalizeUsualTokenCounts($players.find((player) => player.id === $playerModalData.playerId)?.usualTokens)[token.id] ?? 0) > 0}
+													<button
+														type="button"
+														class="min-w-9 h-8 rounded-lg bg-gray-200 text-xl"
+														aria-label={`-${String($_(token.nameKey))}`}
+														on:click={() =>
+															adjustPlayerUsualToken($playerModalData.playerId, token.id, -1)}
+														>-</button
+													>
+												{/if}
 												<span class="min-w-8 text-center text-lg font-bold tabular-nums">
 													{normalizeUsualTokenCounts(
 														$players.find((player) => player.id === $playerModalData.playerId)

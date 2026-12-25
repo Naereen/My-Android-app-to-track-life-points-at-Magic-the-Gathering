@@ -19,6 +19,7 @@ describe('PlayerDataModal status effect labels', () => {
 		expect(modalSource).toContain(
 			'$players.find((player) => player.id === $playerModalData.playerId)'
 		);
+		expect(modalSource).toContain(')[token.id] ?? 0) > 0}');
 	});
 
 	it('increments numeric status effects when their label or icon is clicked', () => {

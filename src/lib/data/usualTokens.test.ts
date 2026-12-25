@@ -13,26 +13,25 @@ describe('usual token registry', () => {
 		expect(USUAL_TOKENS.map((token) => token.id)).toEqual([
 			'treasure',
 			'food',
-			'gold',
-			'shard',
 			'clue',
 			'blood',
-			'powerstone',
-			'incubator',
 			'map',
-			'junk',
+			'gold',
 			'lander',
 			'mutagen',
 			'vibranium',
 			'heartwood',
+			'lotus',
+			'meteorite',
+			'powerstone',
+			'incubator',
+			'junk',
+			'shard',
+			'munitions',
 			'feather',
 			'etherium_cell',
 			'icy_manalith',
-			'land_mine',
-			'lotus',
-			'meteorite',
-			'munitions',
-			'rock'
+			'land_mine'
 		]);
 		expect(new Set(USUAL_TOKENS.map((token) => token.emoji)).size).toBe(22);
 		for (const token of USUAL_TOKENS) {
@@ -82,7 +81,6 @@ describe('usual token registry', () => {
 			lotus: 0,
 			meteorite: 0,
 			munitions: 0,
-			rock: 0
 		});
 		expect(normalizeUsualTokenCounts(null)).toEqual({});
 		expect(normalizeUsualTokenCounts({ treasure: 7 })).toMatchObject({ treasure: 7 });
