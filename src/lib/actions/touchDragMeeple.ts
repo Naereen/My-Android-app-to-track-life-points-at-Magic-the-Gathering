@@ -182,11 +182,7 @@ export default function touchDragMeeple(node: HTMLElement, options: TouchDragMee
 
 	const onTouchCancel = () => {
 		if (dragging) {
-			node.dispatchEvent(
-				new CustomEvent('dragend', {
-					detail: { x: lastClientX, y: lastClientY }
-				})
-			);
+			node.dispatchEvent(new CustomEvent('dragcancel'));
 		}
 		cancelLongPress();
 	};

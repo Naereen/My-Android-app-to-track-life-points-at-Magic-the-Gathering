@@ -48,6 +48,20 @@ describe('emblem store helpers', () => {
 		expect(get(emblemState).dungeonMeeples).toEqual({});
 	});
 
+	it('persists room IDs alongside normalized dungeon coordinates', () => {
+		setDungeonMeeplePosition('undercity', 1, {
+			x: 0.28,
+			y: 0.36,
+			roomId: 'forge'
+		});
+
+		expect(getDungeonMeeplePosition(get(emblemState), 'undercity', 1)).toEqual({
+			x: 0.28,
+			y: 0.36,
+			roomId: 'forge'
+		});
+	});
+
 	it('opens the selected emblem modal and keeps a deduplicated recent history capped at five cards', () => {
 		const emblems = ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => makeEmblem(id));
 

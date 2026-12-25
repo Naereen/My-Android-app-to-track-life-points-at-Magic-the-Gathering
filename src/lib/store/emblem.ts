@@ -9,6 +9,7 @@ import { recordAchievementEmblem } from './achievements';
 export type DungeonMeeplePosition = {
 	x: number;
 	y: number;
+	roomId?: string;
 };
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
@@ -63,7 +64,9 @@ export const getDungeonMeeplePosition = (
 ) => {
 	if (!dungeonId) return null;
 	const positions = state.dungeonMeeples?.[dungeonId];
-	return positions?.[playerId] ?? null;
+	const position = positions?.[playerId];
+	if (!position) return null;
+	return position;
 };
 
 /**
@@ -119,6 +122,10 @@ export const setDungeonMeeplePosition = (
 		const previous = existingForDungeon[playerId];
 		const nextX = sanitizeCoord(position.x, previous?.x ?? 0.5);
 		const nextY = sanitizeCoord(position.y, previous?.y ?? 0.5);
+		const roomId =
+			typeof position.roomId === 'string' && position.roomId.trim().length > 0
+				? position.roomId.trim()
+				: undefined;
 
 		return {
 			...data,
@@ -128,7 +135,8 @@ export const setDungeonMeeplePosition = (
 					...existingForDungeon,
 					[playerId]: {
 						x: nextX,
-						y: nextY
+						y: nextY,
+						...(roomId ? { roomId } : {})
 					}
 				}
 			}

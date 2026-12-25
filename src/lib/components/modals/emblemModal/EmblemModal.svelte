@@ -11,13 +11,22 @@
 		setDungeonMeeplePosition,
 		getDungeonMeeplePosition,
 		type DungeonMeeplePosition,
-		forceDungeonMeeplesRedraw
+		forceDungeonMeeplesRedraw,
+		clearDungeonMeeplePosition
 	} from '$lib/store/emblem';
 	import { LIFE_HISTORY_CHART_COLORS } from '$lib/store/lifeHistory';
 	import { playGameplaySound } from '$lib/utils/gameplaySound';
 	import { vibrate } from '$lib/utils/haptics';
 	import { _ } from 'svelte-i18n';
 	import { recordAchievementDungeonMeepleMove } from '$lib/store/achievements';
+	import { DUNGEON_ROOM_ZONES } from '$lib/data/dungeonZones';
+	import {
+		computePawnOffsets,
+		findNearestRoom,
+		getReachableNextRooms,
+		getDungeonSlugFromEmblem,
+		migrateLegacyDungeonPosition
+	} from '$lib/utils/dungeonZones';
 
 	let currentFaceIndex = 0;
 	let wasOpen = false;
@@ -27,6 +36,7 @@
 	let activeDungeonDragPosition: DungeonMeeplePosition | null = null;
 	let activeDungeonDragStartPosition: DungeonMeeplePosition | null = null;
 	let activeDungeonDragOffsetPx: { x: number; y: number } | null = null;
+	let hoveredDungeonRoomId: string | null = null;
 	let selectedDungeonMeeples: Record<number, DungeonMeeplePosition> = {};
 
 	const markerStroke = '#e5e7eb';
@@ -96,6 +106,30 @@
 	$: selectedDungeonMeeples = selectedDungeonId
 		? ($emblemState.dungeonMeeples?.[selectedDungeonId] ?? {})
 		: {};
+	$: selectedDungeonSlug = getDungeonSlugFromEmblem(selected?.name);
+	$: dungeonRoomZones = selectedDungeonSlug ? (DUNGEON_ROOM_ZONES[selectedDungeonSlug] ?? []) : [];
+	$: dungeonSelectedPlayer =
+		$emblemTargetPlayerId !== null
+			? (activePlayers.find((player) => player.id === $emblemTargetPlayerId) ?? activePlayer)
+			: activePlayer;
+	$: dungeonActiveRoomId =
+		dungeonSelectedPlayer && selectedDungeonSlug
+			? getMeepleRoomId(
+					dungeonSelectedPlayer.id,
+					activePlayers.findIndex((player) => player.id === dungeonSelectedPlayer.id)
+				)
+			: null;
+	$: dungeonReachableRoomIds =
+		selectedDungeonSlug && dungeonActiveRoomId
+			? getReachableNextRooms(selectedDungeonSlug, dungeonActiveRoomId)
+			: [];
+	$: dungeonActivePlayerIndex = dungeonSelectedPlayer
+		? activePlayers.findIndex((player) => player.id === dungeonSelectedPlayer.id)
+		: -1;
+	$: dungeonActiveColor =
+		dungeonSelectedPlayer && dungeonActivePlayerIndex >= 0
+			? getMarkerColor(dungeonSelectedPlayer.color, dungeonActivePlayerIndex)
+			: '#fbbf24';
 
 	$: if ($emblemModalOpen && !wasOpen) {
 		currentFaceIndex = isStartYourEnginesCard && speedLevel === 4 ? 1 : 0;
@@ -163,10 +197,43 @@
 	 * @returns {DungeonMeeplePosition} Current preview or stored position.
 	 */
 	$: getMeeplePosition = (playerId: number, index: number): DungeonMeeplePosition => {
+		const stored =
+			selectedDungeonMeeples[playerId] ??
+			getDungeonMeeplePosition($emblemState, selectedDungeonId, playerId);
+		if (!stored) return getDefaultMeeplePosition(index, activePlayers.length);
 		return (
-			getDungeonMeeplePosition($emblemState, selectedDungeonId, playerId) ??
+			migrateLegacyDungeonPosition(selectedDungeonSlug, stored) ??
 			getDefaultMeeplePosition(index, activePlayers.length)
 		);
+	};
+
+	const getMeepleRoomId = (playerId: number, index: number): string | null => {
+		const position =
+			selectedDungeonMeeples[playerId] ??
+			getDungeonMeeplePosition($emblemState, selectedDungeonId, playerId) ??
+			getDefaultMeeplePosition(index, activePlayers.length);
+		if (position.roomId) return position.roomId;
+		return findNearestRoom(selectedDungeonSlug, position.x * 100, position.y * 100)?.id ?? null;
+	};
+
+	const getStackedMeeplePosition = (playerId: number, index: number): DungeonMeeplePosition => {
+		const position = getMeeplePosition(playerId, index);
+		const roomId = getMeepleRoomId(playerId, index);
+		if (!roomId) return position;
+		const occupants = activePlayers
+			.map((player, playerIndex) => ({
+				player,
+				playerIndex,
+				roomId: getMeepleRoomId(player.id, playerIndex)
+			}))
+			.filter((item) => item.roomId === roomId);
+		const occupantIndex = occupants.findIndex((item) => item.player.id === playerId);
+		const offset = computePawnOffsets(occupants.length, occupantIndex);
+		return {
+			x: position.x + offset.xPct / 100,
+			y: position.y + offset.yPct / 100,
+			roomId
+		};
 	};
 
 	const hasStoredMeeplePosition = (playerId: number) => {
@@ -198,6 +265,7 @@
 	const beginMeepleDrag = (playerId: number, clientX: number, clientY: number) => {
 		const playerIndex = activePlayers.findIndex((player) => player.id === playerId);
 		if (playerIndex < 0) return;
+		emblemTargetPlayerId.set(playerId);
 
 		const startPosition = getMeeplePosition(playerId, playerIndex);
 		activeDungeonDragPlayerId = playerId;
@@ -222,17 +290,17 @@
 	 */
 	const resetMeeplesToDefault = () => {
 		if (!selectedDungeonId) return;
-		activePlayers.forEach((player, index) => {
-			setDungeonMeeplePosition(
-				selectedDungeonId,
-				player.id,
-				getDefaultMeeplePosition(index, activePlayers.length)
-			);
+		activePlayers.forEach((player) => {
+			clearDungeonMeeplePosition(selectedDungeonId, player.id);
 		});
+		selectedDungeonMeeples = {};
+		forceDungeonMeeplesRedraw(selectedDungeonId);
 		activeDungeonDragPlayerId = null;
 		activeDungeonDragPosition = null;
 		activeDungeonDragStartPosition = null;
 		activeDungeonDragOffsetPx = null;
+		hoveredDungeonRoomId = null;
+		emblemTargetPlayerId.set(null);
 		vibrate(20);
 	};
 
@@ -266,6 +334,8 @@
 		const normalized = getNormalizedBoardPosition(adjusted.x, adjusted.y);
 		if (!normalized) return;
 		activeDungeonDragPosition = normalized;
+		hoveredDungeonRoomId =
+			findNearestRoom(selectedDungeonSlug, normalized.x * 100, normalized.y * 100)?.id ?? null;
 	};
 
 	/**
@@ -294,14 +364,31 @@
 			Math.abs(previous.x - normalized.x) > 0.002 ||
 			Math.abs(previous.y - normalized.y) > 0.002;
 
-		// Persist final drop first so rendered position immediately reflects store state.
-		setDungeonMeeplePosition(selectedDungeonId, playerId, normalized);
+		const nearestRoom = findNearestRoom(
+			selectedDungeonSlug,
+			normalized.x * 100,
+			normalized.y * 100
+		);
+		const snappedPosition = nearestRoom
+			? {
+					x: nearestRoom.anchorXPct / 100,
+					y: nearestRoom.anchorYPct / 100,
+					roomId: nearestRoom.id
+				}
+			: normalized;
+
+		setDungeonMeeplePosition(selectedDungeonId, playerId, snappedPosition);
+		selectedDungeonMeeples = {
+			...selectedDungeonMeeples,
+			[playerId]: snappedPosition
+		};
 		forceDungeonMeeplesRedraw(selectedDungeonId);
 
 		activeDungeonDragPlayerId = null;
 		activeDungeonDragPosition = null;
 		activeDungeonDragStartPosition = null;
 		activeDungeonDragOffsetPx = null;
+		hoveredDungeonRoomId = null;
 
 		if (positionChanged) {
 			recordAchievementDungeonMeepleMove(true);
@@ -332,6 +419,67 @@
 		if (!event.detail || typeof event.detail.x !== 'number' || typeof event.detail.y !== 'number')
 			return;
 		finishMeepleDrag(playerId, event.detail.x, event.detail.y);
+	};
+
+	const cancelMeepleDrag = () => {
+		activeDungeonDragPlayerId = null;
+		activeDungeonDragPosition = null;
+		activeDungeonDragStartPosition = null;
+		activeDungeonDragOffsetPx = null;
+		hoveredDungeonRoomId = null;
+	};
+
+	const beginMeeplePointerDrag = (
+		playerId: number,
+		event: PointerEvent & { currentTarget: HTMLElement }
+	) => {
+		if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+		beginMeepleDrag(playerId, event.clientX, event.clientY);
+		event.currentTarget.setPointerCapture?.(event.pointerId);
+	};
+
+	const updateMeeplePointerDrag = (playerId: number, event: PointerEvent) => {
+		if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+		if (activeDungeonDragPlayerId !== playerId) return;
+		event.preventDefault();
+		updateMeepleDrag(playerId, event.clientX, event.clientY);
+	};
+
+	const finishMeeplePointerDrag = (playerId: number, event: PointerEvent) => {
+		if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+		finishMeepleDrag(playerId, event.clientX, event.clientY);
+	};
+
+	const handleDungeonRoomClick = (roomId: string) => {
+		if (!selectedDungeonId || !selectedDungeonSlug || !dungeonSelectedPlayer) return;
+		const room = DUNGEON_ROOM_ZONES[selectedDungeonSlug]?.find((item) => item.id === roomId);
+		if (!room) return;
+		const previousPosition =
+			getDungeonMeeplePosition($emblemState, selectedDungeonId, dungeonSelectedPlayer.id) ??
+			getDefaultMeeplePosition(0, 1);
+		const positionChanged =
+			previousPosition.roomId !== roomId ||
+			Math.abs(previousPosition.x - room.anchorXPct / 100) > 0.002 ||
+			Math.abs(previousPosition.y - room.anchorYPct / 100) > 0.002;
+		setDungeonMeeplePosition(selectedDungeonId, dungeonSelectedPlayer.id, {
+			x: room.anchorXPct / 100,
+			y: room.anchorYPct / 100,
+			roomId
+		});
+		selectedDungeonMeeples = {
+			...selectedDungeonMeeples,
+			[dungeonSelectedPlayer.id]: {
+				x: room.anchorXPct / 100,
+				y: room.anchorYPct / 100,
+				roomId
+			}
+		};
+		forceDungeonMeeplesRedraw(selectedDungeonId);
+		if (positionChanged) {
+			recordAchievementDungeonMeepleMove(true);
+			vibrate(20);
+			playGameplaySound('dungeonMove');
+		}
 	};
 
 	const buildMeepleTouchStartHandler = (playerId: number) => (event: Event) => {
@@ -465,6 +613,7 @@
 								alt={currentFace.name}
 								class="max-h-[60vh] w-auto max-w-full object-contain rounded-xl"
 								draggable="false"
+								on:contextmenu|preventDefault
 							/>
 
 							{#if isRingTemptsYouCard && currentFaceIndex === 0}
@@ -516,10 +665,28 @@
 								</div>
 							{/if}
 
+							{#if selectedDungeonSlug && dungeonRoomZones.length > 0}
+								<div class="dungeon-room-overlay pointer-events-none absolute inset-0 rounded-xl">
+									{#each dungeonRoomZones as room (room.id)}
+										<button
+											type="button"
+											class="dungeon-room-zone"
+											class:dungeon-room-zone--active={dungeonActiveRoomId === room.id}
+											class:dungeon-room-zone--reachable={dungeonReachableRoomIds.includes(room.id)}
+											class:dungeon-room-zone--hovered={hoveredDungeonRoomId === room.id}
+											style={`left: ${room.xPct}%; top: ${room.yPct}%; width: ${room.widthPct}%; height: ${room.heightPct}%; --dungeon-active-color: ${dungeonActiveColor};`}
+											on:click|stopPropagation={() => handleDungeonRoomClick(room.id)}
+											aria-label={`${$_('emblem_dungeon_legend')}: ${room.label}`}
+											title={room.label}
+										></button>
+									{/each}
+								</div>
+							{/if}
+
 							{#if selectedDungeonId && activePlayers.length > 0}
-								<div class="pointer-events-none absolute inset-0 rounded-xl">
+								<div class="pointer-events-none absolute inset-0 z-20 rounded-xl">
 									{#each activePlayers as player, index (player.id)}
-										{@const markerPosition = getMeeplePosition(player.id, index)}
+										{@const markerPosition = getStackedMeeplePosition(player.id, index)}
 										<div
 											class="pointer-events-auto absolute"
 											style={`left: ${markerPosition.x * 100}%; top: ${markerPosition.y * 100}%; transform: translate(-50%, -50%);`}
@@ -539,6 +706,11 @@
 												on:dragstart={buildMeepleTouchStartHandler(player.id)}
 												on:dragover={buildMeepleTouchMoveHandler(player.id)}
 												on:dragend={buildMeepleTouchEndHandler(player.id)}
+												on:touchcancel={cancelMeepleDrag}
+												on:pointerdown={(event) => beginMeeplePointerDrag(player.id, event)}
+												on:pointermove={(event) => updateMeeplePointerDrag(player.id, event)}
+												on:pointerup={(event) => finishMeeplePointerDrag(player.id, event)}
+												on:pointercancel={cancelMeepleDrag}
 												aria-label={player.playerName}
 												title={player.playerName}
 											>
@@ -670,6 +842,60 @@
 </div>
 
 <style>
+	img {
+		-webkit-touch-callout: none;
+		-webkit-user-drag: none;
+		user-select: none;
+	}
+
+	.dungeon-room-overlay {
+		z-index: 10;
+		border-radius: 0.75rem;
+	}
+
+	.dungeon-room-zone {
+		position: absolute;
+		padding: 0;
+		pointer-events: auto;
+		border: 1px solid transparent;
+		border-radius: 3px;
+		background: transparent;
+		transition:
+			border-color 120ms ease,
+			background 120ms ease,
+			box-shadow 120ms ease;
+	}
+
+	.dungeon-room-zone:hover,
+	.dungeon-room-zone:focus-visible,
+	.dungeon-room-zone--hovered {
+		border-color: rgba(174, 236, 255, 0.72);
+		background: rgba(174, 236, 255, 0.12);
+		box-shadow: inset 0 0 10px rgba(174, 236, 255, 0.32);
+		outline: none;
+	}
+
+	.dungeon-room-zone--reachable {
+		border-color: rgba(250, 204, 21, 0.42);
+		background: rgba(250, 204, 21, 0.07);
+	}
+
+	.dungeon-room-zone--active {
+		border: 2px solid var(--dungeon-active-color, #60a5fa);
+		background: color-mix(in srgb, var(--dungeon-active-color, #60a5fa) 16%, transparent);
+		box-shadow:
+			inset 0 0 12px var(--dungeon-active-color, #60a5fa),
+			0 0 12px var(--dungeon-active-color, #60a5fa),
+			0 0 24px var(--dungeon-active-color, #60a5fa);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.dungeon-room-zone,
+		.meeple-marker {
+			transition: none;
+		}
+	}
+
 	.ring-tempts-level-overlay {
 		z-index: 10;
 		border-radius: 0.75rem;

@@ -41,7 +41,7 @@ describe('Ring emblem overlay', () => {
 		expect(modalSource).toContain('@keyframes ring-tempts-border-pulse');
 		expect(modalSource).toContain('animation: ring-tempts-border-pulse 2.4s ease-in-out infinite');
 		expect(modalSource).toContain('animation-play-state: running');
-		expect(modalSource).not.toContain('@media (prefers-reduced-motion: reduce)');
+		expect(modalSource).toContain('@media (prefers-reduced-motion: reduce)');
 	});
 
 	it('pulses from intense red to orange', () => {
@@ -100,5 +100,40 @@ describe('Ring emblem overlay', () => {
 		height: 12.821%;
 	}`);
 		expect(modalSource).not.toContain('height: 10.684%');
+	});
+});
+
+describe('Dungeon room hybrid overlay', () => {
+	it('renders registry-backed room zones and room-aware pawn stacking', () => {
+		expect(modalSource).toContain('DUNGEON_ROOM_ZONES');
+		expect(modalSource).toContain('dungeon-room-zone');
+		expect(modalSource).toContain('dungeon-room-zone--active');
+		expect(modalSource).toContain('dungeon-room-zone--reachable');
+		expect(modalSource).toContain('getStackedMeeplePosition');
+		expect(modalSource).toContain('computePawnOffsets');
+		expect(modalSource).toContain('handleDungeonRoomClick');
+		expect(modalSource).toContain('--dungeon-active-color');
+		expect(modalSource).toContain('dungeonActiveColor');
+	});
+
+	it('snaps drags, exposes hovered targets, and handles drag cancellation', () => {
+		expect(modalSource).toContain('hoveredDungeonRoomId');
+		expect(modalSource).toContain('findNearestRoom');
+		expect(modalSource).toContain('anchorXPct');
+		expect(modalSource).toContain('cancelMeepleDrag');
+	});
+
+	it('supports reduced motion and safe unsupported dungeon names', () => {
+		expect(modalSource).toContain('@media (prefers-reduced-motion: reduce)');
+		expect(modalSource).toContain('getDungeonSlugFromEmblem');
+	});
+
+	it('clears reset positions and supports mouse pointer dragging', () => {
+		expect(modalSource).toContain('clearDungeonMeeplePosition');
+		expect(modalSource).toContain('forceDungeonMeeplesRedraw(selectedDungeonId)');
+		expect(modalSource).toContain('emblemTargetPlayerId.set(playerId)');
+		expect(modalSource).toContain('on:pointerdown={(event) => beginMeeplePointerDrag');
+		expect(modalSource).toContain('on:pointermove={(event) => updateMeeplePointerDrag');
+		expect(modalSource).toContain('on:pointerup={(event) => finishMeeplePointerDrag');
 	});
 });
