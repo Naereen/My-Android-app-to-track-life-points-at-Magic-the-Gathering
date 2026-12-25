@@ -7,9 +7,9 @@ import {
 } from './usualTokens';
 
 describe('usual token registry', () => {
-	it('contains all 22 usual tokens in registry order', () => {
-		expect(USUAL_TOKENS).toHaveLength(22);
-		expect(new Set(USUAL_TOKENS.map((token) => token.id)).size).toBe(22);
+	it('contains all 21 usual tokens in registry order', () => {
+		expect(USUAL_TOKENS).toHaveLength(21);
+		expect(new Set(USUAL_TOKENS.map((token) => token.id)).size).toBe(21);
 		expect(USUAL_TOKENS.map((token) => token.id)).toEqual([
 			'treasure',
 			'food',
@@ -33,7 +33,7 @@ describe('usual token registry', () => {
 			'icy_manalith',
 			'land_mine'
 		]);
-		expect(new Set(USUAL_TOKENS.map((token) => token.emoji)).size).toBe(22);
+		expect(new Set(USUAL_TOKENS.map((token) => token.emoji)).size).toBe(21);
 		for (const token of USUAL_TOKENS) {
 			expect(token.emoji).toBeTruthy();
 			expect(token.nameKey).toMatch(/^usual_token_/);
@@ -80,7 +80,7 @@ describe('usual token registry', () => {
 			land_mine: 0,
 			lotus: 0,
 			meteorite: 0,
-			munitions: 0,
+			munitions: 0
 		});
 		expect(normalizeUsualTokenCounts(null)).toEqual({});
 		expect(normalizeUsualTokenCounts({ treasure: 7 })).toMatchObject({ treasure: 7 });

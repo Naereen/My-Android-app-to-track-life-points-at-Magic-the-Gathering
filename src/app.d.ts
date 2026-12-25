@@ -133,8 +133,7 @@ declare global {
 						| 'land_mine'
 						| 'lotus'
 						| 'meteorite'
-						| 'munitions'
-						| 'rock',
+						| 'munitions',
 						number
 					>
 				>;
