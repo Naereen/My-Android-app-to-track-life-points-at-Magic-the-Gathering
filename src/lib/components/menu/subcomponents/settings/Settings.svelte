@@ -57,6 +57,7 @@
 	import {
 		showConfirm,
 		openScryfallModal,
+		openComboSearchModal,
 		openSyncModal,
 		openAchievementsModal
 	} from '$lib/store/modal';
@@ -2052,12 +2053,12 @@
 			</div>
 		{/if}
 
-		<!-- ── Card Search ─────────────────────────────────────────────────── -->
+		<!-- ── Search on Internet ─────────────────────────────────────────────────── -->
 		<h2
 			data-setting-section="card-search"
 			class="text-lg font-semibold uppercase tracking-widest text-gray-400 px-4 pt-4 pb-1"
 		>
-			{$_('search_scryfall_title') || 'Card Search'}
+			{$_('search_scryfall_title') || 'Search on Internet'}
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
 		<div data-setting-id="scryfall" class="px-4 py-3">
@@ -2073,6 +2074,21 @@
 				<span class="text-xl">🔍</span>
 				<span class="text-base font-medium"
 					>{$_('search_scryfall_button') || 'Search Scryfall'}</span
+				>
+			</button>
+		</div>
+		<div data-setting-id="combo-search" class="px-4 pb-3">
+			<button
+				class="w-full flex items-center gap-3 bg-gray-800 hover:bg-gray-700 text-white rounded-xl px-4 py-3 transition-colors"
+				on:click={() => {
+					toggleIsMenuOpen('');
+					openComboSearchModal();
+				}}
+				on:contextmenu|preventDefault
+				draggable="false"
+			>
+				<span class="text-xl">🧩</span>
+				<span class="text-base font-medium">{$_('combo_search_button') || 'Search MTG combos'}</span
 				>
 			</button>
 		</div>

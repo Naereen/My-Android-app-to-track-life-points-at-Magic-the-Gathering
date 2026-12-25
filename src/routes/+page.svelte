@@ -22,7 +22,8 @@
 		randomizerModalData,
 		confirmModalData,
 		historyModalData,
-		scryfallModalData
+		scryfallModalData,
+		comboSearchModalData
 	} from '$lib/store/modal';
 	import { emblemModalOpen, emblemState } from '$lib/store/emblem';
 	import RandomizerModal from '$lib/components/modals/randomizerModal/RandomizerModal.svelte';
@@ -38,6 +39,7 @@
 	import DayNightShowcase from '$lib/components/menu/subcomponents/dayNight/DayNightShowcase.svelte';
 	import RoturierShowcase from '$lib/components/menu/subcomponents/roturier/RoturierShowcase.svelte';
 	import ScryfallModal from '$lib/components/modals/scryfallModal/ScryfallModal.svelte';
+	import ComboSearchModal from '$lib/components/modals/comboSearchModal/ComboSearchModal.svelte';
 	import CoinFlipModal from '$lib/components/modals/coinFlipModal/CoinFlipModal.svelte';
 	import { coinFlipModalOpen } from '$lib/store/coinFlipStore';
 	import SyncModal from '$lib/components/modals/syncModal/SyncModal.svelte';
@@ -332,6 +334,9 @@
 	{/if}
 	{#if $scryfallModalData.isOpen}
 		<ScryfallModal />
+	{/if}
+	{#if $comboSearchModalData.isOpen}
+		<ComboSearchModal />
 	{/if}
 	{#if $coinFlipModalOpen}
 		<CoinFlipModal />

@@ -437,6 +437,13 @@ export const scryfallModalData = writable<ScryfallModalState>(initialScryfallMod
 export const openScryfallModal = () => scryfallModalData.set({ isOpen: true });
 export const closeScryfallModal = () => scryfallModalData.set({ isOpen: false });
 
+// MTG combo search modal
+type ComboSearchModalState = { isOpen: boolean };
+const initialComboSearchModalState: ComboSearchModalState = { isOpen: false };
+export const comboSearchModalData = writable<ComboSearchModalState>(initialComboSearchModalState);
+export const openComboSearchModal = () => comboSearchModalData.set({ isOpen: true });
+export const closeComboSearchModal = () => comboSearchModalData.set({ isOpen: false });
+
 export const achievementsModalOpen = writable(false);
 export const openAchievementsModal = () => achievementsModalOpen.set(true);
 export const closeAchievementsModal = () => achievementsModalOpen.set(false);
