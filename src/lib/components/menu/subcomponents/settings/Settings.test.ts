@@ -46,6 +46,10 @@ describe('Settings toggle row text', () => {
 			'fullscreen',
 			'global-timer',
 			'turn-timer',
+			'scryfall',
+			'combo-search',
+			'yawgatog',
+			'academy-ruins',
 			'sync',
 			'stream-enable',
 			'stream-config',
@@ -70,6 +74,9 @@ describe('Settings toggle row text', () => {
 		expect(settingsSource).toContain('candidate.textContent?.trim() ??');
 		expect(settingsSource).toContain('getSettingsSectionTitle(node, candidate)');
 		expect(settingsSource).toContain("settingsSearchAliases[candidate.dataset.settingId ?? '']");
+		expect(settingsSource).toContain("'combo-search':");
+		expect(settingsSource).toContain('yawgatog:');
+		expect(settingsSource).toContain("'academy-ruins':");
 	});
 
 	it('connects live input and reactive updates to the real Settings content', () => {

@@ -970,6 +970,9 @@
 		'turn-timer-duration': 'turn timer duration minutes minuteur durée',
 		'turn-timer-sound': 'timer timeout sound alarm son minuteur',
 		scryfall: 'card search carte recherche Scryfall',
+		'combo-search': 'combo combos infinite infinite winning EDH Commander Spellbook',
+		yawgatog: 'Yawgatog Magic rules CR Comprehensive Rules documents règles',
+		'academy-ruins': 'Academy Ruins CR MTR IPG rules documents tournaments policies documents',
 		sync: 'sync P2P player players relay joueur joueurs synchronisation',
 		'one-player': 'single solo camera caméra one player un joueur',
 		'negative-life': 'negative life points negatif négatif vie',
@@ -2092,7 +2095,7 @@
 				>
 			</button>
 		</div>
-		<div class="px-4 pb-3">
+		<div data-setting-id="yawgatog" class="px-4 pb-3">
 			<a
 				href="https://yawgatog.com/resources/magic-rules/"
 				target="_blank"
@@ -2108,7 +2111,7 @@
 				>
 			</a>
 		</div>
-		<div class="px-4 pb-3">
+		<div data-setting-id="academy-ruins" class="px-4 pb-3">
 			<a
 				href="https://academyruins.com/"
 				target="_blank"
