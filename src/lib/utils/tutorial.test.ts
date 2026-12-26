@@ -217,6 +217,7 @@ describe('tutorial registry integrity', () => {
 	});
 
 	it('keeps the tour practical and has one welcome and one finish step', () => {
+		expect(tutorialSteps[0].id).toBe('welcome');
 		expect(tutorialSteps).toHaveLength(14);
 		expect(tutorialSteps.filter((step) => step.targetSelector === null)).toHaveLength(2);
 		expect(tutorialSteps.every((step) => step.optional !== true)).toBe(true);

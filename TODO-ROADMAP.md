@@ -625,14 +625,13 @@ Nope, I don't plan on doing that!
 The entire look of this "glass-breaking" effect should be improved.
 I'm happy with the semantics of that behavior, how and when it is trigger ; but I'm not satisfied with **how it looks**.
 
-
 ----
 
 ## Main directions of development from now on
 
 ### Recommended priorities
 
-#### 1. Automated tests and type-check stability — **highest priority**
+#### 1. Automated tests and type-check stability — DONE!
 
 The app has many interacting features: life, poison, commander damage, turns, timers, history, layouts, and persistence. That makes regressions likely, especially for a mobile graphical app.
 
@@ -649,7 +648,7 @@ This is explicitly identified as an unresolved development need in `TODO-ROADMAP
 
 The project should also continue fixing actual `npm run check` errors, while treating accessibility warnings as a secondary cleanup track.
 
-#### 2. Finalize Commander partner mechanics and background cropping — **next critical gameplay work**
+#### 2. Finalize Commander partner mechanics and background cropping — DONE!
 
 These are two visible, format-specific areas that could affect normal Commander games:
 
