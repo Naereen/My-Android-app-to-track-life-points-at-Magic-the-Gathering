@@ -1,6 +1,7 @@
 import { type Writable } from 'svelte/store';
 import { persist } from './persist';
 import { locale as i18nLocale } from 'svelte-i18n';
+import { SUPPORTED_LOCALES } from '../utils/i18n.js';
 import { recordAchievementRelayServer } from './achievements';
 
 interface AppSettings {
@@ -885,9 +886,11 @@ export const setEightPlayerLayout = (layout: 'classic' | 'sides') => {
  * @returns {void}
  */
 export const setAppLocale = (locale: string) => {
-	appSettings.update((data) => ({ ...data, locale }));
+	const normalized =
+		SUPPORTED_LOCALES.find((supported) => supported.toLowerCase() === locale.toLowerCase()) ?? 'en';
+	appSettings.update((data) => ({ ...data, locale: normalized }));
 	try {
-		i18nLocale.set(locale);
+		i18nLocale.set(normalized);
 	} catch (e) {
 		// ignore if i18n not initialized yet
 	}

@@ -9,6 +9,7 @@ import {
 	setRoturierCycleEnabled
 } from './appState';
 import { persist } from './persist';
+import '../utils/i18n.js';
 import { vibrate } from '$lib/utils/haptics';
 import {
 	playFirstPlayerSelectionSound,

@@ -1,5 +1,6 @@
 import { get, writable } from 'svelte/store';
 import { _ } from 'svelte-i18n';
+import '../utils/i18n.js';
 import { appSettings } from './appSettings';
 import { playGameplaySound } from '$lib/utils/gameplaySound';
 import { secureRandomInt } from '$lib/utils/cryptoRandom';

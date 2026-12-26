@@ -1,5 +1,6 @@
 import { get, writable } from 'svelte/store';
 import { _ } from 'svelte-i18n';
+import '../utils/i18n.js';
 import { appSettings } from './appSettings';
 import { addGameHistoryEntry } from './gameHistory';
 import { appState } from './appState';

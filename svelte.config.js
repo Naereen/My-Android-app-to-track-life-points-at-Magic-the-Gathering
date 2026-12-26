@@ -16,8 +16,8 @@ const config = {
 		}),
 		// Utiliser des chemins relatifs pour permettre un déploiement dans n'importe quel sous-dossier
 		paths: {
-			base,
-			relative: false
+			base: base,
+			relative: true
 		}
 		// csrf: {
 		// 	// checkOrigin: false,
