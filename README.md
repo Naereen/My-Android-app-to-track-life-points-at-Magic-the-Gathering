@@ -8,7 +8,7 @@
 
 It is built with a awesome and recent web front-end stack: [SvelteKit](https://svelte.dev/docs/kit/introduction), [TypeScript](https://www.TypeScriptLang.org/), and [Tailwind CSS](https://TailWindCSS.com/). I've learned a lot about web-dev, in the last year (2026), thanks to this project!
 
-**The application can be used on Android or Apple handheld devices, via a simple web browser**, or [by downloading the _"APK"_ file for Android](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/releases/download/v0.6.3.44/naereen-mtg-life-counter-v0.6.3.44.apk) (mabye coming soon to the Google Play Store!).
+**The application can be used on Android or Apple handheld devices, via a simple web browser**, or [by downloading the _"APK"_ file for Android](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/releases/download/v0.7.0.46/naereen-mtg-life-counter-v0.7.0.46.apk) (mabye coming soon to the Google Play Store!).
 
 [![Android Build](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/actions/workflows/android_build.yml/badge.svg)](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/actions/workflows/android_build.yml)
 [![Deploy to GitHub Pages](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/actions/workflows/deploy.yml/badge.svg)](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/actions/workflows/deploy.yml)
@@ -37,7 +37,10 @@ The documentation is partly translate to all the languages that the app supports
 
 > **Yes, I like GIF 🚀**. They are awesome as interactive and exciting backgrounds for your player's area! Be careful not to empty your battery too quickly, if you choose a very animated one, though!
 
-## 📸 Screenshots
+## 📸 Demonstrations: screenshots and videos
+
+<video src="https://github.com/user-attachments/assets/4960cedc-0f66-4502-b5d6-b71eb6aa131c"/>
+<video src="https://github.com/user-attachments/assets/78c74896-9bda-4184-ad16-963182328bca"/>
 
 <img src="screenshots/screenshot-demo-6.png" alt="Demo of the webpage (6/8)" width="300"/> <img src="screenshots/screenshot-demo-7.png" alt="Demo of the webpage (7/8)" width="300"/>
 
@@ -51,10 +54,10 @@ Older screenshots:
 
 The latest stable release is here: <https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/releases/latest>
 
-The apk file is named [`naereen-mtg-life-counter-VERSION.apk`](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/releases/download/v0.6.3.44/naereen-mtg-life-counter-v0.6.3.44.apk). You can download it and install it on your Android device.
+The apk file is named [`naereen-mtg-life-counter-VERSION.apk`](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/releases/download/v0.7.0.46/naereen-mtg-life-counter-v0.7.0.46.apk). You can download it and install it on your Android device.
 It is [now](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/issues/22) automatically built at every release (not every commit), and you can find it in the "Assets" section of [the release page](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/releases/latest).
 
-==> 🤖 [naereen-mtg-life-counter-v0.6.3.44.apk](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/releases/download/v0.6.3.44/naereen-mtg-life-counter-v0.6.3.44.apk) 🤖 <==
+==> 🤖 [naereen-mtg-life-counter-v0.7.0.46.apk](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/releases/download/v0.7.0.46/naereen-mtg-life-counter-v0.7.0.46.apk) 🤖 <==
 
 > Note: that you may need to allow installation from unknown sources in your device settings.
 
@@ -383,7 +386,7 @@ See [this directory: `relay-server/`](./relay-server/).
 ## 📝 [License](./LICENSE)
 
 This project is open source and available for personal use: **MIT Licensed**.
-Current version is: **0.6.3**.
+Current version is: **0.7.0**.
 
 ## 🙏 Acknowledgments
 

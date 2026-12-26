@@ -2595,7 +2595,7 @@
 					class="text-blue-400 underline text-sm"
 					href="https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/releases/"
 					target="_blank"
-					rel="noreferrer">{import.meta.env.VITE_APP_VERSION || '0.6.2'}</a
+					rel="noreferrer">{import.meta.env.VITE_APP_VERSION || '0.7.0'}</a
 				>
 			</div>
 			<div class="text-sm">
