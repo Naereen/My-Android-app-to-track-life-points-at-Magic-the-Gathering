@@ -45,6 +45,9 @@ export class WebRTCManager {
 
 	/** Creates a new RTCPeerConnection with ICE server config. */
 	private createPeer(): RTCPeerConnection {
+		if (typeof RTCPeerConnection === 'undefined') {
+			throw new Error('WebRTC is unavailable in this browser or WebView');
+		}
 		const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
 
 		// "connected" is reported by the data channel only: ICE can be up while the

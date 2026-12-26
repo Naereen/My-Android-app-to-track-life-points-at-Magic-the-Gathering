@@ -19,8 +19,14 @@ register('tr', () => import('./locales/tr.json'));
 register('ko', () => import('./locales/ko.json'));
 register('el', () => import('./locales/el.json'));
 
+let initialLocale = 'fr';
+try {
+	initialLocale = getLocaleFromNavigator() || 'fr';
+} catch {
+	// Locale detection is optional and must not prevent the app from mounting.
+}
+
 init({
-	fallbackLocale: 'fr', // Langue par défaut si la détection échoue
-	initialLocale: getLocaleFromNavigator() // Détecte la langue du téléphone
-	// initialLocale: 'fr' // Détecte la langue du téléphone
+	fallbackLocale: 'fr',
+	initialLocale
 });

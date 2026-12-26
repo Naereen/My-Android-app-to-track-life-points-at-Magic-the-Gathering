@@ -3,6 +3,33 @@
 	import { _ } from 'svelte-i18n';
 
 	let clearing = false;
+	let copyStatus = '';
+
+	const reloadPage = () => {
+		window.location.reload();
+	};
+
+	const getErrorDetails = () => {
+		const parts = [
+			`Status: ${page.status}`,
+			`Message: ${page.error?.message ?? 'Unknown error'}`,
+			`URL: ${window.location.href}`,
+			`User agent: ${navigator.userAgent}`
+		];
+		if (import.meta.env.DEV && page.error instanceof Error && page.error.stack) {
+			parts.push(`Stack:\n${page.error.stack}`);
+		}
+		return parts.join('\n');
+	};
+
+	const copyErrorDetails = async () => {
+		try {
+			await navigator.clipboard.writeText(getErrorDetails());
+			copyStatus = $_('error_copy_success');
+		} catch {
+			copyStatus = $_('error_copy_failed');
+		}
+	};
 
 	const clearCacheAndReload = async () => {
 		if (clearing) return;
@@ -70,6 +97,12 @@
 		>
 			{clearing ? $_('error_clearing') : $_('error_clear_cache_reload')}
 		</button>
+		<button
+			class="mt-3 w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 font-semibold text-neutral-100 transition hover:bg-white/10"
+			on:click={reloadPage}
+		>
+			{$_('error_reload')}
+		</button>
 
 		<details class="mt-5 rounded-xl border border-white/10 bg-black/30 p-3">
 			<summary class="cursor-pointer text-sm font-medium text-neutral-300">
@@ -78,6 +111,17 @@
 			<pre class="mt-3 whitespace-pre-wrap break-all text-xs text-neutral-400">
 				{page.error?.message ?? $_('error_unknown')}
 			</pre>
+			{#if import.meta.env.DEV}
+				<button
+					class="mt-3 w-full rounded-lg border border-white/10 px-3 py-2 text-sm text-neutral-200"
+					on:click={copyErrorDetails}
+				>
+					{$_('error_copy_details')}
+				</button>
+				{#if copyStatus}
+					<p class="mt-2 text-xs text-neutral-400" aria-live="polite">{copyStatus}</p>
+				{/if}
+			{/if}
 		</details>
 
 		<p class="mt-5 text-center text-sm text-neutral-400">

@@ -1,7 +1,16 @@
 import { writable, type Writable } from 'svelte/store';
 import { lifeTotalJsonReplacer, lifeTotalJsonReviver } from '$lib/utils/lifeTotal';
+import { safeStorageGet, safeStorageParse, safeStorageSet } from '$lib/utils/safeStorage';
 
-const isBrowser = typeof window !== 'undefined' && typeof localStorage !== 'undefined';
+const isBrowser = typeof window !== 'undefined';
+let canUseLocalStorage = false;
+if (isBrowser) {
+	try {
+		canUseLocalStorage = typeof localStorage !== 'undefined';
+	} catch {
+		canUseLocalStorage = false;
+	}
+}
 
 const mergeWithDefaults = (defaults: unknown, persisted: unknown): unknown => {
 	if (
@@ -29,11 +38,11 @@ export function persist<T>(key: string, initial: T): Writable<T> {
 	// localStorage only in browser. This prevents SSR crashes and hydration mismatches.
 	let startingValue = initial;
 
-	if (isBrowser) {
+	if (canUseLocalStorage) {
 		try {
-			const raw = localStorage.getItem(key);
-			if (raw) {
-				const parsed = JSON.parse(raw, lifeTotalJsonReviver) as unknown;
+			const raw = safeStorageGet(localStorage, key);
+			const parsed = safeStorageParse<unknown>(raw, lifeTotalJsonReviver);
+			if (parsed !== null) {
 				if (Array.isArray(initial) && Array.isArray(parsed)) {
 					startingValue = parsed.map((value, index) => {
 						const defaultValue = initial[index];
@@ -56,11 +65,11 @@ export function persist<T>(key: string, initial: T): Writable<T> {
 
 	const store = writable<T>(startingValue);
 
-	if (isBrowser) {
+	if (canUseLocalStorage) {
 		// Storage writes are best-effort: quota errors must not break gameplay state updates.
 		store.subscribe((value) => {
 			try {
-				localStorage.setItem(key, JSON.stringify(value, lifeTotalJsonReplacer));
+				safeStorageSet(localStorage, key, JSON.stringify(value, lifeTotalJsonReplacer));
 			} catch (e) {
 				// ignore quota/write errors
 			}

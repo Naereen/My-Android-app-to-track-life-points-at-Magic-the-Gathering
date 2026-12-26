@@ -35,7 +35,12 @@ const createGlobalGameTimer = () => {
 		try {
 			const raw = localStorage.getItem(STORAGE_KEY);
 			if (!raw) return null;
-			const parsed = JSON.parse(raw) as PersistedGlobalGameTimerState;
+			let parsed: PersistedGlobalGameTimerState;
+			try {
+				parsed = JSON.parse(raw) as PersistedGlobalGameTimerState;
+			} catch {
+				return null;
+			}
 			if (!parsed || typeof parsed !== 'object' || !parsed.state) return null;
 			if (typeof parsed.lastTickEpochMs !== 'number') return null;
 			return parsed;

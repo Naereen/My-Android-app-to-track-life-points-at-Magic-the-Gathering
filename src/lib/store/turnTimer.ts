@@ -33,7 +33,12 @@ const createTurnTimer = () => {
 		try {
 			const raw = localStorage.getItem(STORAGE_KEY);
 			if (!raw) return null;
-			const parsed = JSON.parse(raw) as PersistedTurnTimerState;
+			let parsed: PersistedTurnTimerState;
+			try {
+				parsed = JSON.parse(raw) as PersistedTurnTimerState;
+			} catch {
+				return null;
+			}
 			if (!parsed || typeof parsed !== 'object' || !parsed.state) return null;
 			if (typeof parsed.lastTickEpochMs !== 'number') return null;
 			return parsed;

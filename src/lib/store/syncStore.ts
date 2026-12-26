@@ -336,24 +336,38 @@ export function sendFullStateSync() {
  * Returns compressed SDP string for QR display.
  */
 export async function initHostSync(): Promise<string> {
-	const { WebRTCManager } = await import('$lib/utils/webrtcManager');
-	manager?.close();
-	manager = new WebRTCManager(applyRemoteAction, handleStatusChange);
-	syncState.update((s) => ({ ...s, status: 'offering', role: 'host', error: null }));
-	const offer = await manager.createOffer();
-	return offer;
+	try {
+		const { WebRTCManager } = await import('$lib/utils/webrtcManager');
+		manager?.close();
+		manager = new WebRTCManager(applyRemoteAction, handleStatusChange);
+		syncState.update((s) => ({ ...s, status: 'offering', role: 'host', error: null }));
+		return await manager.createOffer();
+	} catch (error) {
+		manager?.close();
+		manager = null;
+		const message = error instanceof Error ? error.message : String(error);
+		syncState.update((s) => ({ ...s, status: 'error', role: 'host', error: message }));
+		throw error;
+	}
 }
 
 /**
  * Guest: Scans host's QR code, creates answer SDP payload for display.
  */
 export async function initGuestSync(offerPayload: string): Promise<string> {
-	const { WebRTCManager } = await import('$lib/utils/webrtcManager');
-	manager?.close();
-	manager = new WebRTCManager(applyRemoteAction, handleStatusChange);
-	syncState.update((s) => ({ ...s, status: 'answering', role: 'guest', error: null }));
-	const answer = await manager.createAnswer(offerPayload);
-	return answer;
+	try {
+		const { WebRTCManager } = await import('$lib/utils/webrtcManager');
+		manager?.close();
+		manager = new WebRTCManager(applyRemoteAction, handleStatusChange);
+		syncState.update((s) => ({ ...s, status: 'answering', role: 'guest', error: null }));
+		return await manager.createAnswer(offerPayload);
+	} catch (error) {
+		manager?.close();
+		manager = null;
+		const message = error instanceof Error ? error.message : String(error);
+		syncState.update((s) => ({ ...s, status: 'error', role: 'guest', error: message }));
+		throw error;
+	}
 }
 
 /**

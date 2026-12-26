@@ -39,7 +39,10 @@
 					location.hostname === 'localhost' ||
 					location.hostname === '127.0.0.1' ||
 					location.port === '5173';
-				if (!isLocalDev) {
+				// Capacitor serves the app at https://localhost. A generated web SW is
+				// unnecessary there and can pin stale Android WebView chunks.
+				const isCapacitor = location.hostname === 'localhost' && location.protocol === 'https:';
+				if (!isLocalDev && !isCapacitor) {
 					window.addEventListener('load', function () {
 						navigator.serviceWorker
 							.register('%sveltekit.assets%/service-worker.js')
