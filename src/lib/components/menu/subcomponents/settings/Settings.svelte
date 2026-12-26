@@ -1242,28 +1242,20 @@
 			draggable="false"
 			class="text-white absolute left-0 pl-4"><Arrow /></button
 		>
-		<span class="text-white text-center" style="font-size: 2rem;">🛠️ {$_('settings')}</span>
-		<div class="mt-3 w-full max-w-lg">
+		<span class="text-white text-center text-4xl">
+			🛠️ {$_('settings')}
+		</span>
+		<div class="mt-3 w-full max-w-lg pl-4 pr-4">
 			<label class="relative block">
 				<span
 					class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
 					aria-hidden="true"
 				>
-					<svg
-						width="18"
-						height="18"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2"
-					>
-						<circle cx="11" cy="11" r="7"></circle>
-						<path d="m20 20-4-4"></path>
-					</svg>
+					🔍
 				</span>
 				<input
 					type="search"
-					class="settings-search-input w-full rounded-xl border border-gray-600 bg-gray-900 py-2.5 pl-10 pr-10 text-left text-base text-white placeholder-gray-400 outline-none focus:border-blue-400"
+					class="settings-search-input w-full rounded-xl border border-gray-600 bg-gray-900 py-2.5 pl-12 pr-10 text-left text-base text-white placeholder-gray-400 outline-none focus:border-blue-400"
 					placeholder={$_('settings_search_placeholder')}
 					aria-label={$_('settings_search_placeholder')}
 					bind:this={settingsSearchInput}
@@ -2109,9 +2101,9 @@
 				draggable="false"
 			>
 				<span class="text-xl">📖</span>
-				<span class="text-base font-medium"
-					>{$_('search_magic_rules_button') || 'Search the Magic rules (CR)'}</span
-				>
+				<span class="text-base font-medium">
+					{$_('search_magic_rules_button') || 'Search the Magic rules (CR)'}
+				</span>
 			</a>
 		</div>
 		<div data-setting-id="academy-ruins" class="px-4 pb-3">
@@ -2125,9 +2117,9 @@
 				draggable="false"
 			>
 				<span class="text-xl">🏛️</span>
-				<span class="text-base font-medium"
-					>{$_('search_academy_ruins_button') || 'Search the CR, MTR and IPG documents'}</span
-				>
+				<span class="text-base font-medium">
+					{$_('search_academy_ruins_button') || 'Search the CR, MTR and IPG documents'}
+				</span>
 			</a>
 		</div>
 
@@ -2559,15 +2551,6 @@
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
 		<div data-setting-id="tutorial_replay" class="px-4 pt-4 pb-1 text-center text-gray-300 space-y-1">
-			<div class="text-large text-blue-400 underline">
-				<a href={fullDocumentationUrl} target="_blank" rel="noopener noreferrer">
-					{$_('about_documentation')}
-				</a>
-				<br/>
-				<a href={documentationUrl} target="_blank" rel="noopener noreferrer">
-					{$_('about_localized_documentation')}
-				</a>
-			</div>
 			<button
 				type="button"
 				data-tutorial="replay-tutorial"
@@ -2579,6 +2562,20 @@
 			>
 				🎬 {$_('tutorial_replay')}
 			</button>
+			<div class="text-base text-blue-400">
+				<ul>
+				<li>
+					• <a class="underline" href={fullDocumentationUrl} target="_blank" rel="noopener noreferrer">
+						{$_('about_documentation')}
+					</a>
+				</li>
+				<li>
+					• <a class="underline" href={documentationUrl} target="_blank" rel="noopener noreferrer">
+						{$_('about_localized_documentation')}
+					</a>
+				</li>
+				</ul>
+			</div>
 		</div>
 		<hr class="border-gray-700 mx-4 mb-1" />
 
@@ -2593,7 +2590,7 @@
 
 		<div data-setting-id="about" class="px-4 py-3 text-center text-gray-300 space-y-1">
 			<div class="text-sm">
-				{$_('about_version')} :
+				• {$_('about_version')} :
 				<a
 					class="text-blue-400 underline text-sm"
 					href="https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/releases/"
@@ -2602,7 +2599,7 @@
 				>
 			</div>
 			<div class="text-sm">
-				{$_('about_author')} :
+				• {$_('about_author')} :
 				<a
 					class="text-blue-400 underline"
 					href="https://github.com/Naereen"
@@ -2611,7 +2608,7 @@
 				>
 			</div>
 			<div class="text-sm">
-				{$_('about_license')} :
+				• {$_('about_license')} :
 				<a
 					class="text-blue-400 underline"
 					href="https://naereen.mit-license.org"
@@ -2619,20 +2616,22 @@
 					rel="noreferrer">MIT</a
 				>
 			</div>
-			<div class="text-sm">{$_('about_thanks')}</div>
-			<div class="flex justify-center gap-4 mt-2">
-				<a
-					class="text-blue-400 underline text-sm"
+			<div class="text-sm flex justify-center gap-4 mt-2">
+				• <a
+					class="text-blue-400 underline"
 					href="https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering"
 					target="_blank"
 					rel="noreferrer">{$_('about_github')}</a
 				>
 				<a
-					class="text-blue-400 underline text-sm"
+					class="text-blue-400 underline"
 					href="mailto:naereen@crans.org?Subject=Feedback%20for%20Magic%20Life%20Points%20Tracker"
 					target="_blank"
 					rel="noreferrer">{$_('about_feedback')}</a
 				>
+			</div>
+			<div class="text-sm">
+				• {$_('about_thanks')}
 			</div>
 		</div>
 
