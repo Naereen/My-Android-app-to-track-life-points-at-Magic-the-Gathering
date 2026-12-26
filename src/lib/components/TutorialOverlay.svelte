@@ -4,6 +4,8 @@
 	import { tutorialSteps, TUTORIAL_VERSION } from '$lib/data/tutorialSteps';
 	import type { TutorialStep } from '$lib/data/tutorialSteps';
 	import { tutorialActive, closeTutorial } from '$lib/store/tutorial';
+	import { openPlayerModal, resetPlayerModalData } from '$lib/store/modal';
+	import { setShowEmblemMenu } from '$lib/store/appSettings';
 	import { playTutorialCompletionSound } from '$lib/utils/gameplaySound';
 	import {
 		computeTooltipPosition,
@@ -19,6 +21,9 @@
 	let tooltipWidth = 320;
 	let tooltipHeight = 180;
 	let tooltipElement: HTMLElement | undefined;
+	let stepPreparing = false;
+	let preparedStepId: string | null = null;
+	let stepPreparationTimer: ReturnType<typeof setTimeout> | null = null;
 
 	const isTargetCurrentlyVisible = (selector: string): boolean => {
 		if (typeof document === 'undefined') return false;
@@ -52,6 +57,39 @@
 		}
 	};
 
+	const prepareActiveStep = async (step: TutorialStep) => {
+		if (step.id !== 'player-data-tabs' && step.id !== 'emblem-dungeon') {
+			if (stepPreparationTimer) {
+				clearTimeout(stepPreparationTimer);
+				stepPreparationTimer = null;
+			}
+			stepPreparing = false;
+			preparedStepId = null;
+			resetPlayerModalData();
+			return;
+		}
+
+		if (preparedStepId === step.id) return;
+		preparedStepId = step.id;
+		stepPreparing = true;
+		if (step.id === 'player-data-tabs') {
+			openPlayerModal(1, 'status_effects');
+		} else {
+			resetPlayerModalData();
+			setShowEmblemMenu(true);
+		}
+
+		await tick();
+		if (stepPreparationTimer) clearTimeout(stepPreparationTimer);
+		stepPreparationTimer = setTimeout(() => {
+			stepPreparationTimer = null;
+			if ($tutorialActive && activeStep?.id === step.id) {
+				stepPreparing = false;
+				void refreshTarget();
+			}
+		}, 2000);
+	};
+
 	$: if ($tutorialActive) {
 		resolvedSteps = resolveActiveTutorialSteps(tutorialSteps, isTargetCurrentlyVisible);
 		if (activeIndex >= resolvedSteps.length) activeIndex = resolvedSteps.length - 1;
@@ -59,6 +97,9 @@
 	}
 
 	$: activeStep = resolvedSteps[activeIndex];
+	$: if ($tutorialActive && activeStep) {
+		void prepareActiveStep(activeStep);
+	}
 	$: tooltipPosition =
 		activeStep && viewportWidth && viewportHeight
 			? computeTooltipPosition(
@@ -75,6 +116,13 @@
 			saveTutorialCompleted(true, TUTORIAL_VERSION);
 			playTutorialCompletionSound();
 		}
+		if (stepPreparationTimer) {
+			clearTimeout(stepPreparationTimer);
+			stepPreparationTimer = null;
+		}
+		stepPreparing = false;
+		preparedStepId = null;
+		resetPlayerModalData();
 		closeTutorial();
 		activeIndex = 0;
 	};
@@ -111,10 +159,11 @@
 		window.removeEventListener('resize', refreshTarget);
 		window.removeEventListener('orientationchange', refreshTarget);
 		window.removeEventListener('keydown', handleKeydown);
+		if (stepPreparationTimer) clearTimeout(stepPreparationTimer);
 	});
 </script>
 
-{#if $tutorialActive && activeStep}
+{#if $tutorialActive && activeStep && !stepPreparing}
 	<div class="tutorial-backdrop" aria-hidden="true"></div>
 	{#if targetRect}
 		<div
@@ -143,14 +192,11 @@
 					{$_('tutorial_skip')}
 				</button>
 			{/if}
-			<button
-				type="button"
-				class="tutorial-secondary"
-				disabled={activeIndex === 0}
-				on:click={previous}
-			>
-				{$_('tutorial_previous')}
-			</button>
+			{#if activeIndex > 0}
+				<button type="button" class="tutorial-secondary" on:click={previous}>
+					{$_('tutorial_previous')}
+				</button>
+			{/if}
 			<button type="button" class="tutorial-primary" on:click={next}>
 				{activeIndex === resolvedSteps.length - 1 ? $_('tutorial_finish') : $_('tutorial_next')}
 			</button>
@@ -187,7 +233,7 @@
 
 	.tutorial-tooltip {
 		z-index: 2147483002;
-		width: min(320px, calc(100vw - 24px));
+		width: min(420px, calc(100vw - 24px));
 		box-sizing: border-box;
 		border-radius: 16px;
 		background: #111827;
@@ -229,6 +275,7 @@
 		border-radius: 9999px;
 		padding: 8px 12px;
 		font-weight: 700;
+		font-size: 0.875rem;
 	}
 
 	.tutorial-actions button:focus-visible {

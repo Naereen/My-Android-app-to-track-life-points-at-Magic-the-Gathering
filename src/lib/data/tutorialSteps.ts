@@ -43,7 +43,7 @@ export const tutorialSteps: readonly TutorialStep[] = [
 	{
 		id: 'commander-drag',
 		targetSelector: '[data-tutorial="commander-drag"]',
-		placement: 'left',
+		placement: 'bottom',
 		titleKey: 'tutorial_commander_title',
 		bodyKey: 'tutorial_commander_body'
 	},

@@ -773,8 +773,8 @@
 	"tutorial_skip": "Passer",
 	"tutorial_finish": "Terminer",
 	"tutorial_replay": "Rejouer le tutoriel",
-	"tutorial_welcome_title": "Bienvenue à votre table MTG",
-	"tutorial_welcome_body": "Tout pour suivre les vies, les joueurs et les moments clés du jeu—suivons ensemble le guide.",
+	"tutorial_welcome_title": "Bienvenue sur mon appli pour Magic !",
+	"tutorial_welcome_body": "Tout pour suivre les points de vie, les détails et les moments clés du jeu — suivons ensemble ce tutoriel.",
 	"tutorial_life_title": "Suivre les points de vie",
 	"tutorial_life_body": "Touchez les zones moins et plus d’une carte joueur pour modifier ses points de vie.",
 	"tutorial_player_title": "Détails du joueur",
@@ -786,7 +786,7 @@
 	"tutorial_emblem_title": "Emblèmes et Donjons",
 	"tutorial_emblem_body": "Ouvrez le menu emblèmes pour afficher une carte ou déplacer un pion de Donjon.",
 	"tutorial_scryfall_title": "Rechercher sur Scryfall",
-	"tutorial_scryfall_body": "Recherchez une illustration ou des règles pour personnaliser l’arrière-plan d’un joueur.",
+	"tutorial_scryfall_body": "Recherchez une carte, ses règles ou ses légalités dans différents formats.",
 	"tutorial_turn_title": "Compteur de tours",
 	"tutorial_turn_body": "Avancez le compteur pour suivre le joueur actif.",
 	"tutorial_timer_title": "Chronomètre de partie",
@@ -798,7 +798,7 @@
 	"tutorial_history_title": "Historique et graphiques",
 	"tutorial_history_body": "Ouvrez l’historique pour revoir les changements de vie, les temps de tour et les graphiques.",
 	"tutorial_sync_title": "Synchronisation P2P",
-	"tutorial_sync_body": "Connectez les joueurs voisins via le mode P2P ou relais.",
-	"tutorial_achievements_title": "Succès",
-	"tutorial_achievements_body": "Consultez vos succès obtenus et votre progression."
+	"tutorial_sync_body": "Depuis le menu principal, connectez deux joueurs voisins via le mode P2P.",
+	"tutorial_achievements_title": "Succès à débloquer",
+	"tutorial_achievements_body": "Depuis le menu principal, consultez vos succès obtenus et votre progression."
 }

@@ -172,6 +172,11 @@ describe('tutorial registry integrity', () => {
 			/const activeSteps\s*=[\s\S]*resolveActiveTutorialSteps[\s\S]*isTargetCurrentlyVisible/
 		);
 		expect(overlaySource).toContain('{#if activeIndex < resolvedSteps.length - 1}');
+		expect(overlaySource).toContain('{#if activeIndex > 0}');
+		expect(overlaySource).toContain("openPlayerModal(1, 'status_effects')");
+		expect(overlaySource).toContain('setShowEmblemMenu(true)');
+		expect(overlaySource).not.toContain("toggleIsMenuOpen('emblem')");
+		expect(overlaySource).toContain('}, 2000)');
 	});
 
 	it('attaches tutorial selectors to the correct feature controls', () => {
