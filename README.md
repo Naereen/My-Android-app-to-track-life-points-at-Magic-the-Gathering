@@ -8,7 +8,7 @@
 
 It is built with a awesome and recent web front-end stack: [SvelteKit](https://svelte.dev/docs/kit/introduction), [TypeScript](https://www.TypeScriptLang.org/), and [Tailwind CSS](https://TailWindCSS.com/). I've learned a lot about web-dev, in the last year (2026), thanks to this project!
 
-**The application can be used on Android or Apple handheld devices, via a simple web browser**, or [by downloading the _"APK"_ file for Android](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/releases/download/v0.7.0.46/naereen-mtg-life-counter-v0.7.0.46.apk) (mabye coming soon to the Google Play Store!).
+**The application can be used on Android or Apple handheld devices, via a simple web browser**, or [by downloading the _"APK"_ file for Android](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/releases/download/v0.7.0.46/naereen-mtg-life-counter-v0.7.0.46.apk) (maybe coming soon to the Google Play Store!).
 
 [![Android Build](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/actions/workflows/android_build.yml/badge.svg)](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/actions/workflows/android_build.yml)
 [![Deploy to GitHub Pages](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/actions/workflows/deploy.yml/badge.svg)](https://github.com/Naereen/My-Android-app-to-track-life-points-at-Magic-the-Gathering/actions/workflows/deploy.yml)
