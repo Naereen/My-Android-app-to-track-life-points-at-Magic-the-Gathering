@@ -488,6 +488,7 @@ Changing player count or starting life confirms the reset before it is applied.
 - randomizer button;
 - game-history button;
 - life-change stack;
+- flame and poison-bubble animations, which can be independently disabled to save battery (both are enabled by default);
 - underlining of 6, 8, and 9 in displayed numbers;
 - language selection.
 

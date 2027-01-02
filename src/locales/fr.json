@@ -1,4 +1,6 @@
 {
+	"danger_flames_enabled": "Animation de flammes en cas de vie faible",
+	"poison_bubbles_enabled": "Animation des bulles de poison",
 	"app_name": "Application de suivi de points de vie Magic de Naereen",
 	"error_title": "Erreur",
 	"error_unknown": "Erreur inconnue",

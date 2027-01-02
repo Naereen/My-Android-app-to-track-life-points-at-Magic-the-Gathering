@@ -1,4 +1,6 @@
 {
+	"danger_flames_enabled": "Анимация пламени при низком уровне жизни",
+	"poison_bubbles_enabled": "Анимация пузырьков яда",
 	"app_name": "MTG Life Tracker by Naereen",
 	"explain_choose_your_language": "Язык браузера определяется автоматически, но его можно изменить здесь. Приложение запомнит ваш выбор.",
 	"about_localized_documentation": "Краткая документация (на русском), на GitHub",

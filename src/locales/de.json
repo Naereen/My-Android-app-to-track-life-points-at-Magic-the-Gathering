@@ -1,4 +1,6 @@
 {
+	"danger_flames_enabled": "Flammenanimation bei wenig Leben",
+	"poison_bubbles_enabled": "Giftblasenanimation",
 	"app_name": "MTG Lebenszähler von Naereen",
 	"explain_choose_your_language": "Die Browsersprache wird automatisch erkannt, du kannst sie aber hier ändern. Die App merkt sich deine Auswahl.",
 	"about_localized_documentation": "Kurze Dokumentation (auf Deutsch), auf GitHub",

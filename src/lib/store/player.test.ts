@@ -132,6 +132,8 @@ describe('game reset state', () => {
 			soundEffectsEnabled: true,
 			funMessagesEnabled: true,
 			showLifeChangeHistory: true,
+			dangerFlamesEnabled: true,
+			poisonBubblesEnabled: true,
 			locale: 'en',
 			enableCurrentPlayerGlow: true,
 			showNextPlayerButton: true,

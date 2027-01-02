@@ -1,4 +1,6 @@
 {
+	"danger_flames_enabled": "Animación de llamas con poca vida",
+	"poison_bubbles_enabled": "Animación de burbujas de veneno",
 	"app_name": "MTG Life Tracker por Naereen",
 	"explain_choose_your_language": "El idioma del navegador se detecta automáticamente, pero puedes cambiarlo aquí. La aplicación recordará tu elección.",
 	"about_localized_documentation": "Documentación breve (en español), en GitHub",

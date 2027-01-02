@@ -1,4 +1,6 @@
 {
+	"danger_flames_enabled": "Animazione delle fiamme con pochi punti vita",
+	"poison_bubbles_enabled": "Animazione delle bolle di veleno",
 	"app_name": "Tracciatore punti vita MTG di Naereen",
 	"explain_choose_your_language": "La lingua del browser viene rilevata automaticamente, ma puoi cambiarla qui. L'applicazione ricorderà la tua scelta.",
 	"about_localized_documentation": "Documentazione breve (in italiano), su GitHub",

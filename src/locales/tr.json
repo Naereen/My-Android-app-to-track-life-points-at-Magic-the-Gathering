@@ -1,4 +1,6 @@
 {
+	"danger_flames_enabled": "Can azaldığında alev animasyonu",
+	"poison_bubbles_enabled": "Zehir kabarcığı animasyonu",
 	"app_name": "MTG Life Tracker by Naereen",
 	"explain_choose_your_language": "Tarayıcı dili otomatik olarak algılanır, ancak buradan değiştirebilirsin. Uygulama seçimini hatırlayacaktır.",
 	"about_localized_documentation": "Kısa belgeler (Türkçe), GitHub üzerinde",

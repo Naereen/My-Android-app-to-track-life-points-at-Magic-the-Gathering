@@ -1,4 +1,6 @@
 {
+	"danger_flames_enabled": "ライフが少ない時の炎のアニメーション",
+	"poison_bubbles_enabled": "毒の泡のアニメーション",
 	"app_name": "MTG Life Tracker by Naereen",
 	"explain_choose_your_language": "ブラウザの言語は自動検出されますが、ここで変更できます。アプリは選択を記憶します。",
 	"about_localized_documentation": "簡易ドキュメント（日本語）、GitHub",

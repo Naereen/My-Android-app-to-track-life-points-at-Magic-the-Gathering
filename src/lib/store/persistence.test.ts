@@ -120,6 +120,29 @@ describe('persistent stores', () => {
 		});
 	});
 
+	it('migrates and persists independent danger animation preferences', async () => {
+		vi.doMock('../utils/i18n.js', () => ({ SUPPORTED_LOCALES: ['en', 'fr'] }));
+		storage.set('appSettings', JSON.stringify({ playerCount: 2 }));
+		const { appSettings, setDangerFlamesEnabled, setPoisonBubblesEnabled } = await import(
+			'./appSettings'
+		);
+		expect(get(appSettings)).toMatchObject({
+			playerCount: 2,
+			dangerFlamesEnabled: true,
+			poisonBubblesEnabled: true
+		});
+		setDangerFlamesEnabled(false);
+		setPoisonBubblesEnabled(false);
+		vi.resetModules();
+		const reloaded = await import('./appSettings');
+		expect(get(reloaded.appSettings)).toMatchObject({
+			playerCount: 2,
+			dangerFlamesEnabled: false,
+			poisonBubblesEnabled: false
+		});
+		vi.doUnmock('../utils/i18n.js');
+	});
+
 	it('deep-merges nested legacy state fields', async () => {
 		storage.set(
 			'test-nested-legacy-store',

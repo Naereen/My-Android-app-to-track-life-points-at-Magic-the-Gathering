@@ -19,6 +19,8 @@ import {
 	setFivePlayerLayout,
 	setShowBountyMenu,
 	setFunMessagesEnabled,
+	setDangerFlamesEnabled,
+	setPoisonBubblesEnabled,
 	setOnePlayerMode,
 	setCommanderDragEnabled,
 	setShowLifeChangeHistory,
@@ -54,6 +56,24 @@ describe('app settings defaults', () => {
 		expect(get(appSettings).funMessagesEnabled).toBe(true);
 		setFunMessagesEnabled(false);
 		expect(get(appSettings).funMessagesEnabled).toBe(false);
+	});
+
+	it('enables both danger animations by default and changes them independently', () => {
+		expect(get(appSettings)).toMatchObject({
+			dangerFlamesEnabled: true,
+			poisonBubblesEnabled: true
+		});
+		setDangerFlamesEnabled(false);
+		expect(get(appSettings)).toMatchObject({
+			dangerFlamesEnabled: false,
+			poisonBubblesEnabled: true
+		});
+		setPoisonBubblesEnabled(false);
+		setDangerFlamesEnabled(true);
+		expect(get(appSettings)).toMatchObject({
+			dangerFlamesEnabled: true,
+			poisonBubblesEnabled: false
+		});
 	});
 
 	it('keeps the usual-token tracker opt-in', () => {

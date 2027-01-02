@@ -520,7 +520,7 @@
 		cumulativeDamage={$players[index].breakingGlassDamage ?? 0}
 		roots={$players[index].breakingGlassRoots ?? []}
 	/>
-	{#if isLifeDanger && !isDead}
+	{#if $appSettings.dangerFlamesEnabled && isLifeDanger && !isDead}
 		<DangerFlames
 			rotation={backgroundRotationForOrientation(orientation)}
 			lifeTotal={$players[index].lifeTotal}
@@ -528,7 +528,7 @@
 			startingLifeTotal={$appSettings.startingLifeTotal}
 		/>
 	{/if}
-	{#if !isLifeDanger && poisonCount >= 3 && !isDead}
+	{#if $appSettings.poisonBubblesEnabled && !isLifeDanger && poisonCount >= 3 && !isDead}
 		<BubblingPoison
 			rotation={backgroundRotationForOrientation(orientation)}
 			poison={poisonCount}

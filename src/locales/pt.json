@@ -1,4 +1,6 @@
 {
+	"danger_flames_enabled": "Animação de chamas com pouca vida",
+	"poison_bubbles_enabled": "Animação de bolhas de veneno",
 	"app_name": "Rastreador de Vida MTG por Naereen",
 	"explain_choose_your_language": "O idioma do navegador é detectado automaticamente, mas você pode alterá-lo aqui. O aplicativo lembrará sua escolha.",
 	"about_localized_documentation": "Documentação breve (em português), no GitHub",

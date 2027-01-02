@@ -1,4 +1,6 @@
 {
+	"danger_flames_enabled": "生命值危急时的火焰动画",
+	"poison_bubbles_enabled": "中毒气泡动画",
 	"app_name": "MTG Life Tracker by Naereen",
 	"explain_choose_your_language": "浏览器语言会自动检测，但你可以在这里更改。应用会记住你的选择。",
 	"about_localized_documentation": "简短文档（中文），位于 GitHub",

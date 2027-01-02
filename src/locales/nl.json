@@ -1,4 +1,6 @@
 {
+	"danger_flames_enabled": "Vlammenanimatie bij weinig levenspunten",
+	"poison_bubbles_enabled": "Animatie van gifbellen",
 	"app_name": "MTG Life Tracker by Naereen",
 	"explain_choose_your_language": "De browsertaal wordt automatisch gedetecteerd, maar je kunt deze hier wijzigen. De app onthoudt je keuze.",
 	"about_localized_documentation": "Korte documentatie (in het Nederlands), op GitHub",

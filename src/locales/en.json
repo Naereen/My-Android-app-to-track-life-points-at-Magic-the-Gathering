@@ -1,4 +1,6 @@
 {
+	"danger_flames_enabled": "Life danger flame animation",
+	"poison_bubbles_enabled": "Poison bubble animation",
 	"app_name": "MTG Life Tracker by Naereen",
 	"explain_choose_your_language": "The browser language is detected automatically, but you can change it here. The app will remember your choice.",
 	"about_localized_documentation": "Short documentation (in English), on GitHub",

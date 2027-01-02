@@ -38,6 +38,8 @@ interface AppSettings {
 	funMessagesEnabled: boolean;
 	// show the life-change history stack near life total
 	showLifeChangeHistory: boolean;
+	dangerFlamesEnabled: boolean;
+	poisonBubblesEnabled: boolean;
 	// app locale (default is 'fr' for French, but it will be overridden by the device locale if it's supported by the app)
 	locale: string;
 	// show a glowing border around the current player's panel
@@ -176,6 +178,8 @@ export const appSettings: Writable<AppSettings> = persist('appSettings', {
 	funMessagesEnabled: true,
 	// show the life-change history stack near life total
 	showLifeChangeHistory: false,
+	dangerFlamesEnabled: true,
+	poisonBubblesEnabled: true,
 	// underline 6, 8 and 9 in life totals and life-change diffs for readability
 	underlineSixAndNine: true,
 	// opt-in visual effect; legacy saved settings are migrated by persist defaults
@@ -434,6 +438,14 @@ export const setSoundEffectsEnabled = (soundEffectsEnabled: boolean) => {
  */
 export const setFunMessagesEnabled = (funMessagesEnabled: boolean) => {
 	appSettings.update((data) => ({ ...data, funMessagesEnabled }));
+};
+
+export const setDangerFlamesEnabled = (dangerFlamesEnabled: boolean) => {
+	appSettings.update((data) => ({ ...data, dangerFlamesEnabled }));
+};
+
+export const setPoisonBubblesEnabled = (poisonBubblesEnabled: boolean) => {
+	appSettings.update((data) => ({ ...data, poisonBubblesEnabled }));
 };
 
 /**

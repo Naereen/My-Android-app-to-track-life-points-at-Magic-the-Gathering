@@ -16,6 +16,8 @@
 		setShowTreacheryMenu,
 		setBountyModeEnabled,
 		setShowLifeChangeHistory,
+		setDangerFlamesEnabled,
+		setPoisonBubblesEnabled,
 		setVanguardModeEnabled,
 		setTreacheryModeEnabled,
 		setShogunVariantEnabled,
@@ -393,6 +395,14 @@
 	const handleBreakingGlassChange = (e: Event) => {
 		const target = e.currentTarget as HTMLInputElement;
 		setBreakingGlassEffect(!!target.checked);
+	};
+
+	const handleDangerFlamesChange = (e: Event) => {
+		setDangerFlamesEnabled((e.currentTarget as HTMLInputElement).checked);
+	};
+
+	const handlePoisonBubblesChange = (e: Event) => {
+		setPoisonBubblesEnabled((e.currentTarget as HTMLInputElement).checked);
 	};
 
 	const handleBreakingGlassModeChange = (e: Event) => {
@@ -1303,7 +1313,10 @@
 			</div>
 		{/if}
 
-		<div data-setting-id="achievements" class="px-4 py-0 text-center text-gray-300 space-y-1 mb-2 mt-1">
+		<div
+			data-setting-id="achievements"
+			class="px-4 py-0 text-center text-gray-300 space-y-1 mb-2 mt-1"
+		>
 			<div class="text-sm">
 				<button
 					data-tutorial="achievements-menu"
@@ -2214,6 +2227,32 @@
 		<hr class="border-gray-800 mx-4" />
 
 		<div
+			data-setting-id="danger-flames"
+			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+		>
+			<span class="text-base font-medium">🔥 {$_('danger_flames_enabled')}</span>
+			<ToggleSwitch
+				checked={$appSettings.dangerFlamesEnabled}
+				ariaLabel={$_('danger_flames_enabled')}
+				on:change={handleDangerFlamesChange}
+			/>
+		</div>
+		<hr class="border-gray-800 mx-4" />
+
+		<div
+			data-setting-id="poison-bubbles"
+			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
+		>
+			<span class="text-base font-medium">🫧 {$_('poison_bubbles_enabled')}</span>
+			<ToggleSwitch
+				checked={$appSettings.poisonBubblesEnabled}
+				ariaLabel={$_('poison_bubbles_enabled')}
+				on:change={handlePoisonBubblesChange}
+			/>
+		</div>
+		<hr class="border-gray-800 mx-4" />
+
+		<div
 			data-setting-id="breaking-glass"
 			class="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
 		>
@@ -2550,7 +2589,10 @@
 			{$_('documentation_and_links')}
 		</h2>
 		<hr class="border-gray-700 mx-4 mb-1" />
-		<div data-setting-id="tutorial_replay" class="px-4 pt-4 pb-1 text-center text-gray-300 space-y-1">
+		<div
+			data-setting-id="tutorial_replay"
+			class="px-4 pt-4 pb-1 text-center text-gray-300 space-y-1"
+		>
 			<button
 				type="button"
 				data-tutorial="replay-tutorial"
@@ -2564,16 +2606,26 @@
 			</button>
 			<div class="text-base text-blue-400">
 				<ul>
-				<li>
-					• <a class="underline" href={fullDocumentationUrl} target="_blank" rel="noopener noreferrer">
-						{$_('about_documentation')}
-					</a>
-				</li>
-				<li>
-					• <a class="underline" href={documentationUrl} target="_blank" rel="noopener noreferrer">
-						{$_('about_localized_documentation')}
-					</a>
-				</li>
+					<li>
+						• <a
+							class="underline"
+							href={fullDocumentationUrl}
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							{$_('about_documentation')}
+						</a>
+					</li>
+					<li>
+						• <a
+							class="underline"
+							href={documentationUrl}
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							{$_('about_localized_documentation')}
+						</a>
+					</li>
 				</ul>
 			</div>
 		</div>

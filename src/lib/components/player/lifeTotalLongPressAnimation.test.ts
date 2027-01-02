@@ -64,8 +64,12 @@ describe('long-press life total animation wiring', () => {
 			expect(layout).toContain('poison={$players[index].poison ?? 0}');
 			expect(layout).toContain('startingLifeTotal={$appSettings.startingLifeTotal}');
 		}
-		expect(vertical).toContain('{#if isLifeDanger && !isDead}');
-		expect(horizontal).toContain('{#if isLifeDanger && !isDead}');
+		for (const layout of [vertical, horizontal]) {
+			expect(layout).toContain('{#if $appSettings.dangerFlamesEnabled && isLifeDanger && !isDead}');
+			expect(layout).toContain(
+				'{#if $appSettings.poisonBubblesEnabled && !isLifeDanger && poisonCount >= 3 && !isDead}'
+			);
+		}
 		expect(vertical).toContain('<BubblingPoison');
 		expect(horizontal).toContain('<BubblingPoison');
 		expect(vertical).toContain('class:poisonDanger={isPoisonDanger && !isDead}');

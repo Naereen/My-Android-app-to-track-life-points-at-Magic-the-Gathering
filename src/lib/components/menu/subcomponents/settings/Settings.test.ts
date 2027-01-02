@@ -14,6 +14,19 @@ const literalCandidateIds = Array.from(
 );
 
 describe('Settings toggle row text', () => {
+	it('connects each danger animation toggle to its own preference', () => {
+		for (const [id, setting, handler] of [
+			['danger-flames', 'dangerFlamesEnabled', 'handleDangerFlamesChange'],
+			['poison-bubbles', 'poisonBubblesEnabled', 'handlePoisonBubblesChange']
+		]) {
+			const start = settingsSource.indexOf(`data-setting-id="${id}"`);
+			const end = settingsSource.indexOf('</div>', start);
+			expect(start).toBeGreaterThan(-1);
+			expect(settingsSource.slice(start, end)).toContain(`checked={$appSettings.${setting}}`);
+			expect(settingsSource.slice(start, end)).toContain(`on:change={${handler}}`);
+		}
+	});
+
 	it('attaches a delegated row-click action to the Settings root', () => {
 		expect(settingsSource).toContain('use:toggleSettingRowFromText');
 		expect(settingsSource).toContain("target.closest('input, button, a, select, textarea, label')");

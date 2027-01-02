@@ -1,4 +1,6 @@
 {
+	"danger_flames_enabled": "Animacja płomieni przy niskim poziomie życia",
+	"poison_bubbles_enabled": "Animacja bąbelków trucizny",
 	"app_name": "MTG Life Tracker by Naereen",
 	"explain_choose_your_language": "Język przeglądarki jest wykrywany automatycznie, ale możesz go zmienić tutaj. Aplikacja zapamięta twój wybór.",
 	"about_localized_documentation": "Krótka dokumentacja (po polsku), na GitHub",
