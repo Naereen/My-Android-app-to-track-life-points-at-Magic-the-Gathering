@@ -316,6 +316,34 @@ describe('game reset state', () => {
 		expect(detectWinnerIndex(2)).toBeNull();
 	});
 
+	it('treats lethal commander damage as elimination when detecting a winner', () => {
+		setCommanderDamage(1, 2, 21);
+
+		expect(detectWinnerIndex(2)).toBe(1);
+	});
+
+	it('uses the configured poison limit when detecting a winner', () => {
+		setPlayerPoison(1, 10);
+
+		expect(detectWinnerIndex(2)).toBe(1);
+
+		appSettings.update((settings) => ({ ...settings, startingLifeTotal: 30 }));
+		setPlayerPoison(1, 10);
+
+		expect(detectWinnerIndex(2)).toBeNull();
+	});
+
+	it('treats explicit elimination as a loss when detecting a winner', () => {
+		players.update((current) =>
+			current.map((player, index) => ({
+				...player,
+				isDead: index === 0
+			}))
+		);
+
+		expect(detectWinnerIndex(2)).toBe(1);
+	});
+
 	it('makes the loser start the next 2-player game', () => {
 		expect(getNextStartingPlayerChoice(0)).toBe(1);
 		expect(getNextStartingPlayerChoice(1)).toBe(0);

@@ -702,13 +702,16 @@ if (get(lifeHistory).length === 0) {
  * @param {App.Player.Data} player Player state to evaluate.
  * @returns {boolean} `true` when player should be treated as out of the game.
  */
-const isEliminated = (player: App.Player.Data) => {
+export const isEliminated = (player: App.Player.Data) => {
 	const globalAllowNegative = get(appSettings).allowNegativeLife || false;
 	const allowNegative = globalAllowNegative || !!player.allowNegativeLife;
 	const maxCommanderDamage = getMaxCommanderDamageSingleSource(player);
+	const poisonLethalLimit = getPoisonLethalLimit(get(appSettings).startingLifeTotal);
 	return (
 		(!allowNegative && player.lifeTotal <= 0) ||
 		player.statusEffects?.ko === true ||
+		player.isDead === true ||
+		(player.poison ?? 0) >= poisonLethalLimit ||
 		maxCommanderDamage >= 21
 	);
 };
@@ -1730,12 +1733,7 @@ export const detectWinnerIndex = (activePlayerCount: number): number | null => {
 	const survivors = get(players)
 		.slice(0, activePlayerCount)
 		.map((player, index) => ({ player, index }))
-		.filter(
-			({ player }) =>
-				player.isDead !== true &&
-				player.lifeTotal > 0 &&
-				(typeof player.poison !== 'number' || player.poison < 10)
-		);
+		.filter(({ player }) => !isEliminated(player));
 	return survivors.length === 1 ? survivors[0].index : null;
 };
 
@@ -1757,10 +1755,16 @@ export const resetLifeTotals = async (alreadyConfirmed: boolean) => {
 	let winnerIndex = detectWinnerIndex(playerCount);
 	const latestLifeSnapshot = get(lifeHistory)[get(lifeHistory).length - 1];
 	if (winnerIndex === null && latestLifeSnapshot) {
+		const currentPlayers = get(players);
 		const snapshotSurvivors = latestLifeSnapshot.players
 			.slice(0, playerCount)
 			.map((player, index) => ({ player, index }))
-			.filter(({ player }) => player.life > 0);
+			.filter(
+				({ player, index }) =>
+					player.life > 0 &&
+					currentPlayers[index] !== undefined &&
+					!isEliminated(currentPlayers[index])
+			);
 		if (snapshotSurvivors.length === 1) {
 			winnerIndex = snapshotSurvivors[0].index;
 		}
